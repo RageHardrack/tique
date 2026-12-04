@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-04
+
+### Added
+
+- **e2e**: new Playwright spec for `/integraciones` (token list without secrets, creation with
+  the Hermes `config.yaml` and `.env` blocks, panel closing removes the plaintext from the DOM and
+  it never reaches `localStorage`/`sessionStorage`, a failed revoke keeps the list unchanged, and
+  non-ADMIN users are redirected and see no entry). It stubs the Guilliman API through route
+  interception, so it runs without a backend.
+
+### Fixed
+
+- **navigation**: the mobile "Más" sheet now lists "Usuarios & Accesos" and "Integraciones" only
+  for ADMIN users, with the same labels and icons as the desktop sidebar. Before, admin sections
+  were unreachable from phones.
+- **currency**: a USD income no longer renders in VES at a quarter of its value. Guilliman 0.8.0
+  stores SUNAT's buy rate (PEN per USD, e.g. `3.398`) in `Transaction.exchangeRate` for USD income,
+  and the converter read every stored rate as VES per USD, so USD 600 displayed as 2,038.80 VES
+  instead of 23,700. Only a USD `INCOME` now falls back to the static rate table; transfers,
+  expenses and VES rows keep their stored rate exactly as before, and the row type is matched
+  case-insensitively.
+
 ## [0.8.0] - 2026-11-20
 
 ### Added

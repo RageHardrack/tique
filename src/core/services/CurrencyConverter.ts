@@ -54,6 +54,7 @@ export class CurrencyConverter {
     to: string,
     exchangeRate?: number | null,
     rates: ExchangeRates = DEFAULT_EXCHANGE_RATES,
+    transactionType?: string,
   ): number {
     const fromUpper = (from || 'USD').toUpperCase() as SupportedCurrency;
     const toUpper = (to || 'USD').toUpperCase() as SupportedCurrency;
@@ -73,9 +74,21 @@ export class CurrencyConverter {
       }
 
       if (toUpper === 'VES') {
-        const amountInUSD =
-          fromUpper === 'USD' ? amount : amount / (rates[fromUpper] ?? 1);
-        return amountInUSD * exchangeRate;
+        // A rate stored on a USD income row is not VES per USD: the backend stores
+        // SUNAT's PEN-per-USD buy rate there, so reading it as VES would turn USD
+        // 600 into 2,038.80 VES instead of 23,700. Every other row, transfers and
+        // expenses included, keeps its stored rate exactly as before.
+        const usdIncome =
+          fromUpper === 'USD' &&
+          (transactionType || '').toUpperCase() === 'INCOME';
+
+        if (!usdIncome) {
+          const amountInUSD =
+            fromUpper === 'USD' ? amount : amount / (rates[fromUpper] ?? 1);
+          return amountInUSD * exchangeRate;
+        }
+
+        return this.convert(amount, fromUpper, toUpper, rates);
       }
     }
 
