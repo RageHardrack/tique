@@ -64,6 +64,8 @@ export class MonthlySpendingService {
               sourceCurrency,
               baseCurrency,
               transaction.exchangeRate,
+              undefined,
+              transaction.type,
             )
           : convertFn(transaction.amount, sourceCurrency, baseCurrency);
 

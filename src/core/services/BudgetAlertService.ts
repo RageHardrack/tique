@@ -69,6 +69,7 @@ export class BudgetAlertService {
       amount: number,
       fromCurrency: string,
       exchangeRate?: number | null,
+      transactionType?: string,
     ): number => {
       if (fromCurrency === targetBudgetCurrency) return amount;
       if (
@@ -81,6 +82,8 @@ export class BudgetAlertService {
           fromCurrency,
           targetBudgetCurrency,
           exchangeRate,
+          undefined,
+          transactionType,
         );
       }
       if (!convertFn) return amount;
@@ -97,7 +100,12 @@ export class BudgetAlertService {
       .filter((t) => t.type === 'EXPENSE' && t.categoryId === categoryId)
       .reduce((sum, t) => {
         const sourceCurrency = accountsCurrencyMap[t.accountId] || targetBudgetCurrency;
-        const converted = toTargetCurrency(t.amount || 0, sourceCurrency, t.exchangeRate);
+        const converted = toTargetCurrency(
+          t.amount || 0,
+          sourceCurrency,
+          t.exchangeRate,
+          t.type,
+        );
         return sum + converted;
       }, 0);
 
