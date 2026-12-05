@@ -73,4 +73,18 @@ describe('SidebarNav.vue - Integraciones entry (S10)', () => {
     expect(navPaths(wrapper)).not.toContain('/integraciones');
     expect(navPaths(wrapper)).not.toContain('/admin/users');
   });
+
+  it('shows Perfil to every user, ADMIN or not (S3)', () => {
+    for (const role of ['ADMIN', 'USER'] as const) {
+      const wrapper = mountSidebar(role);
+
+      expect(navPaths(wrapper)).toContain('/perfil');
+      expect(
+        wrapper
+          .findAllComponents(RouterLinkStub)
+          .find((link) => link.props('to') === '/perfil')
+          ?.text(),
+      ).toContain('Perfil');
+    }
+  });
 });

@@ -108,6 +108,25 @@ describe('MobileBottomNav.vue - Mobile First Navigation', () => {
     };
   }
 
+  describe('"Más" sheet Perfil entry (S3)', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('lists Perfil in the "Más" sheet of a regular USER', async () => {
+      const { wrapper, drawerPaths } = mountWithRole('USER');
+      const paths = await drawerPaths();
+
+      expect(paths).toContain('/perfil');
+      expect(
+        wrapper
+          .findAllComponents(RouterLinkStub)
+          .find((link) => link.props('to') === '/perfil')
+          ?.text(),
+      ).toContain('Perfil');
+    });
+  });
+
   describe('"Más" sheet admin sections (S15)', () => {
     beforeEach(() => {
       localStorage.clear();

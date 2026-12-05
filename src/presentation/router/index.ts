@@ -15,6 +15,7 @@ import LoansView from '../views/LoansView.vue';
 import TaxView from '../views/TaxView.vue';
 import AdminUsersView from '../views/AdminUsersView.vue';
 import IntegrationsView from '../views/IntegrationsView.vue';
+import ProfileView from '../views/ProfileView.vue';
 
 const routes = [
   {
@@ -94,6 +95,12 @@ const routes = [
     path: '/reportes',
     name: 'reports',
     component: ReportsView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/perfil',
+    name: 'profile',
+    component: ProfileView,
     meta: { requiresAuth: true },
   },
   {

@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- **profile**: new `/perfil` view, reachable from the desktop sidebar and the mobile "Más" sheet,
+  that shows your name and email read-only and lets you pick your IANA time zone from the full
+  `Intl` list (search box included, the current value preselected) with a "usar la zona de este
+  dispositivo" shortcut. Saving goes through `PATCH /users/me` and shows the API's Spanish message
+  when a zone is refused. The screen also states that the zone decides in which day and month each
+  movement counts in reports, while taxes always use Lima's calendar.
+- **timezone**: on login and on session restore, Tique now reads the browser's IANA zone and stores
+  it once through `PATCH /users/me` when the account still has none. A zone the user already chose
+  is never overwritten, a failed save never blocks the session (it is reported on the Perfil screen
+  and retried on the next login), and an account without a zone keeps today's UTC behavior. This
+  depends on the coordinated Guilliman release that returns `timezone` in `GET /auth/me` and
+  accepts `PATCH /users/me`.
+
+### Changed
+
+- **session user**: `User` now carries `timezone` (`string | null`), as Guilliman returns it in
+  `GET /auth/me` and in the login response.
+
 ## [0.8.1] - 2026-12-04
 
 ### Added
