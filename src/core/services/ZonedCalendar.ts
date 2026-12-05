@@ -22,6 +22,13 @@ export interface ZonedMonthWindow {
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * SUNAT deadlines are legal Peruvian dates whatever zone the user is in (S2),
+ * so tax surfaces use this fixed calendar instead of `user.timezone`, the same
+ * default fiscal year Guilliman uses.
+ */
+export const LIMA_TIME_ZONE = 'America/Lima';
+
 function pad(value: number, length = 2): string {
   return value.toString().padStart(length, '0');
 }

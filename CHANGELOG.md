@@ -34,6 +34,9 @@ All notable changes to this project are documented in this file. The format foll
   UTC+11, and a payment reminder keeps its stored day. Movements the loan and statement paths store
   at `00:00Z` now read as the previous day for users west of UTC, the same known edge Guilliman
   reports; no stored data is changed, only how it is grouped.
+- **financial calendar and fiscal year**: the calendar's "today" highlight, its pending/overdue
+  statuses and the month it opens on follow the user's zone too, and the tax screens start on the
+  current Lima fiscal year instead of the browser's year (SUNAT deadlines are Peruvian dates).
 
 ## [0.8.1] - 2026-12-04
 
