@@ -33,9 +33,19 @@ const categoryStore = useCategoryStore();
 const transactionStore = useTransactionStore();
 const rateStore = useExchangeRateStore();
 
+// Every report day and month is counted in the session user's zone (S1).
+const timezone = computed(() => authStore.user?.timezone ?? null);
+
 const activePreset = ref<TimeWindowPreset>('MONTHLY');
-const customStart = ref(DateRangeService.toInputDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
-const customEnd = ref(DateRangeService.toInputDateString(new Date()));
+const initialMonthlyRange = DateRangeService.calculateRange(
+  'MONTHLY',
+  undefined,
+  undefined,
+  new Date(),
+  timezone.value,
+);
+const customStart = ref(initialMonthlyRange.startDay);
+const customEnd = ref(DateRangeService.toInputDateString(new Date(), timezone.value));
 
 onMounted(async () => {
   if (authStore.user?.id) {
@@ -52,6 +62,8 @@ const currentRange = computed(() => {
     activePreset.value,
     customStart.value,
     customEnd.value,
+    new Date(),
+    timezone.value,
   );
 });
 
@@ -76,7 +88,7 @@ const categoriesMap = computed(() => {
 // Filter transactions by calculated date range
 const periodTransactions = computed(() => {
   return transactionStore.transactions.filter((tx) =>
-    DateRangeService.containsDate(currentRange.value, tx.date),
+    DateRangeService.containsDate(currentRange.value, tx.date, timezone.value),
   );
 });
 
@@ -147,6 +159,7 @@ const periodicTrends = computed<PeriodicTrendPoint[]>(() => {
     accountsCurrencyMap: accountsCurrencyMap.value,
     convertFn: convertAmount,
     targetCurrency: rateStore.baseCurrency,
+    timezone: timezone.value,
   });
 });
 
@@ -160,8 +173,8 @@ function handleExportCsv() {
       convertAmount(amount, fromCurrency, rateStore.baseCurrency, exchangeRate),
   });
 
-  const startSlug = DateRangeService.toInputDateString(currentRange.value.startDate);
-  const endSlug = DateRangeService.toInputDateString(currentRange.value.endDate);
+  const startSlug = currentRange.value.startDay;
+  const endSlug = currentRange.value.endDay;
   CsvExportService.downloadCsv(csv, `tique_reporte_${startSlug}_a_${endSlug}.csv`);
 }
 
@@ -194,8 +207,8 @@ function handleExportMarkdown() {
     formatFn: formatAmount,
   });
 
-  const startSlug = DateRangeService.toInputDateString(currentRange.value.startDate);
-  const endSlug = DateRangeService.toInputDateString(currentRange.value.endDate);
+  const startSlug = currentRange.value.startDay;
+  const endSlug = currentRange.value.endDay;
   MarkdownExportService.downloadMarkdown(markdown, `tique_contexto_ia_${startSlug}_a_${endSlug}.md`);
 }
 </script>
@@ -263,6 +276,7 @@ function handleExportMarkdown() {
           v-model="activePreset"
           v-model:custom-start-date="customStart"
           v-model:custom-end-date="customEnd"
+          :timezone="timezone"
         />
       </section>
 

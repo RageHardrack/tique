@@ -1,6 +1,7 @@
 import type { Account } from '../entities/Account';
 import type { Category } from '../entities/Category';
 import type { Transaction, TransactionType } from '../entities/Transaction';
+import { ZonedCalendar } from './ZonedCalendar';
 
 export type DateFilterPreset =
   'ALL_TIME' | 'THIS_MONTH' | 'LAST_MONTH' | 'LAST_30_DAYS';
@@ -15,6 +16,13 @@ export interface FilterCriteria {
   endDate?: string;
 }
 
+export interface FilterOptions {
+  /** IANA zone of the session user (`user.timezone ?? 'UTC'`). */
+  timezone?: string | null;
+  /** Reference instant, so the day and month presets stay testable. */
+  now?: Date;
+}
+
 export class TransactionFilterService {
   /**
    * Filters transactions based on multi-criteria filter options.
@@ -24,6 +32,7 @@ export class TransactionFilterService {
     criteria: FilterCriteria,
     accounts: Account[] = [],
     categories: Category[] = [],
+    options: FilterOptions = {},
   ): Transaction[] {
     const searchLower = (criteria.searchTerm || '').trim().toLowerCase();
     const accountsMap = new Map<string, string>(
@@ -33,9 +42,11 @@ export class TransactionFilterService {
       categories.map((c) => [c.id, c.name.toLowerCase()]),
     );
 
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
+    // Every preset is a calendar day or month decision in the session user's
+    // zone (S1, S4), the same rule Guilliman applies to `list_transactions`.
+    const { timezone, now = new Date() } = options;
+    const currentMonth = ZonedCalendar.monthKey(now, timezone);
+    const previousMonth = previousMonthOf(currentMonth);
 
     return transactions.filter((tx) => {
       // 1. Type Filter
@@ -60,40 +71,31 @@ export class TransactionFilterService {
       }
 
       // 4. Date Preset Filter
-      const txDate = new Date(tx.date);
       if (criteria.datePreset === 'THIS_MONTH') {
-        if (
-          txDate.getFullYear() !== currentYear ||
-          txDate.getMonth() !== currentMonth
-        ) {
+        if (ZonedCalendar.monthKey(new Date(tx.date), timezone).key !== currentMonth.key) {
           return false;
         }
       } else if (criteria.datePreset === 'LAST_MONTH') {
-        const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-        const lastMonthYear =
-          currentMonth === 0 ? currentYear - 1 : currentYear;
         if (
-          txDate.getFullYear() !== lastMonthYear ||
-          txDate.getMonth() !== lastMonth
+          ZonedCalendar.monthKey(new Date(tx.date), timezone).key !==
+          previousMonth.key
         ) {
           return false;
         }
       } else if (criteria.datePreset === 'LAST_30_DAYS') {
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        if (txDate < thirtyDaysAgo) return false;
+        const today = ZonedCalendar.dayNumber(now, timezone);
+        const txDay = ZonedCalendar.dayNumber(tx.date, timezone);
+        if (Number.isNaN(txDay) || txDay < today - 30) return false;
       }
 
-      // 5. Custom Date Range
+      // 5. Custom Date Range, compared by calendar day in the user zone
       if (criteria.startDate) {
-        const start = new Date(criteria.startDate);
-        start.setHours(0, 0, 0, 0);
-        if (txDate < start) return false;
+        const startDay = ZonedCalendar.dayKey(criteria.startDate, timezone);
+        if (ZonedCalendar.dayKey(tx.date, timezone) < startDay) return false;
       }
       if (criteria.endDate) {
-        const end = new Date(criteria.endDate);
-        end.setHours(23, 59, 59, 999);
-        if (txDate > end) return false;
+        const endDay = ZonedCalendar.dayKey(criteria.endDate, timezone);
+        if (ZonedCalendar.dayKey(tx.date, timezone) > endDay) return false;
       }
 
       // 6. Text Search (Note, Amount, Account Name, Category Name)
@@ -120,4 +122,18 @@ export class TransactionFilterService {
       return true;
     });
   }
+}
+
+function previousMonthOf(month: {
+  year: number;
+  month: number;
+}): { year: number; month: number; key: string } {
+  const year = month.month === 1 ? month.year - 1 : month.year;
+  const value = month.month === 1 ? 12 : month.month - 1;
+
+  return {
+    year,
+    month: value,
+    key: `${year.toString().padStart(4, '0')}-${value.toString().padStart(2, '0')}`,
+  };
 }

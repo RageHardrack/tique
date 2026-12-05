@@ -1,4 +1,4 @@
-import { DateFormatter } from './DateFormatter';
+import { ZonedCalendar } from './ZonedCalendar';
 import type { Category } from '../entities/Category';
 import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
@@ -168,9 +168,16 @@ export class AnalyticsService {
       exchangeRate?: number | null,
     ) => number;
     targetCurrency: SupportedCurrency;
+    /** IANA zone of the session user (`user.timezone ?? 'UTC'`). */
+    timezone?: string | null;
   }): PeriodicTrendPoint[] {
-    const { transactions, accountsCurrencyMap, convertFn, targetCurrency } =
-      params;
+    const {
+      transactions,
+      accountsCurrencyMap,
+      convertFn,
+      targetCurrency,
+      timezone,
+    } = params;
 
     const monthMap = new Map<
       string,
@@ -180,11 +187,12 @@ export class AnalyticsService {
     transactions.forEach((tx) => {
       if (tx.type !== 'INCOME' && tx.type !== 'EXPENSE') return;
 
-      // Key, label and order must share DateFormatter's calendar-day reading,
-      // which keeps legacy UTC-midnight dates on their stored day; a local
-      // getMonth() would move day-1 rows into the previous month.
-      const key = DateFormatter.format(tx.date, 'YYYY-MM');
-      const label = DateFormatter.format(`${key}-01`, 'MMM YYYY');
+      // Key, label and order are the month of the instant in the session
+      // user's zone (S1, S4), the same bucketing Guilliman applies, so the
+      // chart never splits a report into months the range did not select.
+      const month = ZonedCalendar.monthKey(new Date(tx.date), timezone);
+      const key = month.key;
+      const label = ZonedCalendar.formatDayKey(`${key}-01`, 'MMM YYYY');
       const sortKey = Number(key.replace('-', ''));
 
       if (!monthMap.has(key)) {

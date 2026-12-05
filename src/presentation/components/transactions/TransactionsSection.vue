@@ -18,6 +18,7 @@ import {
   type DateFilterPreset,
   TransactionFilterService,
 } from '../../../core/services/TransactionFilterService';
+import { useAuthStore } from '../../store/auth';
 
 interface Props {
   transactions: Transaction[];
@@ -31,6 +32,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   baseCurrency: 'USD',
 });
+
+const authStore = useAuthStore();
 
 const emit = defineEmits<{
   (
@@ -166,6 +169,7 @@ const filteredTransactions = computed(() => {
     },
     props.accounts,
     props.categories,
+    { timezone: authStore.user?.timezone ?? null },
   );
 });
 

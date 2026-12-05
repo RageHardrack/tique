@@ -1,6 +1,9 @@
-import { readonly, shallowRef, watch, type Ref } from 'vue';
+import { computed, readonly, shallowRef, watch, type Ref } from 'vue';
 
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core';
+
+import { ZonedCalendar } from '../../core/services/ZonedCalendar';
+import { useAuthStore } from '../store/auth';
 
 export interface CurrentMonthKey {
   year: number;
@@ -11,37 +14,45 @@ export interface CurrentMonthKey {
 export const MONTH_ROLLOVER_INTERVAL_MS = 60_000;
 
 /**
- * Pure, UTC-based month projection used by monthly spending services.
- * UTC is deliberate: MonthlySpendingService and BudgetRule503020Service both
- * count by UTC month, so a UTC-4 user rolls over at 20:00 local on the last day
- * rather than local midnight.
+ * Pure, zone-aware month projection used by the monthly spending services.
+ * The month is the `YYYY-MM` of the instant in `user.timezone ?? 'UTC'` (S1),
+ * the same rule Guilliman uses for its own monthly buckets (S4), so the app and
+ * the MCP never disagree about which month a movement belongs to.
  */
-export function toMonthKey(date: Date): CurrentMonthKey {
-  const year = date.getUTCFullYear();
-  const month = date.getUTCMonth() + 1;
-
-  return {
-    year,
-    month,
-    key: `${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}`,
-  };
+export function toMonthKey(
+  date: Date,
+  timezone?: string | null,
+): CurrentMonthKey {
+  return ZonedCalendar.monthKey(date, timezone);
 }
 
+/**
+ * The month the session user is living in, rolled over at the user's own local
+ * midnight and recomputed when the user changes the zone in the store.
+ */
 export function useCurrentMonthKey(options?: {
   intervalMs?: number;
 }): {
   month: Readonly<Ref<CurrentMonthKey>>;
+  /** The zone the month is counted in (`user.timezone ?? 'UTC'`). */
+  timezone: Readonly<Ref<string>>;
   refresh: () => void;
 } {
-  const month = shallowRef(toMonthKey(new Date()));
+  const authStore = useAuthStore();
+  const timezone = computed(() =>
+    ZonedCalendar.resolveZone(authStore.user?.timezone),
+  );
+  const month = shallowRef(toMonthKey(new Date(), timezone.value));
 
   function refresh(): void {
-    const currentMonth = toMonthKey(new Date());
+    const currentMonth = toMonthKey(new Date(), timezone.value);
 
     if (month.value.key !== currentMonth.key) {
       month.value = currentMonth;
     }
   }
+
+  watch(timezone, () => refresh());
 
   useIntervalFn(refresh, options?.intervalMs ?? MONTH_ROLLOVER_INTERVAL_MS);
 
@@ -54,6 +65,7 @@ export function useCurrentMonthKey(options?: {
 
   return {
     month: readonly(month),
+    timezone: readonly(timezone),
     refresh,
   };
 }

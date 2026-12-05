@@ -1,11 +1,14 @@
 import type { SupportedCurrency } from '../entities/Account';
 import type { Transaction } from '../entities/Transaction';
 import { CurrencyConverter } from './CurrencyConverter';
+import { ZonedCalendar } from './ZonedCalendar';
 
 export interface SumExpensesByCategoryParams {
   transactions: Transaction[];
   year: number;
   month: number;
+  /** IANA zone of the session user (`user.timezone ?? 'UTC'`). */
+  timezone?: string | null;
   baseCurrency: SupportedCurrency;
   accountsCurrencyMap: Record<string, string>;
   convertFn: (
@@ -16,20 +19,30 @@ export interface SumExpensesByCategoryParams {
 }
 
 export class MonthlySpendingService {
+  /**
+   * The transactions of one month in the session user's zone (S1, S4): the
+   * half-open window `[local midnight of day 1, local midnight of day 1 of the
+   * next month)` in that zone, so the month a row is counted in is the month the
+   * user lives in.
+   */
   static filterByMonth(
     transactions: Transaction[],
     year: number,
     month: number,
+    timezone?: string | null,
   ): Transaction[] {
+    const { start, end } = ZonedCalendar.monthWindow(year, month, timezone);
+    const startTime = start.getTime();
+    const endTime = end.getTime();
+
     return transactions.filter((transaction) => {
       if (!transaction.date) return false;
 
       const date = new Date(transaction.date);
-      return (
-        !Number.isNaN(date.getTime()) &&
-        date.getUTCFullYear() === year &&
-        date.getUTCMonth() + 1 === month
-      );
+      if (Number.isNaN(date.getTime())) return false;
+
+      const time = date.getTime();
+      return time >= startTime && time < endTime;
     });
   }
 
@@ -37,12 +50,18 @@ export class MonthlySpendingService {
     transactions,
     year,
     month,
+    timezone,
     baseCurrency,
     accountsCurrencyMap,
     convertFn,
   }: SumExpensesByCategoryParams): Record<string, number> {
     const spentByCategory: Record<string, number> = {};
-    const monthTransactions = this.filterByMonth(transactions, year, month);
+    const monthTransactions = this.filterByMonth(
+      transactions,
+      year,
+      month,
+      timezone,
+    );
 
     for (const transaction of monthTransactions) {
       if (

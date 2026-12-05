@@ -22,7 +22,7 @@ const emit = defineEmits<{
   (e: 'open-category-modal', category?: Category): void;
 }>();
 
-const { month } = useCurrentMonthKey();
+const { month, timezone } = useCurrentMonthKey();
 const selectedYear = ref(month.value.year);
 const selectedMonth = ref(month.value.month);
 
@@ -76,6 +76,7 @@ const report = computed(() => {
     budgets: props.budgets,
     year: selectedYear.value,
     month: selectedMonth.value,
+    timezone: timezone.value,
   });
 });
 

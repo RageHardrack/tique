@@ -343,6 +343,7 @@ const urgentReminders = computed(() => {
     categoriesMap: categoriesDetailsMap.value,
     formatFn: (amt, curr) => CurrencyFormatter.format(amt, curr),
     thresholdDays: 3,
+    timezone: authStore.user?.timezone ?? null,
   });
 });
 

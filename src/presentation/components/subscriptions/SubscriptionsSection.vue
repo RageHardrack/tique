@@ -15,6 +15,7 @@ import type {
   Subscription,
   SubscriptionDisplayItem,
 } from '../../../core/entities/Subscription';
+import { useAuthStore } from '../../store/auth';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 
 interface Props {
@@ -115,6 +116,7 @@ const categoriesMap = computed(() => {
 });
 
 const rateStore = useExchangeRateStore();
+const authStore = useAuthStore();
 
 const displayItems = computed<SubscriptionDisplayItem[]>(() => {
   return props.subscriptions.map((s) => {
@@ -123,7 +125,11 @@ const displayItems = computed<SubscriptionDisplayItem[]>(() => {
       ? categoriesMap.value[s.categoryId]
       : undefined;
 
-    const days = ReminderService.calculateDaysRemaining(s.nextDueDate);
+    const days = ReminderService.calculateDaysRemaining(
+      s.nextDueDate,
+      new Date(),
+      authStore.user?.timezone ?? null,
+    );
     const urgencyStatus = ReminderService.evaluateUrgency(days);
     const urgencyBadgeText = ReminderService.getUrgencyBadgeText(
       days,

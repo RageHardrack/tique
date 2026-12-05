@@ -1,4 +1,4 @@
-import { DateFormatter } from './DateFormatter';
+import { ZonedCalendar } from './ZonedCalendar';
 
 export type TimeWindowPreset =
   | 'MONTHLY'
@@ -10,126 +10,190 @@ export type TimeWindowPreset =
 
 export interface DateRangeResult {
   preset: TimeWindowPreset;
+  /** Local midnight of `startDay` in the session user zone. */
   startDate: Date;
+  /** Local midnight of `endDay` in the session user zone (the last included day). */
   endDate: Date;
+  /** First calendar day of the range (`YYYY-MM-DD`) in the session user zone. */
+  startDay: string;
+  /** Last calendar day of the range (`YYYY-MM-DD`), included. */
+  endDay: string;
   formattedRange: string;
   label: string;
 }
 
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function pad(value: number): string {
+  return value.toString().padStart(2, '0');
+}
+
 export class DateRangeService {
   /**
-   * Calculates the exact start and end Date for a given preset relative to a reference date.
+   * Calculates the exact start and end day of a preset relative to a reference
+   * instant, in the session user's zone (S1, S4): the month is the `YYYY-MM` of
+   * that instant in the user's zone, never the browser's or the server's.
    */
   static calculateRange(
     preset: TimeWindowPreset,
     customStart?: string | Date,
     customEnd?: string | Date,
     referenceDate: Date = new Date(),
+    timezone?: string | null,
   ): DateRangeResult {
-    const ref = new Date(referenceDate);
-    let start: Date;
-    let end: Date;
-    let label = '';
+    const zone = ZonedCalendar.resolveZone(timezone);
+    const reference = ZonedCalendar.monthKey(new Date(referenceDate), zone);
+
+    let range: { startDay: string; endDay: string };
+    let label: string;
 
     switch (preset) {
       case 'MONTHLY': {
-        // First day to last day of current month
-        start = new Date(ref.getFullYear(), ref.getMonth(), 1, 0, 0, 0, 0);
-        end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
+        range = monthRange(reference, 0);
         label = 'Mensual (Este Mes)';
         break;
       }
       case 'BI_MONTHLY': {
-        // Current month and the previous 1 month (2 months total)
-        start = new Date(ref.getFullYear(), ref.getMonth() - 1, 1, 0, 0, 0, 0);
-        end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
+        range = monthRange(reference, 1);
         label = 'Bimestral (2 Meses)';
         break;
       }
       case 'QUARTERLY': {
-        // Current quarter or last 3 months
-        start = new Date(ref.getFullYear(), ref.getMonth() - 2, 1, 0, 0, 0, 0);
-        end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
+        range = monthRange(reference, 2);
         label = 'Trimestral (Cuarto de Año)';
         break;
       }
       case 'SEMI_ANNUAL': {
-        // Last 6 months
-        start = new Date(ref.getFullYear(), ref.getMonth() - 5, 1, 0, 0, 0, 0);
-        end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
+        range = monthRange(reference, 5);
         label = 'Semestral (6 Meses)';
         break;
       }
       case 'FULL_YEAR': {
-        // Jan 1st to Dec 31st of current year
-        start = new Date(ref.getFullYear(), 0, 1, 0, 0, 0, 0);
-        end = new Date(ref.getFullYear(), 11, 31, 23, 59, 59, 999);
-        label = `Año Completo (${ref.getFullYear()})`;
+        range = {
+          startDay: `${pad4(reference.year)}-01-01`,
+          endDay: `${pad4(reference.year)}-12-31`,
+        };
+        label = `Año Completo (${reference.year})`;
         break;
       }
       case 'CUSTOM': {
-        if (typeof customStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(customStart)) {
-          const [y, m, d] = customStart.split('-').map(Number);
-          start = new Date(y, m - 1, d, 0, 0, 0, 0);
-        } else if (customStart) {
-          start = new Date(customStart);
-          start.setHours(0, 0, 0, 0);
-        } else {
-          start = new Date(ref.getFullYear(), ref.getMonth(), 1, 0, 0, 0, 0);
-        }
-
-        if (typeof customEnd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(customEnd)) {
-          const [y, m, d] = customEnd.split('-').map(Number);
-          end = new Date(y, m - 1, d, 23, 59, 59, 999);
-        } else if (customEnd) {
-          end = new Date(customEnd);
-          end.setHours(23, 59, 59, 999);
-        } else {
-          end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
-        }
+        range = {
+          startDay:
+            this.toDayKey(customStart, zone) ??
+            firstDayOfMonth(reference.year, reference.month),
+          endDay:
+            this.toDayKey(customEnd, zone) ??
+            lastDayOfMonth(reference.year, reference.month),
+        };
         label = 'Rango Personalizado';
         break;
       }
     }
 
-    const formattedRange = this.formatDateRange(start, end);
-
     return {
       preset,
-      startDate: start,
-      endDate: end,
-      formattedRange,
+      startDate: this.startOfDayKey(range.startDay, zone),
+      endDate: this.startOfDayKey(range.endDay, zone),
+      startDay: range.startDay,
+      endDay: range.endDay,
+      formattedRange: this.formatDateRange(range.startDay, range.endDay),
       label,
     };
   }
 
   /**
-   * Formats start and end dates in a clean, human-readable Spanish locale string.
+   * Formats a pair of calendar days in a clean, human-readable Spanish locale
+   * string, without shifting them through the machine zone.
    */
-  static formatDateRange(start: Date, end: Date): string {
-    return DateFormatter.formatRange(start, end, 'D MMM YYYY');
+  static formatDateRange(startDay: string, endDay: string): string {
+    return `${ZonedCalendar.formatDayKey(startDay, 'D MMM YYYY')} - ${ZonedCalendar.formatDayKey(endDay, 'D MMM YYYY')}`;
   }
 
   /**
-   * Whether a stored date falls inside the range, compared by calendar day.
-   * Legacy UTC-midnight dates keep their stored day instead of shifting to
-   * the previous local day, matching how reports label and group them.
+   * Whether a stored date falls inside the range, compared by calendar day in
+   * the session user's zone (S1). A date-only row stored at midday keeps its
+   * day in every zone; a row stored at `00:00Z` reads as the previous day west
+   * of UTC, the same edge Guilliman reports (L5.5).
    */
   static containsDate(
-    range: Pick<DateRangeResult, 'startDate' | 'endDate'>,
+    range: Pick<DateRangeResult, 'startDate' | 'endDate' | 'startDay' | 'endDay'>,
     date: string | Date,
+    timezone?: string | null,
   ): boolean {
-    const day = DateFormatter.toInputDate(date);
-    return (
-      day >= DateFormatter.toInputDate(range.startDate) &&
-      day <= DateFormatter.toInputDate(range.endDate)
-    );
+    const day = ZonedCalendar.dayKey(date, timezone);
+
+    return day !== '' && day >= range.startDay && day <= range.endDay;
   }
 
   /**
-   * Formats a date to YYYY-MM-DD for standard date input elements.
+   * Formats a date to YYYY-MM-DD for standard date input elements, in the
+   * session user's zone.
    */
-  static toInputDateString(date: Date): string {
-    return DateFormatter.toInputDate(date);
+  static toInputDateString(
+    date: Date | string,
+    timezone?: string | null,
+  ): string {
+    return ZonedCalendar.dayKey(date, timezone);
   }
+
+  private static startOfDayKey(dayKey: string, zone: string): Date {
+    const [year, month, day] = dayKey.split('-').map(Number);
+    return ZonedCalendar.startOfDay(year, month, day, zone);
+  }
+
+  private static toDayKey(
+    value: string | Date | undefined,
+    zone: string,
+  ): string | null {
+    if (value === undefined || value === '') return null;
+
+    if (typeof value === 'string' && DAY_KEY_PATTERN.test(value.trim())) {
+      return value.trim();
+    }
+
+    const day = ZonedCalendar.dayKey(
+      typeof value === 'string' ? new Date(value) : value,
+      zone,
+    );
+
+    return day === '' ? null : day;
+  }
+}
+
+function pad4(value: number): string {
+  return value.toString().padStart(4, '0');
+}
+
+function normalizeYearMonth(
+  year: number,
+  month: number,
+): { year: number; month: number } {
+  const base = new Date(Date.UTC(year, month - 1, 1));
+
+  return { year: base.getUTCFullYear(), month: base.getUTCMonth() + 1 };
+}
+
+function monthRange(
+  reference: { year: number; month: number },
+  monthsBack: number,
+): { startDay: string; endDay: string } {
+  const first = normalizeYearMonth(reference.year, reference.month - monthsBack);
+
+  return {
+    startDay: firstDayOfMonth(first.year, first.month),
+    endDay: lastDayOfMonth(reference.year, reference.month),
+  };
+}
+
+function firstDayOfMonth(year: number, month: number): string {
+  const normalized = normalizeYearMonth(year, month);
+  return `${pad4(normalized.year)}-${pad(normalized.month)}-01`;
+}
+
+function lastDayOfMonth(year: number, month: number): string {
+  const normalized = normalizeYearMonth(year, month);
+  // Day 0 of the next month is the last day of this one.
+  const lastDay = new Date(Date.UTC(normalized.year, normalized.month, 0));
+
+  return `${pad4(normalized.year)}-${pad(normalized.month)}-${pad(lastDay.getUTCDate())}`;
 }

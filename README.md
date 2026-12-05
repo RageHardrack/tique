@@ -119,8 +119,12 @@ bun run format     # Prettier over src/
   the current value preselected and offers "usar la zona de este dispositivo". On login and on
   session restore Tique stores the browser's zone through `PATCH /users/me` when the account still
   has none, never overwriting a chosen zone, and a failed save never blocks the session (it is
-  reported on Perfil and retried on the next login). The screen also states that the zone decides
-  in which day and month each movement counts in reports, while taxes always use Lima's calendar.
+  reported on Perfil and retried on the next login). The zone is the one rule behind every day and
+  month decision of the app —the current month and its rollover, monthly spending, the 50/30/20
+  report, budget alerts, report ranges and monthly trends, the movement list date filters
+  (`Este mes`, `Mes pasado`, last 30 days) and subscription reminders— and it is the same rule
+  Guilliman applies, so the app and the MCP never disagree about which month a movement belongs to.
+  An account without a stored zone keeps the UTC behavior, while taxes always use Lima's calendar.
 - **Precise dates and time zones**: the `DateFormatter` engine strictly preserves the selected
   calendar day (`YYYY-MM-DD`), immune to UTC offsets.
 - **Proactive payment reminders**: prominent dashboard banner for subscriptions and services about
