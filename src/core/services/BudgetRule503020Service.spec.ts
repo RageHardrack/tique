@@ -185,6 +185,7 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
       budgets: mockBudgets,
       year: 2026,
       month: 8,
+      timezone: 'UTC',
     });
 
     // Total Monthly Income = 4000
@@ -220,6 +221,85 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
     expect(report.fixedExpensesBreakdown[1].spent).toBe(250);
   });
 
+  it('buckets the boundary instant into the session user month (S1)', () => {
+    // 2026-11-01T04:30Z is October 31 at 23:30 in Lima and November 1 at
+    // 00:30 in Caracas.
+    const boundaryTransactions: Transaction[] = [
+      {
+        id: 'tx-boundary-income',
+        userId: 'u1',
+        accountId: 'acc-1',
+        amount: 1000,
+        type: 'INCOME',
+        date: '2026-11-01T04:30:00.000Z',
+        createdAt: '2026-11-01T04:30:00.000Z',
+        updatedAt: '2026-11-01T04:30:00.000Z',
+      },
+      {
+        id: 'tx-boundary-expense',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-dining',
+        amount: 100,
+        type: 'EXPENSE',
+        date: '2026-11-01T04:30:00.000Z',
+        createdAt: '2026-11-01T04:30:00.000Z',
+        updatedAt: '2026-11-01T04:30:00.000Z',
+      },
+    ];
+
+    const limaOctober = BudgetRule503020Service.calculate({
+      transactions: boundaryTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 10,
+      timezone: 'America/Lima',
+    });
+    expect(limaOctober.totalIncome).toBe(1000);
+    expect(limaOctober.wants.actualSpent).toBe(100);
+
+    const limaNovember = BudgetRule503020Service.calculate({
+      transactions: boundaryTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 11,
+      timezone: 'America/Lima',
+    });
+    expect(limaNovember.totalIncome).toBe(0);
+
+    const caracasNovember = BudgetRule503020Service.calculate({
+      transactions: boundaryTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 11,
+      timezone: 'America/Caracas',
+    });
+    expect(caracasNovember.totalIncome).toBe(1000);
+
+    const caracasOctober = BudgetRule503020Service.calculate({
+      transactions: boundaryTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 10,
+      timezone: 'America/Caracas',
+    });
+    expect(caracasOctober.totalIncome).toBe(0);
+
+    const utcNovember = BudgetRule503020Service.calculate({
+      transactions: boundaryTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 11,
+      timezone: null,
+    });
+    expect(utcNovember.totalIncome).toBe(1000);
+  });
+
   it('handles zero income gracefully without division by zero', () => {
     const report = BudgetRule503020Service.calculate({
       transactions: [],
@@ -227,6 +307,7 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
       budgets: mockBudgets,
       year: 2026,
       month: 8,
+      timezone: 'UTC',
     });
 
     expect(report.totalIncome).toBe(0);

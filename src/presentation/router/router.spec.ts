@@ -26,6 +26,7 @@ function createTestRouter() {
     { path: '/impuestos', name: 'tax', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/categorias', name: 'categories', component: CategoriesView, meta: { requiresAuth: true } },
     { path: '/reportes', name: 'reports', component: DashboardView, meta: { requiresAuth: true } },
+    { path: '/perfil', name: 'profile', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/admin/users', name: 'admin-users', component: DashboardView, meta: { requiresAuth: true, requiresAdmin: true } },
     { path: '/integraciones', name: 'integrations', component: DashboardView, meta: { requiresAuth: true, requiresAdmin: true } },
   ];
@@ -75,6 +76,7 @@ describe('Vue Router - Route Protection and Navigation Guards', () => {
     { path: '/plantillas', name: 'transaction-templates' },
     { path: '/categorias', name: 'categories' },
     { path: '/reportes', name: 'reports' },
+    { path: '/perfil', name: 'profile' },
     { path: '/admin/users', name: 'admin-users' },
     { path: '/integraciones', name: 'integrations' },
   ];
@@ -247,6 +249,13 @@ describe('Vue Router - Route Protection and Navigation Guards', () => {
     const resolved = appRouter.resolve('/plantillas');
 
     expect(resolved.name).toBe('transaction-templates');
+    expect(resolved.matched[0]?.meta.requiresAuth).toBe(true);
+  });
+
+  it('registers the Perfil view on /perfil behind the auth meta (S3)', () => {
+    const resolved = appRouter.resolve('/perfil');
+
+    expect(resolved.name).toBe('profile');
     expect(resolved.matched[0]?.meta.requiresAuth).toBe(true);
   });
 });

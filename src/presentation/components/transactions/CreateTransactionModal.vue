@@ -294,6 +294,7 @@ const budgetAlert = computed(() => {
     budgets: budgetStore.budgets,
     monthlyTransactions: transactionStore.transactions,
     currentDate: new Date(DateFormatter.toIsoString(form.date)),
+    timezone: authStore.user?.timezone ?? null,
     accountsCurrencyMap: accountsCurrencyMap.value,
     baseCurrency: rateStore.baseCurrency,
     convertFn: (amount, from, to) => rateStore.convert(amount, from, to),

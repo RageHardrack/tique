@@ -1,8 +1,18 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { TaxDeductibleItem, TaxProfile, TaxProjectionResult } from '../../core/entities/Tax';
+import { LIMA_TIME_ZONE, ZonedCalendar } from '../../core/services/ZonedCalendar';
 import { TaxApiClient } from '../../infrastructure/api/TaxApiClient';
 import { useAuthStore } from './auth';
+
+/**
+ * SUNAT's fiscal year is a Peruvian calendar year (S2), so the default year is
+ * Lima's, not the browser's: at 03:00 UTC on January 1 a Lima user is still in
+ * the previous fiscal year, exactly like Guilliman's tax surfaces.
+ */
+function currentFiscalYear(): number {
+  return ZonedCalendar.monthKey(new Date(), LIMA_TIME_ZONE).year;
+}
 
 export const useTaxStore = defineStore('tax', () => {
   const profile = ref<TaxProfile>({
@@ -13,7 +23,7 @@ export const useTaxStore = defineStore('tax', () => {
 
   const projection = ref<TaxProjectionResult | null>(null);
   const deductibles = ref<TaxDeductibleItem[]>([]);
-  const selectedYear = ref<number>(new Date().getFullYear());
+  const selectedYear = ref<number>(currentFiscalYear());
   const isLoading = ref<boolean>(false);
   const error = ref<string | null>(null);
 

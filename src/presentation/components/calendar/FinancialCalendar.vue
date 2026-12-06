@@ -5,9 +5,11 @@ import {
   type MonthCalendarData,
 } from '../../../core/services/FinancialCalendarService';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import { ZonedCalendar } from '../../../core/services/ZonedCalendar';
 import type { Subscription } from '../../../core/entities/Subscription';
 import type { Loan } from '../../../core/entities/Loan';
 import type { Account, SupportedCurrency } from '../../../core/entities/Account';
+import { useAuthStore } from '../../store/auth';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -28,9 +30,16 @@ const emit = defineEmits<{
   (e: 'payLoan', loanId: string): void;
 }>();
 
+const authStore = useAuthStore();
+// The initial month is the one the user is living in (`user.timezone ?? 'UTC'`),
+// not the browser's: at 23:30 on October 31 in Lima it is still October (S1).
+const timezone = computed(() =>
+  ZonedCalendar.resolveZone(authStore.user?.timezone),
+);
 const currentDate = new Date();
-const currentYear = ref(currentDate.getFullYear());
-const currentMonth = ref(currentDate.getMonth() + 1); // 1-12
+const startMonth = ZonedCalendar.monthKey(currentDate, timezone.value);
+const currentYear = ref(startMonth.year);
+const currentMonth = ref(startMonth.month); // 1-12
 const selectedDay = ref<string | null>(null);
 const isMobileDetailOpen = ref(false);
 
@@ -50,6 +59,7 @@ const calendarData = computed<MonthCalendarData>(() => {
     loans: props.loans,
     accounts: props.accounts,
     today: currentDate,
+    timezone: timezone.value,
     targetCurrency: props.baseCurrency as SupportedCurrency,
     convertFn: (amt, from, to) =>
       rateStore.convert(amt, from, to as SupportedCurrency),

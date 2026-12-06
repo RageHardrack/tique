@@ -9,12 +9,15 @@ interface Props {
   modelValue: TimeWindowPreset;
   customStartDate?: string;
   customEndDate?: string;
+  /** IANA zone of the session user; every range is counted in it. */
+  timezone?: string | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: 'MONTHLY',
   customStartDate: '',
   customEndDate: '',
+  timezone: null,
 });
 
 const emit = defineEmits<{
@@ -33,8 +36,17 @@ const presets: { label: string; value: TimeWindowPreset; icon: string }[] = [
   { label: 'Personalizado', value: 'CUSTOM', icon: 'i-heroicons-adjustments-horizontal' },
 ];
 
-const internalStart = ref(props.customStartDate || DateRangeService.toInputDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
-const internalEnd = ref(props.customEndDate || DateRangeService.toInputDateString(new Date()));
+const initialMonthlyRange = DateRangeService.calculateRange(
+  'MONTHLY',
+  undefined,
+  undefined,
+  new Date(),
+  props.timezone,
+);
+const internalStart = ref(props.customStartDate || initialMonthlyRange.startDay);
+const internalEnd = ref(
+  props.customEndDate || DateRangeService.toInputDateString(new Date(), props.timezone),
+);
 
 function selectPreset(preset: TimeWindowPreset) {
   emit('update:modelValue', preset);
@@ -54,6 +66,8 @@ function notifyChange(preset: TimeWindowPreset) {
     preset,
     internalStart.value,
     internalEnd.value,
+    new Date(),
+    props.timezone,
   );
   emit('change', {
     preset,

@@ -83,6 +83,12 @@ const navItems: NavItem[] = [
     path: '/reportes',
     icon: 'i-heroicons-presentation-chart-line',
   },
+  {
+    name: 'profile',
+    label: 'Perfil',
+    path: '/perfil',
+    icon: 'i-heroicons-user-circle',
+  },
 ];
 
 const displayedNavItems = computed(() => {

@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { MONTH_ROLLOVER_INTERVAL_MS } from '../../composables/useCurrentMonthKey';
+import { useAuthStore } from '../../store/auth';
 import Budget503020Panel from './Budget503020Panel.vue';
 import type { Category } from '../../../core/entities/Category';
 import type { Transaction } from '../../../core/entities/Transaction';
@@ -8,9 +10,23 @@ import type { Budget } from '../../../core/entities/Budget';
 
 enableAutoUnmount(afterEach);
 
+beforeEach(() => {
+  setActivePinia(createPinia());
+});
+
 afterEach(() => {
   vi.useRealTimers();
 });
+
+function signIn(timezone: string | null): void {
+  useAuthStore().user = {
+    id: 'u1',
+    email: 'u1@example.com',
+    role: 'USER',
+    timezone,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  };
+}
 
 describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
   const categories: Category[] = [
@@ -87,6 +103,7 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
   ];
 
   it('renders monthly income and 50/30/20 pillar metrics correctly', () => {
+    signIn('UTC');
     const wrapper = mount(Budget503020Panel, {
       props: {
         categories,
@@ -106,6 +123,7 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
   });
 
   it('allows navigating months with previous and next buttons', async () => {
+    signIn('UTC');
     const wrapper = mount(Budget503020Panel, {
       props: {
         categories,
@@ -126,6 +144,7 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
   });
 
   it('follows the current month when the calendar rolls over', async () => {
+    signIn('UTC');
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-10-31T23:59:00.000Z'));
 
@@ -142,6 +161,7 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
   });
 
   it('keeps a manually selected month when the calendar rolls over', async () => {
+    signIn('UTC');
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-10-31T23:59:00.000Z'));
 
@@ -157,5 +177,23 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
 
     expect(wrapper.text()).toContain('Setiembre 2026');
     expect(wrapper.text()).not.toContain('Noviembre 2026');
+  });
+
+  it('rolls over at local midnight of the session user zone', async () => {
+    signIn('America/Lima');
+    vi.useFakeTimers();
+    // 2026-11-01T04:30Z is October 31 at 23:30 in Lima.
+    vi.setSystemTime(new Date('2026-11-01T04:30:00.000Z'));
+
+    const wrapper = mount(Budget503020Panel, {
+      props: { categories, transactions, budgets, currency: 'USD' },
+    });
+
+    expect(wrapper.text()).toContain('Octubre 2026');
+
+    vi.setSystemTime(new Date('2026-11-01T05:00:00.000Z'));
+    await vi.advanceTimersByTimeAsync(MONTH_ROLLOVER_INTERVAL_MS);
+
+    expect(wrapper.text()).toContain('Noviembre 2026');
   });
 });

@@ -76,6 +76,7 @@ describe('BudgetAlertService (Multi-Currency)', () => {
       budgets,
       monthlyTransactions,
       currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
     });
 
     expect(result?.currentSpent).toBe(300);
@@ -134,6 +135,7 @@ describe('BudgetAlertService (Multi-Currency)', () => {
       budgets,
       monthlyTransactions,
       currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
       accountsCurrencyMap,
       baseCurrency: 'USD',
       convertFn,
@@ -171,6 +173,7 @@ describe('BudgetAlertService (Multi-Currency)', () => {
       budgets,
       monthlyTransactions,
       currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
       accountsCurrencyMap,
       baseCurrency: 'USD',
       convertFn,
@@ -205,6 +208,7 @@ describe('BudgetAlertService (Multi-Currency)', () => {
       budgets,
       monthlyTransactions,
       currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
       accountsCurrencyMap,
       baseCurrency: 'USD',
       convertFn,
@@ -239,6 +243,7 @@ describe('BudgetAlertService (Multi-Currency)', () => {
       budgets,
       monthlyTransactions,
       currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
       accountsCurrencyMap,
       baseCurrency: 'USD',
       convertFn,
@@ -287,6 +292,7 @@ describe('BudgetAlertService (Multi-Currency)', () => {
       budgets,
       monthlyTransactions,
       currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
       accountsCurrencyMap,
       baseCurrency: 'USD',
       convertFn: floatingConvertFn,
@@ -295,6 +301,72 @@ describe('BudgetAlertService (Multi-Currency)', () => {
     // currentSpent MUST be 10.00 (from 8137.40 / 813.74), NOT 8.14 (from 8137.40 / 1000)
     expect(result?.currentSpent).toBe(10);
     expect(result?.newSpent).toBe(25);
+  });
+
+  it('evaluates the current month in the session user zone (S1)', () => {
+    // 2026-11-01T04:30Z is October 31 at 23:30 in Lima and November 1 at
+    // 00:30 in Caracas, so the two users are spending against different months.
+    const expense = (id: string, amount: number, date: string): Transaction => ({
+      id,
+      userId: 'u-1',
+      accountId: 'acc-usd',
+      categoryId: 'cat-mercado',
+      amount,
+      type: 'EXPENSE',
+      date,
+      createdAt: date,
+      updatedAt: date,
+    });
+    const monthlyTransactions: Transaction[] = [
+      expense('tx-boundary', 300, '2026-11-01T04:30:00Z'),
+      expense('tx-lima-november', 90, '2026-11-01T05:00:00Z'),
+      expense('tx-caracas-october', 45, '2026-11-01T03:59:00Z'),
+      expense('tx-mid-november', 20, '2026-11-15T12:00:00Z'),
+    ];
+    const boundaryInstant = new Date('2026-11-01T04:30:00Z');
+
+    const lima = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 100,
+      budgets,
+      monthlyTransactions,
+      currentDate: boundaryInstant,
+      timezone: 'America/Lima',
+    });
+    expect(lima?.currentSpent).toBe(345);
+    expect(lima?.newSpent).toBe(445);
+    expect(lima?.level).toBe('WARNING_80');
+
+    const caracas = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 100,
+      budgets,
+      monthlyTransactions,
+      currentDate: boundaryInstant,
+      timezone: 'America/Caracas',
+    });
+    expect(caracas?.currentSpent).toBe(410);
+    expect(caracas?.newSpent).toBe(510);
+    expect(caracas?.level).toBe('EXCEEDED_100');
+
+    const withoutZone = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 100,
+      budgets,
+      monthlyTransactions,
+      currentDate: boundaryInstant,
+    });
+    expect(withoutZone?.currentSpent).toBe(455);
+
+    const utc = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 100,
+      budgets,
+      monthlyTransactions,
+      currentDate: boundaryInstant,
+      timezone: null,
+    });
+    expect(utc?.currentSpent).toBe(455);
   });
 
   it('uses transactionExchangeRate for the new transaction being evaluated if provided', () => {

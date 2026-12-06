@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useTaxStore } from './tax.store';
 import { TaxApiClient } from '../../infrastructure/api/TaxApiClient';
@@ -16,6 +16,20 @@ describe('Tax Store', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('defaults the fiscal year to Lima, where the year has not changed yet', () => {
+    // 22:00 on December 31 in Lima, 03:00 on January 1 in UTC and in Tokyo.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-01-01T03:00:00.000Z'));
+
+    const store = useTaxStore();
+
+    expect(store.selectedYear).toBe(2026);
   });
 
   it('permite actualizar el perfil tributario y consultar la proyección', async () => {

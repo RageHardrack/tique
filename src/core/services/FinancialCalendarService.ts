@@ -1,6 +1,7 @@
 import type { Subscription } from '../entities/Subscription';
 import type { Loan } from '../entities/Loan';
 import type { Account, SupportedCurrency } from '../entities/Account';
+import { ZonedCalendar } from './ZonedCalendar';
 
 export type CalendarEventType =
   | 'SUBSCRIPTION'
@@ -58,6 +59,10 @@ export class FinancialCalendarService {
   /**
    * Generates calendar data for a given month and year incorporating all subscriptions,
    * loan due dates, and credit card cutoff/due dates.
+   *
+   * "Today" is the `user.timezone ?? 'UTC'` calendar day (S1), so a Lima user at
+   * 23:30 on October 31 still sees October 31 highlighted and its events pending,
+   * while a Caracas user at the same instant already sees November 1.
    */
   static generateMonthData(params: {
     year: number;
@@ -66,6 +71,7 @@ export class FinancialCalendarService {
     loans?: Loan[];
     accounts?: Account[];
     today?: Date;
+    timezone?: string | null;
     targetCurrency?: SupportedCurrency | string;
     convertFn?: (
       amount: number,
@@ -80,13 +86,15 @@ export class FinancialCalendarService {
       loans = [],
       accounts = [],
       today = new Date(),
+      timezone,
       targetCurrency,
       convertFn,
     } = params;
 
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    const lastDayOfMonth = new Date(year, month, 0);
-    const daysInMonth = lastDayOfMonth.getDate();
+    const todayStr = ZonedCalendar.dayKey(today, timezone);
+    // Calendar arithmetic, not clock arithmetic: the number of days of a month
+    // is the same in every zone.
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
     const eventsByDate: Record<string, CalendarEvent[]> = {};
 

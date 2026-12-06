@@ -86,6 +86,12 @@ const secondaryNavItems: NavItem[] = [
     path: '/impuestos',
     icon: 'i-heroicons-document-currency-dollar',
   },
+  {
+    name: 'profile',
+    label: 'Perfil',
+    path: '/perfil',
+    icon: 'i-heroicons-user-circle',
+  },
 ];
 
 const currentPath = computed(() => route.path);
