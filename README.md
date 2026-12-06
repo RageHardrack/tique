@@ -114,6 +114,17 @@ bun run format     # Prettier over src/
   ADMIN protection as `/admin/users`.
 - **Native UI confirmation dialogs**: centralized modal confirmation (`useConfirm`) with no native
   browser alerts or blocks, with contextual variants (`danger`, `warning`, `info`).
+- **Perfil & personal time zone (`/perfil`)**: a new Perfil screen, reachable from the desktop
+  sidebar and the mobile "Más" sheet, lists every IANA zone `Intl` knows with a search box, keeps
+  the current value preselected and offers "usar la zona de este dispositivo". On login and on
+  session restore Tique stores the browser's zone through `PATCH /users/me` when the account still
+  has none, never overwriting a chosen zone, and a failed save never blocks the session (it is
+  reported on Perfil and retried on the next login). The zone is the one rule behind every day and
+  month decision of the app —the current month and its rollover, monthly spending, the 50/30/20
+  report, budget alerts, report ranges and monthly trends, the movement list date filters
+  (`Este mes`, `Mes pasado`, last 30 days) and subscription reminders— and it is the same rule
+  Guilliman applies, so the app and the MCP never disagree about which month a movement belongs to.
+  An account without a stored zone keeps the UTC behavior, while taxes always use Lima's calendar.
 - **Precise dates and time zones**: the `DateFormatter` engine strictly preserves the selected
   calendar day (`YYYY-MM-DD`), immune to UTC offsets.
 - **Proactive payment reminders**: prominent dashboard banner for subscriptions and services about

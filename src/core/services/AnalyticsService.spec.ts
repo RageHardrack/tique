@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Category } from '../entities/Category';
 import { AnalyticsService } from './AnalyticsService';
@@ -161,17 +161,7 @@ describe('AnalyticsService', () => {
     expect(breakdown[0].amount).toBe(35);
   });
 
-  describe('calculatePeriodicTrends in a negative UTC offset timezone', () => {
-    const originalTz = process.env.TZ;
-
-    beforeAll(() => {
-      process.env.TZ = 'America/Lima';
-    });
-
-    afterAll(() => {
-      process.env.TZ = originalTz;
-    });
-
+  describe('calculatePeriodicTrends in the session user zone (S1)', () => {
     const tx = (
       id: string,
       date: string,
@@ -188,28 +178,30 @@ describe('AnalyticsService', () => {
       updatedAt: date,
     });
 
-    it('buckets and labels each month by the same calendar day', () => {
-      const trends = AnalyticsService.calculatePeriodicTrends({
-        transactions: [
-          tx('nov-1', '2026-11-01T00:00:00.000Z', 'INCOME', 100),
-          tx('oct-1', '2026-10-01T00:00:00.000Z', 'INCOME', 50),
-          tx('oct-15', '2026-10-15T17:00:00.000Z', 'EXPENSE', 20),
-          tx('sep-15', '2026-09-15T17:00:00.000Z', 'EXPENSE', 10),
-          tx('aug-20', '2026-08-20T17:00:00.000Z', 'INCOME', 5),
-        ],
+    const transactions: Transaction[] = [
+      tx('nov-1', '2026-11-01T00:00:00.000Z', 'INCOME', 100),
+      tx('oct-1', '2026-10-01T00:00:00.000Z', 'INCOME', 50),
+      tx('oct-15', '2026-10-15T17:00:00.000Z', 'EXPENSE', 20),
+      tx('sep-15', '2026-09-15T17:00:00.000Z', 'EXPENSE', 10),
+      tx('aug-20', '2026-08-20T17:00:00.000Z', 'INCOME', 5),
+    ];
+
+    const summarize = (timezone: string | null) =>
+      AnalyticsService.calculatePeriodicTrends({
+        transactions,
         accountsCurrencyMap: { 'acc-pen': 'PEN' },
         convertFn: (amount) => amount,
         targetCurrency: 'PEN',
-      });
+        timezone,
+      }).map(({ periodKey, periodLabel, income, expenses }) => ({
+        periodKey,
+        periodLabel,
+        income,
+        expenses,
+      }));
 
-      expect(
-        trends.map(({ periodKey, periodLabel, income, expenses }) => ({
-          periodKey,
-          periodLabel,
-          income,
-          expenses,
-        })),
-      ).toEqual([
+    it('keeps the stored calendar day for a user without a zone', () => {
+      expect(summarize('UTC')).toEqual([
         {
           periodKey: '2026-08',
           periodLabel: 'ago 2026',
@@ -235,6 +227,45 @@ describe('AnalyticsService', () => {
           expenses: 0,
         },
       ]);
+    });
+
+    it('buckets each movement in the month of the instant in the user zone', () => {
+      expect(summarize('America/Lima')).toEqual([
+        {
+          periodKey: '2026-08',
+          periodLabel: 'ago 2026',
+          income: 5,
+          expenses: 0,
+        },
+        {
+          periodKey: '2026-09',
+          periodLabel: 'sep 2026',
+          income: 50,
+          expenses: 10,
+        },
+        {
+          periodKey: '2026-10',
+          periodLabel: 'oct 2026',
+          income: 100,
+          expenses: 20,
+        },
+      ]);
+    });
+
+    it('splits the boundary instant between Lima and Caracas', () => {
+      const boundary = [tx('boundary', '2026-11-01T04:30:00.000Z', 'INCOME', 10)];
+      const keyFor = (timezone: string | null) =>
+        AnalyticsService.calculatePeriodicTrends({
+          transactions: boundary,
+          accountsCurrencyMap: { 'acc-pen': 'PEN' },
+          convertFn: (amount) => amount,
+          targetCurrency: 'PEN',
+          timezone,
+        })[0]?.periodKey;
+
+      expect(keyFor('America/Lima')).toBe('2026-10');
+      expect(keyFor('America/Caracas')).toBe('2026-11');
+      expect(keyFor(null)).toBe('2026-11');
     });
   });
 

@@ -3,6 +3,7 @@ import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
 import { CurrencyConverter } from './CurrencyConverter';
 import { MonthlySpendingService } from './MonthlySpendingService';
+import { ZonedCalendar } from './ZonedCalendar';
 
 export type BudgetAlertLevel = 'SAFE' | 'WARNING_80' | 'EXCEEDED_100';
 
@@ -33,6 +34,8 @@ export interface CheckBudgetThresholdParams {
     toCurrency: SupportedCurrency,
   ) => number;
   currentDate?: Date;
+  /** IANA zone of the session user (`user.timezone ?? 'UTC'`). */
+  timezone?: string | null;
 }
 
 export class BudgetAlertService {
@@ -54,6 +57,7 @@ export class BudgetAlertService {
       baseCurrency = 'USD',
       convertFn,
       currentDate = new Date(),
+      timezone,
     } = params;
 
     if (!categoryId || !transactionAmount || transactionAmount <= 0) return null;
@@ -90,11 +94,14 @@ export class BudgetAlertService {
       return convertFn(amount, fromCurrency, targetBudgetCurrency);
     };
 
-    // Calculate current spending in this category converted to target budget currency
+    // Current spending in this category converted to the target budget
+    // currency, for the month the session user is living in (S1).
+    const currentMonth = ZonedCalendar.monthKey(currentDate, timezone);
     const currentMonthTransactions = MonthlySpendingService.filterByMonth(
       monthlyTransactions,
-      currentDate.getUTCFullYear(),
-      currentDate.getUTCMonth() + 1,
+      currentMonth.year,
+      currentMonth.month,
+      timezone,
     );
     const currentSpent = currentMonthTransactions
       .filter((t) => t.type === 'EXPENSE' && t.categoryId === categoryId)

@@ -1,20 +1,37 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
+
+import type { User } from '../../../core/entities/User';
+import { useAuthStore } from '../../store/auth';
 import FinancialCalendar from './FinancialCalendar.vue';
 
-describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia());
-  });
+// A fixed mid-month instant, so the calendar never depends on the machine clock.
+const MID_MONTH_INSTANT = new Date('2026-10-15T12:00:00.000Z');
+// 23:30 on October 31 in Lima, 00:30 on November 1 in Caracas and in UTC.
+const BOUNDARY_INSTANT = new Date('2026-11-01T04:30:00.000Z');
 
-  // The component renders the month of the local clock, and the service matches
-  // events by the date prefix against that same local year/month. A hardcoded
-  // calendar date therefore only passes while that month happens to be current.
-  const now = new Date();
-  const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+function signIn(timezone: string | null): void {
+  const user: User = {
+    id: 'user-1',
+    email: 'user@example.com',
+    role: 'USER',
+    timezone,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  };
+  useAuthStore().user = user;
+}
 
-  const defaultMountOptions = {
+function mountCalendar(options?: {
+  timezone?: string | null;
+  instant?: Date;
+  nextDueDate?: string;
+}) {
+  vi.useFakeTimers();
+  vi.setSystemTime(options?.instant ?? MID_MONTH_INSTANT);
+  signIn(options?.timezone === undefined ? 'UTC' : options.timezone);
+
+  return mount(FinancialCalendar, {
     props: {
       subscriptions: [
         {
@@ -24,7 +41,7 @@ describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
           amount: 15.99,
           currency: 'USD',
           frequency: 'MONTHLY' as const,
-          nextDueDate: `${currentMonthKey}-15T00:00:00.000Z`,
+          nextDueDate: options?.nextDueDate ?? '2026-10-15T00:00:00.000Z',
           categoryId: 'cat-1',
           accountId: 'acc-1',
           isActive: true,
@@ -41,15 +58,26 @@ describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
         UIcon: true,
         UButton: true,
         USlideover: {
-          template: '<div v-if="open" data-testid="calendar-slideover"><slot /><slot name="content" /></div>',
+          template:
+            '<div v-if="open" data-testid="calendar-slideover"><slot /><slot name="content" /></div>',
           props: ['open'],
         },
       },
     },
-  };
+  });
+}
+
+describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('renders standard 7 weekday headers for Monday through Sunday', () => {
-    const wrapper = mount(FinancialCalendar, defaultMountOptions);
+    const wrapper = mountCalendar();
 
     const weekdayHeaders = wrapper.findAll('[data-testid="weekday-header"]');
     expect(weekdayHeaders).toHaveLength(7);
@@ -58,7 +86,7 @@ describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
   });
 
   it('calculates leading day offset for the 1st day of the month', () => {
-    const wrapper = mount(FinancialCalendar, defaultMountOptions);
+    const wrapper = mountCalendar();
 
     const vm = wrapper.vm as any;
     expect(typeof vm.firstDayOffset).toBe('number');
@@ -67,9 +95,33 @@ describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
   });
 
   it('displays indicator dots on days with scheduled events', () => {
-    const wrapper = mount(FinancialCalendar, defaultMountOptions);
+    const wrapper = mountCalendar();
 
     const eventIndicators = wrapper.findAll('[data-testid="day-event-dot"]');
     expect(eventIndicators.length).toBeGreaterThan(0);
+  });
+
+  describe("initial month in the user's time zone (S1)", () => {
+    it('opens October for a Lima user, where November has not started', () => {
+      const wrapper = mountCalendar({
+        timezone: 'America/Lima',
+        instant: BOUNDARY_INSTANT,
+        nextDueDate: '2026-10-31T00:00:00.000Z',
+      });
+
+      expect(wrapper.get('h2').text()).toBe('Octubre 2026');
+    });
+
+    it('opens November for a Caracas user and for a user without a zone', () => {
+      for (const timezone of ['America/Caracas', null]) {
+        const wrapper = mountCalendar({
+          timezone,
+          instant: BOUNDARY_INSTANT,
+          nextDueDate: '2026-11-01T00:00:00.000Z',
+        });
+
+        expect(wrapper.get('h2').text()).toBe('Noviembre 2026');
+      }
+    });
   });
 });

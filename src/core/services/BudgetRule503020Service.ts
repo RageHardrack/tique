@@ -1,6 +1,7 @@
 import type { Category, BudgetGroup } from '../entities/Category';
 import type { Transaction } from '../entities/Transaction';
 import type { Budget } from '../entities/Budget';
+import { MonthlySpendingService } from './MonthlySpendingService';
 
 export interface GroupCategoryBreakdown {
   category: Category;
@@ -41,24 +42,25 @@ export interface Calculate503020Params {
   budgets: Budget[];
   year: number;
   month: number; // 1-12
+  /** IANA zone of the session user (`user.timezone ?? 'UTC'`). */
+  timezone?: string | null;
 }
 
 export class BudgetRule503020Service {
   static calculate(params: Calculate503020Params): BudgetRule503020Report {
-    const { transactions, categories, budgets, year, month } = params;
+    const { transactions, categories, budgets, year, month, timezone } = params;
 
     // Build budget map (categoryId -> amount)
     const budgetMap = new Map<string, number>();
     budgets.forEach((b) => budgetMap.set(b.categoryId, b.amount));
 
-    // Filter transactions for the requested month
-    const monthTransactions = transactions.filter((tx) => {
-      if (!tx.date) return false;
-      const d = new Date(tx.date);
-      const txYear = d.getUTCFullYear();
-      const txMonth = d.getUTCMonth() + 1;
-      return txYear === year && txMonth === month;
-    });
+    // Transactions of the requested month in the session user zone (S1)
+    const monthTransactions = MonthlySpendingService.filterByMonth(
+      transactions,
+      year,
+      month,
+      timezone,
+    );
 
     let totalIncome = 0;
     let totalExpense = 0;

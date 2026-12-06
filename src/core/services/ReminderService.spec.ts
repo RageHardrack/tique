@@ -23,23 +23,80 @@ describe('ReminderService', () => {
 
   describe('calculateDaysRemaining', () => {
     it('returns 0 when due date matches today', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-26', baseDate);
+      const days = ReminderService.calculateDaysRemaining('2026-08-26', baseDate, 'UTC');
       expect(days).toBe(0);
     });
 
     it('returns 1 when due date is tomorrow even with ISO midnight timestamp', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-27T00:00:00.000Z', baseDate);
+      const days = ReminderService.calculateDaysRemaining(
+        '2026-08-27T00:00:00.000Z',
+        baseDate,
+        'UTC',
+      );
       expect(days).toBe(1);
     });
 
     it('returns positive integer for future dates', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-29', baseDate);
+      const days = ReminderService.calculateDaysRemaining('2026-08-29', baseDate, 'UTC');
       expect(days).toBe(3);
     });
 
     it('returns negative integer for past dates', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-24', baseDate);
+      const days = ReminderService.calculateDaysRemaining('2026-08-24', baseDate, 'UTC');
       expect(days).toBe(-2);
+    });
+  });
+
+  describe('calculateDaysRemaining in the session user zone (S1)', () => {
+    // 2026-11-01T04:30Z is October 31 at 23:30 in Lima and November 1 at
+    // 00:30 in Caracas: the two users are on different days.
+    const boundaryInstant = new Date('2026-11-01T04:30:00.000Z');
+
+    it('counts from the user local day, so "due today" is zone specific', () => {
+      expect(
+        ReminderService.calculateDaysRemaining(
+          '2026-10-31',
+          boundaryInstant,
+          'America/Lima',
+        ),
+      ).toBe(0);
+      expect(
+        ReminderService.calculateDaysRemaining(
+          '2026-10-31',
+          boundaryInstant,
+          'America/Caracas',
+        ),
+      ).toBe(-1);
+      expect(
+        ReminderService.calculateDaysRemaining('2026-10-31', boundaryInstant, null),
+      ).toBe(-1);
+    });
+
+    it('counts the days remaining in the user local day', () => {
+      expect(
+        ReminderService.calculateDaysRemaining(
+          '2026-11-02',
+          boundaryInstant,
+          'America/Lima',
+        ),
+      ).toBe(2);
+      expect(
+        ReminderService.calculateDaysRemaining(
+          '2026-11-02',
+          boundaryInstant,
+          'America/Caracas',
+        ),
+      ).toBe(1);
+    });
+
+    it('stays exact across a daylight-saving change', () => {
+      expect(
+        ReminderService.calculateDaysRemaining(
+          '2026-03-09',
+          new Date('2026-03-07T12:00:00.000Z'),
+          'America/New_York',
+        ),
+      ).toBe(2);
     });
   });
 
@@ -107,6 +164,7 @@ describe('ReminderService', () => {
         formatFn,
         thresholdDays: 3,
         currentDate: baseDate,
+        timezone: 'UTC',
       });
 
       expect(reminders.length).toBe(3);
@@ -132,10 +190,47 @@ describe('ReminderService', () => {
         formatFn,
         thresholdDays: 1, // Only -1, 0, 1
         currentDate: baseDate,
+        timezone: 'UTC',
       });
 
       expect(reminders.length).toBe(2);
       expect(reminders.map((r) => r.subscription.id)).toEqual(['s2', 's1']);
+    });
+
+    it('classifies reminders by the session user local day (S1)', () => {
+      const boundaryInstant = new Date('2026-11-01T04:30:00.000Z');
+      const zoneSubscriptions: Subscription[] = [
+        mockSub({ id: 'boundary', name: 'Alquiler', nextDueDate: '2026-10-31' }),
+        mockSub({ id: 'two-days', name: 'Seguro', nextDueDate: '2026-11-02' }),
+      ];
+
+      const lima = ReminderService.getUrgentReminders({
+        subscriptions: zoneSubscriptions,
+        accountsMap,
+        formatFn,
+        thresholdDays: 3,
+        currentDate: boundaryInstant,
+        timezone: 'America/Lima',
+      });
+      expect(lima.map((r) => [r.subscription.id, r.urgency])).toEqual([
+        ['boundary', 'DUE_TODAY'],
+        ['two-days', 'DUE_SOON'],
+      ]);
+      expect(lima[0].urgencyBadgeText).toBe('Vence hoy');
+
+      const caracas = ReminderService.getUrgentReminders({
+        subscriptions: zoneSubscriptions,
+        accountsMap,
+        formatFn,
+        thresholdDays: 3,
+        currentDate: boundaryInstant,
+        timezone: 'America/Caracas',
+      });
+      expect(caracas.map((r) => [r.subscription.id, r.urgency])).toEqual([
+        ['boundary', 'OVERDUE'],
+        ['two-days', 'DUE_SOON'],
+      ]);
+      expect(caracas[0].urgencyBadgeText).toBe('Venció ayer');
     });
   });
 

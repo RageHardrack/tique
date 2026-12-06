@@ -71,13 +71,14 @@ const categoriesMap = computed(() => {
   return map;
 });
 
-// Calculate spent amount per category for current month's expenses
-const { month } = useCurrentMonthKey();
+// Calculate spent amount per category for the session user's current month
+const { month, timezone } = useCurrentMonthKey();
 const categorySpentMap = computed(() => {
   return MonthlySpendingService.sumExpensesByCategory({
     transactions: props.transactions,
     year: month.value.year,
     month: month.value.month,
+    timezone: timezone.value,
     baseCurrency: props.baseCurrency,
     accountsCurrencyMap: props.accountsCurrencyMap,
     convertFn: props.convertFn,

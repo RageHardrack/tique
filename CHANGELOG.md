@@ -4,6 +4,42 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-05
+
+### Added
+
+- **profile**: new `/perfil` view, reachable from the desktop sidebar and the mobile "Más" sheet,
+  that shows your name and email read-only and lets you pick your IANA time zone from the full
+  `Intl` list (search box included, the current value preselected) with a "usar la zona de este
+  dispositivo" shortcut. Saving goes through `PATCH /users/me` and shows the API's Spanish message
+  when a zone is refused. The screen also states that the zone decides in which day and month each
+  movement counts in reports, while taxes always use Lima's calendar.
+- **timezone**: on login and on session restore, Tique now reads the browser's IANA zone and stores
+  it once through `PATCH /users/me` when the account still has none. A zone the user already chose
+  is never overwritten, a failed save never blocks the session (it is reported on the Perfil screen
+  and retried on the next login), and an account without a zone keeps today's UTC behavior. This
+  depends on the coordinated Guilliman release that returns `timezone` in `GET /auth/me` and
+  accepts `PATCH /users/me`.
+
+### Changed
+
+- **session user**: `User` now carries `timezone` (`string | null`), as Guilliman returns it in
+  `GET /auth/me` and in the login response.
+- **month and day boundaries**: every day and month decision in the app now uses the session user's
+  IANA zone with the exact rule Guilliman applies (`user.timezone ?? 'UTC'`), so the app and the MCP
+  never see a movement in different months: the current month and its rollover (now at the user's
+  local midnight instead of UTC midnight), the monthly budget spending, the 50/30/20 report, the
+  real-time budget alert, the report ranges, their day filter and their monthly trend, the
+  movement list date filters (`Este mes`, `Mes pasado`, last 30 days and the custom range), and
+  subscription reminders ("Vence hoy" and days remaining). An account without a stored zone keeps
+  the previous UTC behavior, a movement stored at `12:00Z` keeps its calendar day from UTC-11 to
+  UTC+11, and a payment reminder keeps its stored day. Movements the loan and statement paths store
+  at `00:00Z` now read as the previous day for users west of UTC, the same known edge Guilliman
+  reports; no stored data is changed, only how it is grouped.
+- **financial calendar and fiscal year**: the calendar's "today" highlight, its pending/overdue
+  statuses and the month it opens on follow the user's zone too, and the tax screens start on the
+  current Lima fiscal year instead of the browser's year (SUNAT deadlines are Peruvian dates).
+
 ## [0.8.1] - 2026-12-04
 
 ### Added

@@ -137,4 +137,78 @@ describe('FinancialCalendarService', () => {
     expect(day24?.totalAmountDue).toBe(219.45);
     expect(data.totalProjectedExpenses).toBe(219.45);
   });
+
+  describe("today in the user's time zone (S1)", () => {
+    // 23:30 on October 31 in Lima, 00:30 on November 1 in Caracas and in UTC.
+    const BOUNDARY_INSTANT = new Date('2026-11-01T04:30:00.000Z');
+
+    function subscriptionDueOn(
+      id: string,
+      name: string,
+      day: string,
+    ): Subscription {
+      return {
+        id,
+        userId: 'u1',
+        name,
+        accountId: 'acc-1',
+        amount: 10,
+        currency: 'USD',
+        frequency: 'MONTHLY',
+        nextDueDate: `${day}T12:00:00.000Z`,
+        isActive: true,
+        createdAt: '2026-01-01',
+        updatedAt: '2026-01-01',
+      };
+    }
+
+    function octoberFor(timezone: string | null) {
+      return FinancialCalendarService.generateMonthData({
+        year: 2026,
+        month: 10,
+        subscriptions: [
+          subscriptionDueOn('sub-31', 'Alquiler', '2026-10-31'),
+          subscriptionDueOn('sub-30', 'Internet', '2026-10-30'),
+        ],
+        today: BOUNDARY_INSTANT,
+        timezone,
+      });
+    }
+
+    it('keeps October 31 as today for a Lima user, where November has not started', () => {
+      const data = octoberFor('America/Lima');
+
+      expect(data.days.filter((day) => day.isToday).map((day) => day.date)).toEqual([
+        '2026-10-31',
+      ]);
+      expect(
+        data.days.find((day) => day.date === '2026-10-31')?.events[0].status,
+      ).toBe('PENDING');
+      expect(
+        data.days.find((day) => day.date === '2026-10-30')?.events[0].status,
+      ).toBe('OVERDUE');
+    });
+
+    it('moves today to November 1 for a Caracas user and for a user without a zone', () => {
+      for (const timezone of ['America/Caracas', null]) {
+        const november = FinancialCalendarService.generateMonthData({
+          year: 2026,
+          month: 11,
+          today: BOUNDARY_INSTANT,
+          timezone,
+        });
+
+        expect(
+          november.days.filter((day) => day.isToday).map((day) => day.date),
+        ).toEqual(['2026-11-01']);
+
+        const october = octoberFor(timezone);
+        expect(october.days.some((day) => day.isToday)).toBe(false);
+        expect(
+          october.days.find((day) => day.date === '2026-10-31')?.events[0]
+            .status,
+        ).toBe('OVERDUE');
+      }
+    });
+  });
 });
