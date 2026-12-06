@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-05
+
 ### Added
 
 - **profile**: new `/perfil` view, reachable from the desktop sidebar and the mobile "Más" sheet,
