@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BudgetRule503020Service } from './BudgetRule503020Service';
-import type { Category } from '../entities/Category';
-import type { Transaction } from '../entities/Transaction';
+
 import type { Budget } from '../entities/Budget';
+import type { Category } from '../entities/Category';
+import { CurrencyConverter } from './CurrencyConverter';
+import type { Transaction } from '../entities/Transaction';
+import { BudgetRule503020Service } from './BudgetRule503020Service';
 
 describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
   const mockCategories: Category[] = [
@@ -215,9 +217,13 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
 
     // Fixed expenses breakdown list
     expect(report.fixedExpensesBreakdown.length).toBe(2);
-    expect(report.fixedExpensesBreakdown[0].category.name).toBe('Alquiler Departamento');
+    expect(report.fixedExpensesBreakdown[0].category.name).toBe(
+      'Alquiler Departamento',
+    );
     expect(report.fixedExpensesBreakdown[0].spent).toBe(1500);
-    expect(report.fixedExpensesBreakdown[1].category.name).toBe('Servicios de Luz & Agua');
+    expect(report.fixedExpensesBreakdown[1].category.name).toBe(
+      'Servicios de Luz & Agua',
+    );
     expect(report.fixedExpensesBreakdown[1].spent).toBe(250);
   });
 
@@ -317,5 +323,237 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
     expect(report.wants.actualPercentage).toBe(0);
     expect(report.savings.targetAmount).toBe(0);
     expect(report.savings.actualPercentage).toBe(0);
+  });
+
+  it('uses expectedIncome as the base for a future month (criterion 25)', () => {
+    const futureTransactions: Transaction[] = [
+      {
+        id: 'tx-future-income',
+        userId: 'u1',
+        accountId: 'acc-1',
+        amount: 9999,
+        type: 'INCOME',
+        date: '2099-01-05T00:00:00.000Z',
+        createdAt: '2099-01-05T00:00:00.000Z',
+        updatedAt: '2099-01-05T00:00:00.000Z',
+      },
+    ];
+
+    const report = BudgetRule503020Service.calculate({
+      transactions: futureTransactions,
+      categories: mockCategories,
+      budgets: [],
+      year: 2099,
+      month: 1,
+      timezone: 'UTC',
+      expectedIncome: 3000,
+    });
+
+    expect(report.incomeBasis).toBe('EXPECTED');
+    expect(report.expectedIncome).toBe(3000);
+    expect(report.totalIncome).toBe(9999);
+    expect(report.needs.targetAmount).toBe(1500);
+    expect(report.wants.targetAmount).toBe(900);
+    expect(report.savings.targetAmount).toBe(600);
+  });
+
+  it('prefers actual income for a current or past month regardless of expectedIncome (criterion 26)', () => {
+    const pastTransactions: Transaction[] = [
+      {
+        id: 'tx-past-income',
+        userId: 'u1',
+        accountId: 'acc-1',
+        amount: 4000,
+        type: 'INCOME',
+        date: '2020-08-05T00:00:00.000Z',
+        createdAt: '2020-08-05T00:00:00.000Z',
+        updatedAt: '2020-08-05T00:00:00.000Z',
+      },
+      {
+        id: 'tx-past-rent',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-rent',
+        amount: 2000,
+        type: 'EXPENSE',
+        date: '2020-08-06T00:00:00.000Z',
+        createdAt: '2020-08-06T00:00:00.000Z',
+        updatedAt: '2020-08-06T00:00:00.000Z',
+      },
+    ];
+
+    const report = BudgetRule503020Service.calculate({
+      transactions: pastTransactions,
+      categories: mockCategories,
+      budgets: [],
+      year: 2020,
+      month: 8,
+      timezone: 'UTC',
+      expectedIncome: 9000,
+    });
+
+    expect(report.incomeBasis).toBe('ACTUAL');
+    expect(report.totalIncome).toBe(4000);
+    expect(report.expectedIncome).toBe(9000);
+    expect(report.needs.targetAmount).toBe(2000);
+    expect(report.needs.actualPercentage).toBeCloseTo(50);
+  });
+
+  it('falls back to expectedIncome for a current or past month with no actual income (criterion 27)', () => {
+    const report = BudgetRule503020Service.calculate({
+      transactions: [],
+      categories: mockCategories,
+      budgets: [],
+      year: 2020,
+      month: 8,
+      timezone: 'UTC',
+      expectedIncome: 2000,
+    });
+
+    expect(report.incomeBasis).toBe('EXPECTED');
+    expect(report.totalIncome).toBe(0);
+    expect(report.expectedIncome).toBe(2000);
+    expect(report.needs.targetAmount).toBe(1000);
+    expect(report.wants.targetAmount).toBe(600);
+    expect(report.savings.targetAmount).toBe(400);
+  });
+
+  it('converts budgets and transactions to the base currency before applying the rule (criterion 28)', () => {
+    const budgets: Budget[] = [
+      {
+        id: 'b-rent',
+        userId: 'u1',
+        categoryId: 'cat-rent',
+        amount: 300,
+        currency: 'USD',
+        period: 'MONTHLY',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+    ];
+    const transactions: Transaction[] = [
+      {
+        id: 'tx-income-pen',
+        userId: 'u1',
+        accountId: 'acc-pen',
+        amount: 1000,
+        type: 'INCOME',
+        date: '2020-08-05T00:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'tx-expense-usd',
+        userId: 'u1',
+        accountId: 'acc-usd',
+        categoryId: 'cat-rent',
+        amount: 100,
+        type: 'EXPENSE',
+        date: '2020-08-06T00:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+
+    const report = BudgetRule503020Service.calculate({
+      transactions,
+      categories: mockCategories,
+      budgets,
+      year: 2020,
+      month: 8,
+      timezone: 'UTC',
+      baseCurrency: 'PEN',
+      accountsCurrencyMap: { 'acc-pen': 'PEN', 'acc-usd': 'USD' },
+      convertFn: (amount, from, to) =>
+        CurrencyConverter.convert(amount, from, to),
+    });
+
+    expect(report.totalIncome).toBe(1000);
+    expect(report.totalExpense).toBe(375);
+    expect(report.needs.budgetedAmount).toBe(1125);
+    expect(report.needs.actualSpent).toBe(375);
+    expect(report.needs.targetAmount).toBe(500);
+    expect(report.needs.actualPercentage).toBeCloseTo(37.5);
+    expect(report.needs.categories[0].budgeted).toBe(1125);
+    expect(report.needs.categories[0].percentageOfIncome).toBeCloseTo(37.5);
+  });
+
+  it('converts transactions through CurrencyConverter with the row type (criterion 28)', () => {
+    const transactions: Transaction[] = [
+      {
+        id: 'tx-usd-income',
+        userId: 'u1',
+        accountId: 'acc-usd',
+        amount: 100,
+        exchangeRate: 3.4,
+        type: 'INCOME',
+        date: '2020-08-05T00:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'tx-usd-expense',
+        userId: 'u1',
+        accountId: 'acc-usd',
+        categoryId: 'cat-rent',
+        amount: 10,
+        type: 'EXPENSE',
+        date: '2020-08-06T00:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+
+    const report = BudgetRule503020Service.calculate({
+      transactions,
+      categories: mockCategories,
+      budgets: [],
+      year: 2020,
+      month: 8,
+      timezone: 'UTC',
+      baseCurrency: 'VES',
+      accountsCurrencyMap: { 'acc-usd': 'USD' },
+      convertFn: (amount, from, to) =>
+        CurrencyConverter.convert(amount, from, to),
+    });
+
+    // A USD INCOME stores SUNAT's PEN-per-USD rate, never VES per USD.
+    expect(report.totalIncome).toBe(100 * 39.5);
+    expect(report.totalExpense).toBe(10 * 39.5);
+    expect(report.needs.actualSpent).toBe(10 * 39.5);
+  });
+
+  it('keeps every existing field identical without expectedIncome on a single-currency fixture (criterion 29)', () => {
+    const legacy = BudgetRule503020Service.calculate({
+      transactions: mockTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 8,
+      timezone: 'UTC',
+    });
+
+    const report = BudgetRule503020Service.calculate({
+      transactions: mockTransactions,
+      categories: mockCategories,
+      budgets: mockBudgets,
+      year: 2026,
+      month: 8,
+      timezone: 'UTC',
+      baseCurrency: 'PEN',
+      accountsCurrencyMap: { 'acc-1': 'PEN' },
+      convertFn: (amount) => amount,
+    });
+
+    const legacyFields: Record<string, unknown> = { ...legacy };
+    delete legacyFields.incomeBasis;
+    delete legacyFields.expectedIncome;
+    const reportFields: Record<string, unknown> = { ...report };
+    delete reportFields.incomeBasis;
+    delete reportFields.expectedIncome;
+
+    expect(reportFields).toEqual(legacyFields);
+    expect(report.incomeBasis).toBe('ACTUAL');
+    expect(report.expectedIncome).toBe(0);
   });
 });

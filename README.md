@@ -70,11 +70,36 @@ bun run format     # Prettier over src/
   one-tap prefill.
 - **Monthly budgets**: goals and spending limits per category with dynamic progress bars
   (Green `< 75%`, Yellow `75% - 99%`, Red `>= 100%`) and remaining budget.
+- **50/30/20 rule (`/presupuestos` → `Regla 50/30/20`)**: targets, percentages and statuses run
+  on base-currency amounts — budgets converted with the exchange rates and movements through the
+  row-aware converter — and the panel states its income base (`Base: ingreso real` when the month
+  has actual income, `Base: ingreso esperado` for future months or a month without income yet,
+  read from the monthly plan). For multicurrency users this intentionally changes the numbers
+  compared with the previous raw-currency sums.
+- **Monthly plan (`/presupuestos` → `Plan`)**: the default first tab compares a month's expected
+  income (from your recurring incomes, linking each `Registrar cobro` receipt to its row), fixed
+  expenses and budgets, loan installments and planned savings against the real movements, all in
+  your base currency. A category's planned amount is the larger of its budget and the
+  subscriptions due that month (warned when the subscriptions exceed it), uncategorized
+  subscriptions keep their own line, and the free amount for the unforeseen (`Libre para
+  imprevistos`, or `Déficit del mes` when negative) equals expected income minus fixed and
+  budgeted expenses, loan installments and planned savings. The month selector opens on the
+  current month and only moves forward. `Pagos de tarjetas` is an informational reminder labelled
+  `Ya contado en tus categorías`: card purchases count once in their category and the estimated
+  bill is never subtracted, while planned savings stays `Real: —` until goals have dated actuals.
+  The month and the current-month rollover follow the session user's time zone.
 - **Savings goals (sinking funds)**: special funds and medium/long-term targets with visual
   progress, remaining amount, deadlines, and deposits/withdrawals straight against bank accounts.
 - **Subscriptions & fixed payments**: recurring payments with urgency badges (`Vence hoy`,
   `Vence en X días`), alerts, and atomic charge execution with automatic due-date advance.
   Charges can be paid in another currency or debited from a different account.
+- **Recurring income (`/ingresos-recurrentes`)**: the income side of the monthly plan. Each
+  row declares an account, an optional category (only `Category.type = 'INCOME'` categories are
+  offered), a fixed or estimated amount, a currency, a recurrence and the next receipt date, and
+  is reachable from the desktop sidebar and the mobile "Más" sheet next to Suscripciones
+  ("Registrar cobro" creates the linked INCOME transaction through
+  `POST /recurring-incomes/:id/receive`, advances the due date and refreshes accounts and
+  transactions). The view is also the first client of Guilliman's `recurring_incomes` table.
 - **Movement templates (`/plantillas`)**: each user saves their repeated movements —expense,
   income or a transfer between two of their own accounts— with account, category and optional
   amount. Quick add lists them by recent use; tapping one prefills type, accounts, category, note

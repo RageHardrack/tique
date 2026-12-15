@@ -87,4 +87,20 @@ describe('SidebarNav.vue - Integraciones entry (S10)', () => {
       ).toContain('Perfil');
     }
   });
+
+  it('shows Ingresos recurrentes next to Suscripciones for every user (S2)', () => {
+    const wrapper = mountSidebar('USER');
+    const paths = navPaths(wrapper);
+
+    expect(paths).toContain('/ingresos-recurrentes');
+    expect(paths.indexOf('/ingresos-recurrentes')).toBe(
+      paths.indexOf('/suscripciones') + 1,
+    );
+    expect(
+      wrapper
+        .findAllComponents(RouterLinkStub)
+        .find((link) => link.props('to') === '/ingresos-recurrentes')
+        ?.text(),
+    ).toContain('Ingresos recurrentes');
+  });
 });

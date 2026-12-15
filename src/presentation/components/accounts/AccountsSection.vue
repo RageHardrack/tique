@@ -3,7 +3,8 @@ import { ref } from 'vue';
 
 import AccountCard from './AccountCard.vue';
 import CreateAccountModal from './CreateAccountModal.vue';
-import type { Account, AccountType } from '../../../core/entities/Account';
+import type { Account } from '../../../core/entities/Account';
+import type { AccountFormPayload } from '../../store/accounts';
 
 interface Props {
   accounts: Account[];
@@ -13,25 +14,8 @@ interface Props {
 defineProps<Props>();
 
 const emit = defineEmits<{
-  (
-    e: 'create',
-    account: {
-      name: string;
-      type: AccountType;
-      balance: number;
-      currency: string;
-    },
-  ): void;
-  (
-    e: 'update',
-    id: string,
-    account: {
-      name: string;
-      type: AccountType;
-      balance: number;
-      currency: string;
-    },
-  ): void;
+  (e: 'create', account: AccountFormPayload): void;
+  (e: 'update', id: string, account: AccountFormPayload): void;
   (e: 'delete', id: string): void;
 }>();
 
@@ -48,24 +32,11 @@ function handleEditAccount(account: Account) {
   isCreateModalOpen.value = true;
 }
 
-function handleCreateAccount(payload: {
-  name: string;
-  type: AccountType;
-  balance: number;
-  currency: string;
-}) {
+function handleCreateAccount(payload: AccountFormPayload) {
   emit('create', payload);
 }
 
-function handleUpdateAccount(
-  id: string,
-  payload: {
-    name: string;
-    type: AccountType;
-    balance: number;
-    currency: string;
-  },
-) {
+function handleUpdateAccount(id: string, payload: AccountFormPayload) {
   emit('update', id, payload);
 }
 

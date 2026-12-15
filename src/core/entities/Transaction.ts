@@ -8,6 +8,7 @@ export interface Transaction {
   accountId: string;
   destinationAccountId?: string | null;
   categoryId?: string | null;
+  recurringIncomeId?: string | null;
   amount: number;
   destinationAmount?: number | null;
   exchangeRate?: number | null;

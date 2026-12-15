@@ -74,6 +74,41 @@ describe('Pinia Stores for Financial Domain', () => {
       });
       expect(store.accounts).toContainEqual(newAcc);
     });
+    it('sends and keeps paymentDueDay when creating a credit card (criterion 9)', async () => {
+      const newCard = {
+        id: 'acc-card',
+        userId: 'user-1',
+        name: 'Visa',
+        type: 'CREDIT_CARD' as const,
+        balance: 0,
+        currency: 'USD',
+        paymentDueDay: 10,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      vi.mocked(ApiClient.post).mockResolvedValueOnce(newCard);
+
+      const store = useAccountStore();
+      await store.createAccount({
+        userId: 'user-1',
+        name: 'Visa',
+        type: 'CREDIT_CARD',
+        balance: 0,
+        currency: 'USD',
+        paymentDueDay: 10,
+      });
+
+      expect(ApiClient.post).toHaveBeenCalledWith('/accounts', {
+        userId: 'user-1',
+        name: 'Visa',
+        type: 'CREDIT_CARD',
+        balance: 0,
+        currency: 'USD',
+        paymentDueDay: 10,
+      });
+      expect(store.accounts[0].paymentDueDay).toBe(10);
+    });
+
     it('should calculate totalBalance properly', () => {
       const store = useAccountStore();
       store.accounts = [

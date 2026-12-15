@@ -1,3 +1,4 @@
+import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
 
 export interface ExchangeRates {
@@ -63,7 +64,11 @@ export class CurrencyConverter {
       return amount;
     }
 
-    if (exchangeRate !== null && exchangeRate !== undefined && exchangeRate > 0) {
+    if (
+      exchangeRate !== null &&
+      exchangeRate !== undefined &&
+      exchangeRate > 0
+    ) {
       if (fromUpper === 'VES') {
         const amountInUSD = amount / exchangeRate;
         if (toUpper === 'USD') {
@@ -93,5 +98,26 @@ export class CurrencyConverter {
     }
 
     return this.convert(amount, from, to, rates);
+  }
+
+  /**
+   * Converts one transaction row through the row-type-aware path, so callers
+   * never read `Transaction.exchangeRate` themselves: this class stays the only
+   * reader of that field (Multicurrency rules of the monthly plan spec).
+   */
+  static convertTransactionRow(
+    transaction: Pick<Transaction, 'amount' | 'exchangeRate' | 'type'>,
+    from: string,
+    to: string,
+    rates: ExchangeRates = DEFAULT_EXCHANGE_RATES,
+  ): number {
+    return this.convertTransaction(
+      transaction.amount,
+      from,
+      to,
+      transaction.exchangeRate,
+      rates,
+      transaction.type,
+    );
   }
 }
