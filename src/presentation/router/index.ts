@@ -1,21 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+import TaxView from '../views/TaxView.vue';
 import { useAuthStore } from '../store/auth';
-import LoginView from '../views/LoginView.vue';
-import BudgetsView from '../views/BudgetsView.vue';
-import AccountsView from '../views/AccountsView.vue';
-import DashboardView from '../views/DashboardView.vue';
-import CategoriesView from '../views/CategoriesView.vue';
-import TransactionsView from '../views/TransactionsView.vue';
-import SubscriptionsView from '../views/SubscriptionsView.vue';
-import TransactionTemplatesView from '../views/TransactionTemplatesView.vue';
-import ReportsView from '../views/ReportsView.vue';
 import GoalsView from '../views/GoalsView.vue';
 import LoansView from '../views/LoansView.vue';
-import TaxView from '../views/TaxView.vue';
-import AdminUsersView from '../views/AdminUsersView.vue';
-import IntegrationsView from '../views/IntegrationsView.vue';
+import LoginView from '../views/LoginView.vue';
+import BudgetsView from '../views/BudgetsView.vue';
 import ProfileView from '../views/ProfileView.vue';
+import ReportsView from '../views/ReportsView.vue';
+import AccountsView from '../views/AccountsView.vue';
+import DashboardView from '../views/DashboardView.vue';
+import AdminUsersView from '../views/AdminUsersView.vue';
+import CategoriesView from '../views/CategoriesView.vue';
+import IntegrationsView from '../views/IntegrationsView.vue';
+import TransactionsView from '../views/TransactionsView.vue';
+import SubscriptionsView from '../views/SubscriptionsView.vue';
+import RecurringIncomesView from '../views/RecurringIncomesView.vue';
+import TransactionTemplatesView from '../views/TransactionTemplatesView.vue';
 
 const routes = [
   {
@@ -65,6 +66,12 @@ const routes = [
     path: '/suscripciones',
     name: 'subscriptions',
     component: SubscriptionsView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/ingresos-recurrentes',
+    name: 'recurring-incomes',
+    component: RecurringIncomesView,
     meta: { requiresAuth: true },
   },
   {
@@ -133,7 +140,10 @@ router.beforeEach(async (to, _from, next) => {
     next('/login');
   } else if (to.meta.requiresAdmin && !authStore.isAdmin) {
     next('/dashboard');
-  } else if (to.name === 'tax' && (!authStore.user?.taxProfileEnabled || authStore.user?.taxCountry !== 'PE')) {
+  } else if (
+    to.name === 'tax' &&
+    (!authStore.user?.taxProfileEnabled || authStore.user?.taxCountry !== 'PE')
+  ) {
     next('/dashboard');
   } else if (to.name === 'login' && authStore.isAuthenticated) {
     next('/dashboard');

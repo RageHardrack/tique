@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 
+import type { AccountFormPayload } from '../../store/accounts';
 import type { Account, AccountType } from '../../../core/entities/Account';
+import { AccountDueDayService } from '../../../core/services/AccountDueDayService';
 import {
   SUPPORTED_CURRENCIES,
   type SupportedCurrency,
@@ -16,25 +18,8 @@ const props = defineProps<Props>();
 const open = defineModel<boolean>('open', { default: false });
 
 const emit = defineEmits<{
-  (
-    e: 'created',
-    account: {
-      name: string;
-      type: AccountType;
-      balance: number;
-      currency: string;
-    },
-  ): void;
-  (
-    e: 'updated',
-    id: string,
-    account: {
-      name: string;
-      type: AccountType;
-      balance: number;
-      currency: string;
-    },
-  ): void;
+  (e: 'created', account: AccountFormPayload): void;
+  (e: 'updated', id: string, account: AccountFormPayload): void;
 }>();
 
 const form = reactive<{
@@ -44,7 +29,8 @@ const form = reactive<{
   currency: SupportedCurrency;
   creditLimit?: number;
   statementClosingDay?: number;
-  paymentDueDay?: number;
+  // A cleared number input v-models an empty string; no due day is guessed (D11).
+  paymentDueDay?: number | '';
   monthlyInterestRate?: number;
 }>({
   name: '',
@@ -53,7 +39,7 @@ const form = reactive<{
   currency: 'USD',
   creditLimit: 1000,
   statementClosingDay: 15,
-  paymentDueDay: 5,
+  paymentDueDay: undefined,
   monthlyInterestRate: 4.5,
 });
 
@@ -67,7 +53,7 @@ function resetForm() {
   form.currency = 'USD';
   form.creditLimit = 1000;
   form.statementClosingDay = 15;
-  form.paymentDueDay = 5;
+  form.paymentDueDay = undefined;
   form.monthlyInterestRate = 4.5;
   errorMessage.value = null;
 }
@@ -97,7 +83,7 @@ watch(
         form.currency = (props.account.currency as SupportedCurrency) || 'USD';
         form.creditLimit = props.account.creditLimit || 1000;
         form.statementClosingDay = props.account.statementClosingDay || 15;
-        form.paymentDueDay = props.account.paymentDueDay || 5;
+        form.paymentDueDay = props.account.paymentDueDay ?? undefined;
         form.monthlyInterestRate = props.account.monthlyInterestRate || 4.5;
       } else {
         resetForm();
@@ -118,31 +104,47 @@ function handleSubmit() {
     return;
   }
 
+  const isCreditCard = form.type === 'CREDIT_CARD';
+  let paymentDueDay: number | null = null;
+  if (isCreditCard) {
+    const rawDueDay = form.paymentDueDay;
+    const isEmpty = rawDueDay === undefined || rawDueDay === '';
+    if (!isEmpty && !AccountDueDayService.isValid(rawDueDay)) {
+      errorMessage.value = 'El día de pago debe estar entre 1 y 31.';
+      return;
+    }
+    paymentDueDay = isEmpty ? null : AccountDueDayService.parse(rawDueDay);
+  }
+
   isSubmitting.value = true;
   errorMessage.value = null;
 
   try {
-    const isCreditCard = form.type === 'CREDIT_CARD';
-    const payload = {
+    const payload: AccountFormPayload = {
       name: form.name.trim(),
       type: form.type,
       balance: Number(form.balance) || 0,
       currency: form.currency,
       creditLimit: isCreditCard ? Number(form.creditLimit) || 0 : undefined,
-      statementClosingDay: isCreditCard ? Number(form.statementClosingDay) || 15 : undefined,
-      paymentDueDay: isCreditCard ? Number(form.paymentDueDay) || 5 : undefined,
-      monthlyInterestRate: isCreditCard ? Number(form.monthlyInterestRate) || 0 : undefined,
+      statementClosingDay: isCreditCard
+        ? Number(form.statementClosingDay) || 15
+        : undefined,
+      paymentDueDay: isCreditCard ? paymentDueDay : undefined,
+      monthlyInterestRate: isCreditCard
+        ? Number(form.monthlyInterestRate) || 0
+        : undefined,
     };
 
     if (props.account?.id) {
-      emit('updated', props.account.id, payload as any);
+      emit('updated', props.account.id, payload);
     } else {
-      emit('created', payload as any);
+      emit('created', payload);
     }
     resetForm();
     open.value = false;
   } catch (err) {
-    errorMessage.value = (err as Error).message || 'Error al guardar la cuenta.';
+    errorMessage.value =
+      (err as Error).message || 'Error al guardar la cuenta.';
   } finally {
     isSubmitting.value = false;
   }
@@ -199,14 +201,19 @@ function handleSubmit() {
               class="w-full"
             />
             <p v-if="props.account" class="text-[11px] text-slate-400">
-              La moneda es inmutable para proteger la integridad de los movimientos históricos.
+              La moneda es inmutable para proteger la integridad de los
+              movimientos históricos.
             </p>
           </div>
         </div>
 
         <div class="space-y-1.5">
           <label class="text-sm font-medium text-slate-200">
-            {{ form.type === 'CREDIT_CARD' ? 'Deuda actual consumida' : 'Saldo inicial' }}
+            {{
+              form.type === 'CREDIT_CARD'
+                ? 'Deuda actual consumida'
+                : 'Saldo inicial'
+            }}
           </label>
           <UInput
             v-model.number="form.balance"
@@ -223,15 +230,22 @@ function handleSubmit() {
           class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3"
         >
           <div class="flex items-center gap-2">
-            <UIcon name="i-heroicons-credit-card" class="w-4 h-4 text-amber-500" />
-            <h4 class="text-xs font-bold text-amber-500 uppercase tracking-wider">
+            <UIcon
+              name="i-heroicons-credit-card"
+              class="w-4 h-4 text-amber-500"
+            />
+            <h4
+              class="text-xs font-bold text-amber-500 uppercase tracking-wider"
+            >
               Parámetros de Tarjeta de Crédito
             </h4>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Línea de Crédito Total *</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Línea de Crédito Total *</label
+              >
               <UInput
                 v-model.number="form.creditLimit"
                 type="number"
@@ -244,7 +258,9 @@ function handleSubmit() {
             </div>
 
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Tasa Interés Mensual (%)</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Tasa Interés Mensual (%)</label
+              >
               <UInput
                 v-model.number="form.monthlyInterestRate"
                 type="number"
@@ -256,7 +272,9 @@ function handleSubmit() {
             </div>
 
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Día de Corte (1-31)</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Día de Corte (1-31)</label
+              >
               <UInput
                 v-model.number="form.statementClosingDay"
                 type="number"
@@ -268,7 +286,9 @@ function handleSubmit() {
             </div>
 
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Día Límite de Pago (1-31)</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Día Límite de Pago (1-31)</label
+              >
               <UInput
                 v-model.number="form.paymentDueDay"
                 type="number"

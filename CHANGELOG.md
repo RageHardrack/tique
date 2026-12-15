@@ -4,6 +4,56 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
+### Added
+
+- **monthly plan**: new first tab `Plan` in `/presupuestos` (next to `Límites por Categoría` and
+  `Regla 50/30/20`, and the default view) that compares a month's expected income, fixed expenses
+  and budgets, loan installments and planned savings against what actually happened. The month
+  selector opens on the current month and only moves forward (`Mes anterior` is disabled there,
+  with a `Mes actual` shortcut), every figure is expressed in your base currency, a category's
+  planned amount is the larger of its budget and the subscriptions due that month (with a warning
+  when the subscriptions exceed the budget), planned savings shows `Real: —` until a goal has a
+  dated actual, and `Pagos de tarjetas` is an informational reminder labelled `Ya contado en tus
+  categorías`: card purchases count once in their category and the card bill is never subtracted
+  from `Libre para imprevistos` — the free amount for the unforeseen, shown as `Déficit del mes`
+  when negative. The view also lists the next receipts of your recurring incomes and links each
+  one to the income transactions it created.
+- **recurring income**: new `/ingresos-recurrentes` view (desktop sidebar and mobile "Más"
+  sheet, next to Suscripciones) that lists, creates, edits and deletes recurring incomes from the
+  new Guilliman `/recurring-incomes` endpoints. Each row carries its account, an optional
+  category limited to `Category.type = 'INCOME'` categories, a fixed or estimated amount
+  (`Fijo` / `Estimado`), a currency, a recurrence and its next receipt date. "Registrar cobro"
+  confirms the receipt, creates the linked INCOME transaction through
+  `POST /recurring-incomes/:id/receive` with the amount and date you confirm, advances the next
+  date and refreshes accounts and transactions. This depends on the coordinated Guilliman release
+  that ships the `recurring_incomes` endpoints.
+- **credit card due day**: `CreateAccountModal` and the accounts store now send and read
+  `paymentDueDay` (1–31 or `null`), so the stored day survives a reload and Guilliman persists
+  it; a card with no due day shows "Día de pago no configurado" instead of a guessed day 5.
+
+### Changed
+
+- **50/30/20 rule**: the `Regla 50/30/20` tab now converts budgets and movements to your base
+  currency before computing the targets, percentages and statuses, and shows the basis it used
+  (`Base: ingreso real` when the month has actual income, `Base: ingreso esperado` for future
+  months or a month without income yet, using the plan's expected income). **This changes the
+  50/30/20 numbers for multicurrency users on purpose:** before, budgets and transactions were
+  summed in their raw currencies. Single-currency users see the same figures as before.
+
+### Fixed
+
+- **recurring-income receipts across currencies**: "Registrar cobro" now labels the received
+  amount in the receiving account's currency, prefills it with the income amount converted through
+  the exchange-rate store (rounded to 2 decimals and editable) and always sends `receivedAmount`,
+  which Guilliman now requires whenever the income's currency differs from the account's
+  (otherwise `400` `receivedAmount is required when the account currency differs from the income
+  currency`). An empty or non-positive amount is blocked with "Ingresa el monto recibido en
+  <moneda de la cuenta>", a rejected receipt keeps the modal open showing the API's message, and a
+  same-currency receipt behaves as before. This ends the old rule where a USD income received into
+  a PEN account was stored with a rate Tique mis-read as VES-per-USD.
+
 ## [0.9.0] - 2026-12-05
 
 ### Added
