@@ -3,16 +3,16 @@ import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import RecurringIncomesView from './RecurringIncomesView.vue';
 import { useAuthStore } from '../store/auth';
 import { useConfirm } from '../composables/useConfirm';
-import { ApiClient } from '../../infrastructure/api/api-client';
-import { useRecurringIncomeStore } from '../store/recurring-incomes';
-import RecurringIncomesSection from '../components/recurring-incomes/RecurringIncomesSection.vue';
-import ReceiveRecurringIncomeModal from '../components/recurring-incomes/ReceiveRecurringIncomeModal.vue';
 import type { Account } from '../../core/entities/Account';
 import type { Category } from '../../core/entities/Category';
+import RecurringIncomesView from './RecurringIncomesView.vue';
+import { ApiClient } from '../../infrastructure/api/api-client';
+import { useRecurringIncomeStore } from '../store/recurring-incomes';
 import type { RecurringIncome } from '../../core/entities/RecurringIncome';
+import RecurringIncomesSection from '../components/recurring-incomes/RecurringIncomesSection.vue';
+import ReceiveRecurringIncomeModal from '../components/recurring-incomes/ReceiveRecurringIncomeModal.vue';
 
 vi.mock('../../infrastructure/api/api-client', () => ({
   ApiClient: {
@@ -42,8 +42,22 @@ const accounts: Account[] = [
 ];
 
 const categories: Category[] = [
-  { id: 'cat-income', userId: 'u1', name: 'Sueldo', type: 'INCOME', createdAt: '', updatedAt: '' },
-  { id: 'cat-food', userId: 'u1', name: 'Comida', type: 'EXPENSE', createdAt: '', updatedAt: '' },
+  {
+    id: 'cat-income',
+    userId: 'u1',
+    name: 'Sueldo',
+    type: 'INCOME',
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'cat-food',
+    userId: 'u1',
+    name: 'Comida',
+    type: 'EXPENSE',
+    createdAt: '',
+    updatedAt: '',
+  },
 ];
 
 const income: RecurringIncome = {
@@ -141,12 +155,22 @@ describe('RecurringIncomesView.vue (criterion 10)', () => {
     wrapper.findComponent(RecurringIncomesSection).vm.$emit('create', payload);
     await flushPromises();
 
-    expect(ApiClient.post).toHaveBeenCalledWith('/recurring-incomes', payload, 'token-1');
-    expect(useRecurringIncomeStore().recurringIncomes.map((r) => r.id)).toContain('ri-new');
+    expect(ApiClient.post).toHaveBeenCalledWith(
+      '/recurring-incomes',
+      payload,
+      'token-1',
+    );
+    expect(
+      useRecurringIncomeStore().recurringIncomes.map((r) => r.id),
+    ).toContain('ri-new');
   });
 
   it('edits a recurring income through the store', async () => {
-    const updated: RecurringIncome = { ...income, amount: 1200, isEstimated: true };
+    const updated: RecurringIncome = {
+      ...income,
+      amount: 1200,
+      isEstimated: true,
+    };
     vi.mocked(ApiClient.put).mockResolvedValueOnce(updated as never);
 
     const wrapper = mountView();
@@ -166,7 +190,9 @@ describe('RecurringIncomesView.vue (criterion 10)', () => {
   });
 
   it('asks for confirmation before deleting and removes the row on confirm', async () => {
-    vi.mocked(ApiClient.delete).mockResolvedValueOnce({ success: true } as never);
+    vi.mocked(ApiClient.delete).mockResolvedValueOnce({
+      success: true,
+    } as never);
 
     const wrapper = mountView();
     await flushPromises();
@@ -182,7 +208,10 @@ describe('RecurringIncomesView.vue (criterion 10)', () => {
     state.onConfirm();
     await flushPromises();
 
-    expect(ApiClient.delete).toHaveBeenCalledWith('/recurring-incomes/ri-1', 'token-1');
+    expect(ApiClient.delete).toHaveBeenCalledWith(
+      '/recurring-incomes/ri-1',
+      'token-1',
+    );
     expect(useRecurringIncomeStore().recurringIncomes).toHaveLength(0);
   });
 
@@ -233,7 +262,9 @@ describe('RecurringIncomesView.vue (criterion 10)', () => {
       accountId: 'acc-1',
       note: 'Cobro recurrente: Sueldo mensual',
     };
-    wrapper.findComponent(ReceiveRecurringIncomeModal).vm.$emit('receive', payload);
+    wrapper
+      .findComponent(ReceiveRecurringIncomeModal)
+      .vm.$emit('receive', payload);
     await flushPromises();
 
     expect(ApiClient.post).toHaveBeenCalledWith(
@@ -246,7 +277,9 @@ describe('RecurringIncomesView.vue (criterion 10)', () => {
       },
       'token-1',
     );
-    expect(useRecurringIncomeStore().recurringIncomes[0].nextDueDate).toBe('2027-01-01');
+    expect(useRecurringIncomeStore().recurringIncomes[0].nextDueDate).toBe(
+      '2027-01-01',
+    );
     expect(callsTo('/accounts?userId=u1')).toBe(accountsBefore + 1);
     expect(callsTo('/transactions?userId=u1')).toBe(1);
   });
@@ -259,13 +292,19 @@ describe('RecurringIncomesView.vue (criterion 10)', () => {
     await flushPromises();
 
     expect(
-      document.body.querySelector('[data-testid="recurring-income-category-cat-income"]'),
+      document.body.querySelector(
+        '[data-testid="recurring-income-category-cat-income"]',
+      ),
     ).not.toBeNull();
     expect(
-      document.body.querySelector('[data-testid="recurring-income-category-cat-food"]'),
+      document.body.querySelector(
+        '[data-testid="recurring-income-category-cat-food"]',
+      ),
     ).toBeNull();
     expect(
-      document.body.querySelector('[data-testid="recurring-income-category-none"]')?.textContent,
+      document.body.querySelector(
+        '[data-testid="recurring-income-category-none"]',
+      )?.textContent,
     ).toContain('Sin categoría');
   });
 });

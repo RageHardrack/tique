@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { useAuthStore } from '../../store/auth';
+import RecurringIncomeModal from './RecurringIncomeModal.vue';
+import type { Category } from '../../../core/entities/Category';
+import { useExchangeRateStore } from '../../store/exchange-rates';
 import type {
   Account,
   SupportedCurrency,
 } from '../../../core/entities/Account';
-import type { Category } from '../../../core/entities/Category';
+import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 import type {
   RecurringIncome,
   RecurringIncomeInput,
 } from '../../../core/entities/RecurringIncome';
-import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
-import { useAuthStore } from '../../store/auth';
-import { useExchangeRateStore } from '../../store/exchange-rates';
-import RecurringIncomeModal from './RecurringIncomeModal.vue';
 
 interface Props {
   recurringIncomes: RecurringIncome[];

@@ -2,12 +2,12 @@
 import { computed, reactive, ref, watch } from 'vue';
 
 import type { Account } from '../../../core/entities/Account';
-import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
-import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 import { useExchangeRateStore } from '../../store/exchange-rates';
+import { DateFormatter } from '../../../core/services/DateFormatter';
 import { useRecurringIncomeStore } from '../../store/recurring-incomes';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 
 interface Props {
   open: boolean;

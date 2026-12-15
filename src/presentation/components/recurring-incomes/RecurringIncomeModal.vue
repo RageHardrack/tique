@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 
+import type { Category } from '../../../core/entities/Category';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import type { RecurrenceFrequency } from '../../../core/entities/Subscription';
+import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
 import type {
   Account,
   SupportedCurrency,
 } from '../../../core/entities/Account';
-import type { Category } from '../../../core/entities/Category';
-import type { RecurrenceFrequency } from '../../../core/entities/Subscription';
+import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 import type {
   RecurringIncome,
   RecurringIncomeInput,
 } from '../../../core/entities/RecurringIncome';
-import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
-import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 
 interface Props {
   open: boolean;
@@ -104,9 +104,7 @@ function buildInput(): RecurringIncomeInput {
   const amount = rawAmount === '' ? Number.NaN : Number(rawAmount);
   const rawDays = form.customIntervalDays;
   const customIntervalDays =
-    form.frequency === 'CUSTOM' && rawDays !== ''
-      ? Number(rawDays)
-      : null;
+    form.frequency === 'CUSTOM' && rawDays !== '' ? Number(rawDays) : null;
 
   return {
     accountId: form.accountId,
@@ -158,7 +156,11 @@ function handleSubmit() {
             </div>
             <div>
               <h3 class="text-base font-bold">
-                {{ income ? 'Editar ingreso recurrente' : 'Nuevo ingreso recurrente' }}
+                {{
+                  income
+                    ? 'Editar ingreso recurrente'
+                    : 'Nuevo ingreso recurrente'
+                }}
               </h3>
               <p class="text-xs text-slate-500 dark:text-[#94a3b8]">
                 Declara cuánto esperas cobrar y cada cuánto.

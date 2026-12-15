@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { RecurrenceExpander, type RecurrenceSource } from './RecurrenceExpander';
+import {
+  RecurrenceExpander,
+  type RecurrenceSource,
+} from './RecurrenceExpander';
 
 function source(overrides: Partial<RecurrenceSource> = {}): RecurrenceSource {
   return {
@@ -166,32 +169,32 @@ describe('RecurrenceExpander (criterion 11)', () => {
   });
 
   it('advances a calendar day key with the same rule as Guilliman', () => {
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-05', 'WEEKLY'),
-    ).toBe('2026-01-12');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-05', 'BIWEEKLY'),
-    ).toBe('2026-01-19');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-31', 'MONTHLY'),
-    ).toBe('2026-03-03');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-31', 'BIMONTHLY'),
-    ).toBe('2026-03-31');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-31', 'QUARTERLY'),
-    ).toBe('2026-05-01');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-15', 'SEMIANNUAL'),
-    ).toBe('2026-07-15');
-    expect(
-      RecurrenceExpander.advanceDayKey('2024-02-29', 'YEARLY'),
-    ).toBe('2025-03-01');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-01', 'CUSTOM', 10),
-    ).toBe('2026-01-11');
-    expect(
-      RecurrenceExpander.advanceDayKey('2026-01-01', 'CUSTOM', null),
-    ).toBe('2026-01-31');
+    expect(RecurrenceExpander.advanceDayKey('2026-01-05', 'WEEKLY')).toBe(
+      '2026-01-12',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-05', 'BIWEEKLY')).toBe(
+      '2026-01-19',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-31', 'MONTHLY')).toBe(
+      '2026-03-03',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-31', 'BIMONTHLY')).toBe(
+      '2026-03-31',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-31', 'QUARTERLY')).toBe(
+      '2026-05-01',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-15', 'SEMIANNUAL')).toBe(
+      '2026-07-15',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2024-02-29', 'YEARLY')).toBe(
+      '2025-03-01',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-01', 'CUSTOM', 10)).toBe(
+      '2026-01-11',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-01', 'CUSTOM', null)).toBe(
+      '2026-01-31',
+    );
   });
 });

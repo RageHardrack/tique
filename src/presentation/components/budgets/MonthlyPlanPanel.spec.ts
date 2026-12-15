@@ -3,16 +3,16 @@ import { createPinia, setActivePinia } from 'pinia';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import MonthlyPlanPanel from './MonthlyPlanPanel.vue';
 import { useAuthStore } from '../../store/auth';
-import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
-import type { Account } from '../../../core/entities/Account';
+import MonthlyPlanPanel from './MonthlyPlanPanel.vue';
 import type { Budget } from '../../../core/entities/Budget';
-import type { Category } from '../../../core/entities/Category';
+import type { Account } from '../../../core/entities/Account';
 import type { SavingsGoal } from '../../../core/entities/Goal';
-import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
-import type { Subscription } from '../../../core/entities/Subscription';
+import type { Category } from '../../../core/entities/Category';
 import type { Transaction } from '../../../core/entities/Transaction';
+import type { Subscription } from '../../../core/entities/Subscription';
+import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 
 enableAutoUnmount(afterEach);
 
@@ -140,9 +140,7 @@ describe('MonthlyPlanPanel.vue (criterion 23)', () => {
     });
 
     const text = wrapper.text();
-    expect(text).toContain(
-      `Plan del mes — ${MONTH_NAMES[MONTH - 1]} ${YEAR}`,
-    );
+    expect(text).toContain(`Plan del mes — ${MONTH_NAMES[MONTH - 1]} ${YEAR}`);
     expect(text).toContain('Ingresos esperados');
     expect(text).toContain('Gastos fijos y presupuestos');
     expect(text).toContain('Cuotas de préstamos');
@@ -317,7 +315,11 @@ describe('MonthlyPlanPanel.vue (criterion 23)', () => {
             updatedAt: '',
           },
         ],
-        accountsCurrencyMap: { 'acc-1': 'USD', 'card-1': 'USD', 'card-2': 'USD' },
+        accountsCurrencyMap: {
+          'acc-1': 'USD',
+          'card-1': 'USD',
+          'card-2': 'USD',
+        },
       }),
     });
 

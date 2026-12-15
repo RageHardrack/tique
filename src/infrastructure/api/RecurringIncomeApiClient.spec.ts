@@ -30,7 +30,10 @@ describe('RecurringIncomeApiClient', () => {
 
     await RecurringIncomeApiClient.getById('ri-1', 'token-1');
 
-    expect(ApiClient.get).toHaveBeenCalledWith('/recurring-incomes/ri-1', 'token-1');
+    expect(ApiClient.get).toHaveBeenCalledWith(
+      '/recurring-incomes/ri-1',
+      'token-1',
+    );
   });
 
   it('creates a recurring income', async () => {
@@ -47,7 +50,11 @@ describe('RecurringIncomeApiClient', () => {
 
     await RecurringIncomeApiClient.create(payload, 'token-1');
 
-    expect(ApiClient.post).toHaveBeenCalledWith('/recurring-incomes', payload, 'token-1');
+    expect(ApiClient.post).toHaveBeenCalledWith(
+      '/recurring-incomes',
+      payload,
+      'token-1',
+    );
   });
 
   it('updates a recurring income with PUT', async () => {
@@ -67,9 +74,16 @@ describe('RecurringIncomeApiClient', () => {
       transactionId: 'tx-1',
       recurringIncome: {},
     } as never);
-    const payload = { receiptDate: '2026-12-01T12:00:00.000Z', receivedAmount: 1000 };
+    const payload = {
+      receiptDate: '2026-12-01T12:00:00.000Z',
+      receivedAmount: 1000,
+    };
 
-    const result = await RecurringIncomeApiClient.receive('ri-1', payload, 'token-1');
+    const result = await RecurringIncomeApiClient.receive(
+      'ri-1',
+      payload,
+      'token-1',
+    );
 
     expect(ApiClient.post).toHaveBeenCalledWith(
       '/recurring-incomes/ri-1/receive',
@@ -80,10 +94,15 @@ describe('RecurringIncomeApiClient', () => {
   });
 
   it('deletes a recurring income', async () => {
-    vi.mocked(ApiClient.delete).mockResolvedValueOnce({ success: true } as never);
+    vi.mocked(ApiClient.delete).mockResolvedValueOnce({
+      success: true,
+    } as never);
 
     await RecurringIncomeApiClient.remove('ri-1', 'token-1');
 
-    expect(ApiClient.delete).toHaveBeenCalledWith('/recurring-incomes/ri-1', 'token-1');
+    expect(ApiClient.delete).toHaveBeenCalledWith(
+      '/recurring-incomes/ri-1',
+      'token-1',
+    );
   });
 });

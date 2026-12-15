@@ -22,7 +22,9 @@ function makeCard(overrides: Partial<Account> = {}): Account {
 
 describe('AccountCard.vue - payment due day (criterion 9)', () => {
   it('renders the stored due day', () => {
-    const wrapper = mount(AccountCard, { props: { account: makeCard({ paymentDueDay: 10 }) } });
+    const wrapper = mount(AccountCard, {
+      props: { account: makeCard({ paymentDueDay: 10 }) },
+    });
 
     expect(wrapper.text()).toContain('Pago: día 10');
   });

@@ -1,5 +1,5 @@
-import type { RecurrenceFrequency } from '../entities/Subscription';
 import { ZonedCalendar } from './ZonedCalendar';
+import type { RecurrenceFrequency } from '../entities/Subscription';
 
 export interface RecurrenceSource {
   nextDueDate: string;

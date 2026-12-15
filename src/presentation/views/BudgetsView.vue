@@ -2,18 +2,18 @@
 import { computed, onMounted } from 'vue';
 
 import { useAuthStore } from '../store/auth';
+import { useGoalStore } from '../store/goals';
 import AppLayout from '../layouts/AppLayout.vue';
 import { useBudgetStore } from '../store/budgets';
-import { useGoalStore } from '../store/goals';
 import { useLoanStore } from '../store/loan.store';
 import { useAccountStore } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
-import { useExchangeRateStore } from '../store/exchange-rates';
 import { useSubscriptionStore } from '../store/subscriptions';
-import { useRecurringIncomeStore } from '../store/recurring-incomes';
+import { useExchangeRateStore } from '../store/exchange-rates';
 import type { SupportedCurrency } from '../../core/entities/Account';
-import { useConfirm } from '../composables/useConfirm';
+import { useRecurringIncomeStore } from '../store/recurring-incomes';
 import BudgetsSection from '../components/budgets/BudgetsSection.vue';
 
 const authStore = useAuthStore();

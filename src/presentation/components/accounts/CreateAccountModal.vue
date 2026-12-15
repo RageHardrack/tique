@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 
+import type { AccountFormPayload } from '../../store/accounts';
 import type { Account, AccountType } from '../../../core/entities/Account';
+import { AccountDueDayService } from '../../../core/services/AccountDueDayService';
 import {
   SUPPORTED_CURRENCIES,
   type SupportedCurrency,
 } from '../../../core/services/CurrencyFormatter';
-import { AccountDueDayService } from '../../../core/services/AccountDueDayService';
-import type { AccountFormPayload } from '../../store/accounts';
 
 interface Props {
   account?: Account | null;
@@ -126,9 +126,13 @@ function handleSubmit() {
       balance: Number(form.balance) || 0,
       currency: form.currency,
       creditLimit: isCreditCard ? Number(form.creditLimit) || 0 : undefined,
-      statementClosingDay: isCreditCard ? Number(form.statementClosingDay) || 15 : undefined,
+      statementClosingDay: isCreditCard
+        ? Number(form.statementClosingDay) || 15
+        : undefined,
       paymentDueDay: isCreditCard ? paymentDueDay : undefined,
-      monthlyInterestRate: isCreditCard ? Number(form.monthlyInterestRate) || 0 : undefined,
+      monthlyInterestRate: isCreditCard
+        ? Number(form.monthlyInterestRate) || 0
+        : undefined,
     };
 
     if (props.account?.id) {
@@ -139,7 +143,8 @@ function handleSubmit() {
     resetForm();
     open.value = false;
   } catch (err) {
-    errorMessage.value = (err as Error).message || 'Error al guardar la cuenta.';
+    errorMessage.value =
+      (err as Error).message || 'Error al guardar la cuenta.';
   } finally {
     isSubmitting.value = false;
   }
@@ -196,14 +201,19 @@ function handleSubmit() {
               class="w-full"
             />
             <p v-if="props.account" class="text-[11px] text-slate-400">
-              La moneda es inmutable para proteger la integridad de los movimientos históricos.
+              La moneda es inmutable para proteger la integridad de los
+              movimientos históricos.
             </p>
           </div>
         </div>
 
         <div class="space-y-1.5">
           <label class="text-sm font-medium text-slate-200">
-            {{ form.type === 'CREDIT_CARD' ? 'Deuda actual consumida' : 'Saldo inicial' }}
+            {{
+              form.type === 'CREDIT_CARD'
+                ? 'Deuda actual consumida'
+                : 'Saldo inicial'
+            }}
           </label>
           <UInput
             v-model.number="form.balance"
@@ -220,15 +230,22 @@ function handleSubmit() {
           class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3"
         >
           <div class="flex items-center gap-2">
-            <UIcon name="i-heroicons-credit-card" class="w-4 h-4 text-amber-500" />
-            <h4 class="text-xs font-bold text-amber-500 uppercase tracking-wider">
+            <UIcon
+              name="i-heroicons-credit-card"
+              class="w-4 h-4 text-amber-500"
+            />
+            <h4
+              class="text-xs font-bold text-amber-500 uppercase tracking-wider"
+            >
               Parámetros de Tarjeta de Crédito
             </h4>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Línea de Crédito Total *</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Línea de Crédito Total *</label
+              >
               <UInput
                 v-model.number="form.creditLimit"
                 type="number"
@@ -241,7 +258,9 @@ function handleSubmit() {
             </div>
 
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Tasa Interés Mensual (%)</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Tasa Interés Mensual (%)</label
+              >
               <UInput
                 v-model.number="form.monthlyInterestRate"
                 type="number"
@@ -253,7 +272,9 @@ function handleSubmit() {
             </div>
 
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Día de Corte (1-31)</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Día de Corte (1-31)</label
+              >
               <UInput
                 v-model.number="form.statementClosingDay"
                 type="number"
@@ -265,7 +286,9 @@ function handleSubmit() {
             </div>
 
             <div class="space-y-1">
-              <label class="text-xs font-medium text-slate-300">Día Límite de Pago (1-31)</label>
+              <label class="text-xs font-medium text-slate-300"
+                >Día Límite de Pago (1-31)</label
+              >
               <UInput
                 v-model.number="form.paymentDueDay"
                 type="number"

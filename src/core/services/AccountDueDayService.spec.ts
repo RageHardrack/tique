@@ -32,9 +32,15 @@ describe('AccountDueDayService', () => {
 
   it('describes the stored day in Spanish and never invents a day', () => {
     expect(AccountDueDayService.describe(10)).toBe('Día 10');
-    expect(AccountDueDayService.describe(null)).toBe('Día de pago no configurado');
-    expect(AccountDueDayService.describe(undefined)).toBe('Día de pago no configurado');
+    expect(AccountDueDayService.describe(null)).toBe(
+      'Día de pago no configurado',
+    );
+    expect(AccountDueDayService.describe(undefined)).toBe(
+      'Día de pago no configurado',
+    );
     expect(AccountDueDayService.describe(0)).toBe('Día de pago no configurado');
-    expect(AccountDueDayService.describe(32)).toBe('Día de pago no configurado');
+    expect(AccountDueDayService.describe(32)).toBe(
+      'Día de pago no configurado',
+    );
   });
 });

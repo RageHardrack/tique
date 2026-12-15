@@ -23,7 +23,11 @@ export class RecurringIncomeApiClient {
     payload: RecurringIncomeInput,
     token?: string | null,
   ): Promise<RecurringIncome> {
-    return ApiClient.post<RecurringIncome>('/recurring-incomes', payload, token);
+    return ApiClient.post<RecurringIncome>(
+      '/recurring-incomes',
+      payload,
+      token,
+    );
   }
 
   static update(

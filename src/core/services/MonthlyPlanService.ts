@@ -1,15 +1,15 @@
-import type { Account, SupportedCurrency } from '../entities/Account';
-import type { Budget } from '../entities/Budget';
-import type { Category } from '../entities/Category';
-import type { SavingsGoal } from '../entities/Goal';
 import type { Loan } from '../entities/Loan';
-import type { RecurringIncome } from '../entities/RecurringIncome';
-import type { Subscription } from '../entities/Subscription';
-import type { Transaction } from '../entities/Transaction';
-import { CurrencyConverter } from './CurrencyConverter';
-import { MonthlySpendingService } from './MonthlySpendingService';
-import { RecurrenceExpander } from './RecurrenceExpander';
 import { ZonedCalendar } from './ZonedCalendar';
+import type { Budget } from '../entities/Budget';
+import type { SavingsGoal } from '../entities/Goal';
+import type { Category } from '../entities/Category';
+import { CurrencyConverter } from './CurrencyConverter';
+import { RecurrenceExpander } from './RecurrenceExpander';
+import type { Transaction } from '../entities/Transaction';
+import type { Subscription } from '../entities/Subscription';
+import { MonthlySpendingService } from './MonthlySpendingService';
+import type { RecurringIncome } from '../entities/RecurringIncome';
+import type { Account, SupportedCurrency } from '../entities/Account';
 
 export interface MonthlyPlanParams {
   year: number;
@@ -120,10 +120,7 @@ export class MonthlyPlanService {
     const loanTotal = loanInstallments.totalPlanned;
     const plannedSavingsTotal = plannedSavings.totalPlanned;
     const freeForUnforeseen = round2(
-      expectedIncomeTotal -
-        fixedAndBudgeted -
-        loanTotal -
-        plannedSavingsTotal,
+      expectedIncomeTotal - fixedAndBudgeted - loanTotal - plannedSavingsTotal,
     );
 
     return {
@@ -392,7 +389,10 @@ export class MonthlyPlanService {
             ),
           );
         }
-      } else if (loan.dueDate && this.isInMonth(loan.dueDate, prefix, timezone)) {
+      } else if (
+        loan.dueDate &&
+        this.isInMonth(loan.dueDate, prefix, timezone)
+      ) {
         include = true;
         planned = round2(
           convertFn(loan.remainingAmount || 0, currency, baseCurrency),
@@ -545,9 +545,7 @@ export class MonthlyPlanService {
     };
   }
 
-  private static buildPlannedSavings(
-    params: MonthlyPlanParams,
-  ): PlanSection {
+  private static buildPlannedSavings(params: MonthlyPlanParams): PlanSection {
     const { year, month, timezone, baseCurrency, convertFn, goals } = params;
 
     const lines: PlanLine[] = goals.map((goal) => {

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BudgetRule503020Service } from './BudgetRule503020Service';
-import { CurrencyConverter } from './CurrencyConverter';
-import type { Category } from '../entities/Category';
-import type { Transaction } from '../entities/Transaction';
+
 import type { Budget } from '../entities/Budget';
+import type { Category } from '../entities/Category';
+import { CurrencyConverter } from './CurrencyConverter';
+import type { Transaction } from '../entities/Transaction';
+import { BudgetRule503020Service } from './BudgetRule503020Service';
 
 describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
   const mockCategories: Category[] = [
@@ -216,9 +217,13 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
 
     // Fixed expenses breakdown list
     expect(report.fixedExpensesBreakdown.length).toBe(2);
-    expect(report.fixedExpensesBreakdown[0].category.name).toBe('Alquiler Departamento');
+    expect(report.fixedExpensesBreakdown[0].category.name).toBe(
+      'Alquiler Departamento',
+    );
     expect(report.fixedExpensesBreakdown[0].spent).toBe(1500);
-    expect(report.fixedExpensesBreakdown[1].category.name).toBe('Servicios de Luz & Agua');
+    expect(report.fixedExpensesBreakdown[1].category.name).toBe(
+      'Servicios de Luz & Agua',
+    );
     expect(report.fixedExpensesBreakdown[1].spent).toBe(250);
   });
 

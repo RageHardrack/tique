@@ -1,34 +1,102 @@
-import { describe, expect, it, beforeEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+
 import { createRouter, createWebHistory } from 'vue-router';
-import { router as appRouter } from './index';
+
+import { describe, expect, it, beforeEach } from 'vitest';
+
 import { useAuthStore } from '../store/auth';
+import { router as appRouter } from './index';
 import LoginView from '../views/LoginView.vue';
-import DashboardView from '../views/DashboardView.vue';
-import AccountsView from '../views/AccountsView.vue';
-import TransactionsView from '../views/TransactionsView.vue';
 import BudgetsView from '../views/BudgetsView.vue';
-import SubscriptionsView from '../views/SubscriptionsView.vue';
+import AccountsView from '../views/AccountsView.vue';
+import DashboardView from '../views/DashboardView.vue';
 import CategoriesView from '../views/CategoriesView.vue';
+import TransactionsView from '../views/TransactionsView.vue';
+import SubscriptionsView from '../views/SubscriptionsView.vue';
 
 function createTestRouter() {
   const routes = [
     { path: '/', redirect: '/dashboard' },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/register', redirect: '/login' },
-    { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/cuentas', name: 'accounts', component: AccountsView, meta: { requiresAuth: true } },
-    { path: '/movimientos', name: 'transactions', component: TransactionsView, meta: { requiresAuth: true } },
-    { path: '/presupuestos', name: 'budgets', component: BudgetsView, meta: { requiresAuth: true } },
-    { path: '/metas', name: 'goals', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/suscripciones', name: 'subscriptions', component: SubscriptionsView, meta: { requiresAuth: true } },
-    { path: '/plantillas', name: 'transaction-templates', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/impuestos', name: 'tax', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/categorias', name: 'categories', component: CategoriesView, meta: { requiresAuth: true } },
-    { path: '/reportes', name: 'reports', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/perfil', name: 'profile', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/admin/users', name: 'admin-users', component: DashboardView, meta: { requiresAuth: true, requiresAdmin: true } },
-    { path: '/integraciones', name: 'integrations', component: DashboardView, meta: { requiresAuth: true, requiresAdmin: true } },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/cuentas',
+      name: 'accounts',
+      component: AccountsView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/movimientos',
+      name: 'transactions',
+      component: TransactionsView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/presupuestos',
+      name: 'budgets',
+      component: BudgetsView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/metas',
+      name: 'goals',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/suscripciones',
+      name: 'subscriptions',
+      component: SubscriptionsView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/plantillas',
+      name: 'transaction-templates',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/impuestos',
+      name: 'tax',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/categorias',
+      name: 'categories',
+      component: CategoriesView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/reportes',
+      name: 'reports',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/perfil',
+      name: 'profile',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/admin/users',
+      name: 'admin-users',
+      component: DashboardView,
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/integraciones',
+      name: 'integrations',
+      component: DashboardView,
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
   ];
 
   const r = createRouter({
@@ -45,7 +113,11 @@ function createTestRouter() {
       next('/login');
     } else if (to.meta.requiresAdmin && !authStore.isAdmin) {
       next('/dashboard');
-    } else if (to.name === 'tax' && (!authStore.user?.taxProfileEnabled || authStore.user?.taxCountry !== 'PE')) {
+    } else if (
+      to.name === 'tax' &&
+      (!authStore.user?.taxProfileEnabled ||
+        authStore.user?.taxCountry !== 'PE')
+    ) {
       next('/dashboard');
     } else if (to.name === 'login' && authStore.isAuthenticated) {
       next('/dashboard');

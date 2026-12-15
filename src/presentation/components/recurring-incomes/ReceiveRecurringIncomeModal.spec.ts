@@ -5,14 +5,14 @@ import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import ReceiveRecurringIncomeModal from './ReceiveRecurringIncomeModal.vue';
 import { useAuthStore } from '../../store/auth';
-import { useExchangeRateStore } from '../../store/exchange-rates';
-import { useRecurringIncomeStore } from '../../store/recurring-incomes';
-import { RecurringIncomeApiClient } from '../../../infrastructure/api/RecurringIncomeApiClient';
-import { DateFormatter } from '../../../core/services/DateFormatter';
 import type { Account } from '../../../core/entities/Account';
+import { useExchangeRateStore } from '../../store/exchange-rates';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import { useRecurringIncomeStore } from '../../store/recurring-incomes';
+import ReceiveRecurringIncomeModal from './ReceiveRecurringIncomeModal.vue';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import { RecurringIncomeApiClient } from '../../../infrastructure/api/RecurringIncomeApiClient';
 
 vi.mock('../../../infrastructure/api/RecurringIncomeApiClient', () => ({
   RecurringIncomeApiClient: {
@@ -93,7 +93,9 @@ const income: RecurringIncome = {
 };
 
 function byTestId(id: string) {
-  return document.body.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+  return document.body.querySelector(
+    `[data-testid="${id}"]`,
+  ) as HTMLElement | null;
 }
 
 function click(el: Element | null | undefined) {
@@ -162,7 +164,9 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
 
     expect(document.body.textContent).toContain('Registrar cobro');
     expect(document.body.textContent).toContain('Sueldo');
-    expect((byTestId('receive-income-amount') as HTMLInputElement).value).toBe('1000');
+    expect((byTestId('receive-income-amount') as HTMLInputElement).value).toBe(
+      '1000',
+    );
     expect((byTestId('receive-income-note') as HTMLInputElement).value).toBe(
       'Cobro recurrente: Sueldo',
     );
@@ -173,7 +177,10 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
     click(byTestId('receive-income-submit'));
     await settle();
 
-    const payload = wrapper.emitted('receive')?.[0]?.[0] as Record<string, unknown>;
+    const payload = wrapper.emitted('receive')?.[0]?.[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload).toEqual(
       expect.objectContaining({
         id: 'ri-1',
@@ -207,7 +214,8 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
       }),
     );
     expect(
-      (wrapper.emitted('receive')![0][0] as { receiptDate: string }).receiptDate,
+      (wrapper.emitted('receive')![0][0] as { receiptDate: string })
+        .receiptDate,
     ).toBe(DateFormatter.toIsoString('2026-12-03'));
   });
 
@@ -231,9 +239,15 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
     await settle();
 
     // 3000 USD * 3.5 = 10500 PEN, editable estimate
-    expect((byTestId('receive-income-amount') as HTMLInputElement).value).toBe('10500');
-    expect(byTestId('receive-income-amount-label')?.textContent).toContain('PEN');
-    expect(byTestId('receive-income-amount-label')?.textContent).not.toContain('USD');
+    expect((byTestId('receive-income-amount') as HTMLInputElement).value).toBe(
+      '10500',
+    );
+    expect(byTestId('receive-income-amount-label')?.textContent).toContain(
+      'PEN',
+    );
+    expect(byTestId('receive-income-amount-label')?.textContent).not.toContain(
+      'USD',
+    );
 
     click(byTestId('receive-income-submit'));
     await settle();
@@ -254,8 +268,12 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
     click(byTestId('receive-income-account-acc-usd'));
     await settle();
 
-    expect((byTestId('receive-income-amount') as HTMLInputElement).value).toBe('3000');
-    expect(byTestId('receive-income-amount-label')?.textContent).toContain('USD');
+    expect((byTestId('receive-income-amount') as HTMLInputElement).value).toBe(
+      '3000',
+    );
+    expect(byTestId('receive-income-amount-label')?.textContent).toContain(
+      'USD',
+    );
 
     setInput('receive-income-amount', '2900');
     await settle();
@@ -286,7 +304,9 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
     const rejection = new Error(
       'receivedAmount is required when the account currency differs from the income currency',
     );
-    vi.mocked(RecurringIncomeApiClient.receive).mockRejectedValueOnce(rejection);
+    vi.mocked(RecurringIncomeApiClient.receive).mockRejectedValueOnce(
+      rejection,
+    );
 
     const wrapper = mountWithStoreHandler(usdIncome);
     await settle();
@@ -294,7 +314,9 @@ describe('ReceiveRecurringIncomeModal.vue', () => {
     click(byTestId('receive-income-submit'));
     await settle();
 
-    expect(byTestId('receive-income-errors')?.textContent).toContain(rejection.message);
+    expect(byTestId('receive-income-errors')?.textContent).toContain(
+      rejection.message,
+    );
     expect(wrapper.emitted('update:open')).toBeUndefined();
   });
 

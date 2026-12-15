@@ -3,11 +3,11 @@ import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import RecurringIncomesSection from './RecurringIncomesSection.vue';
 import { useAuthStore } from '../../store/auth';
-import { useExchangeRateStore } from '../../store/exchange-rates';
 import type { Account } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
+import { useExchangeRateStore } from '../../store/exchange-rates';
+import RecurringIncomesSection from './RecurringIncomesSection.vue';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 
 const accounts: Account[] = [
@@ -24,8 +24,22 @@ const accounts: Account[] = [
 ];
 
 const categories: Category[] = [
-  { id: 'cat-income', userId: 'u1', name: 'Sueldo', type: 'INCOME', createdAt: '', updatedAt: '' },
-  { id: 'cat-food', userId: 'u1', name: 'Comida', type: 'EXPENSE', createdAt: '', updatedAt: '' },
+  {
+    id: 'cat-income',
+    userId: 'u1',
+    name: 'Sueldo',
+    type: 'INCOME',
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'cat-food',
+    userId: 'u1',
+    name: 'Comida',
+    type: 'EXPENSE',
+    createdAt: '',
+    updatedAt: '',
+  },
 ];
 
 function makeIncome(overrides: Partial<RecurringIncome> = {}): RecurringIncome {
@@ -48,7 +62,10 @@ function makeIncome(overrides: Partial<RecurringIncome> = {}): RecurringIncome {
   };
 }
 
-function mountSection(incomes: RecurringIncome[], baseCurrency: 'USD' | 'PEN' = 'PEN') {
+function mountSection(
+  incomes: RecurringIncome[],
+  baseCurrency: 'USD' | 'PEN' = 'PEN',
+) {
   return mount(RecurringIncomesSection, {
     props: {
       recurringIncomes: incomes,
@@ -95,8 +112,12 @@ describe('RecurringIncomesSection.vue', () => {
     expect(text).toContain('Fijo');
     expect(text).toContain('Estimado');
     expect(text).toContain('Próximo cobro');
-    expect(wrapper.find('[data-testid="recurring-income-badge-ri-est"]').text()).toBe('Estimado');
-    expect(wrapper.find('[data-testid="recurring-income-badge-ri-fijo"]').text()).toBe('Fijo');
+    expect(
+      wrapper.find('[data-testid="recurring-income-badge-ri-est"]').text(),
+    ).toBe('Estimado');
+    expect(
+      wrapper.find('[data-testid="recurring-income-badge-ri-fijo"]').text(),
+    ).toBe('Fijo');
   });
 
   it('shows the approximate converted amount when the currency differs from the base', () => {
@@ -111,7 +132,10 @@ describe('RecurringIncomesSection.vue', () => {
   });
 
   it('does not show a converted amount when the currency matches the base', () => {
-    const wrapper = mountSection([makeIncome({ currency: 'PEN', amount: 150 })], 'PEN');
+    const wrapper = mountSection(
+      [makeIncome({ currency: 'PEN', amount: 150 })],
+      'PEN',
+    );
 
     expect(wrapper.text()).toContain('150.00');
     expect(wrapper.text()).not.toContain('≈');
@@ -120,13 +144,19 @@ describe('RecurringIncomesSection.vue', () => {
   it('emits receive, edit and delete for a row', async () => {
     const wrapper = mountSection([makeIncome({ id: 'ri-1' })]);
 
-    await wrapper.get('[data-testid="recurring-income-receive-ri-1"]').trigger('click');
+    await wrapper
+      .get('[data-testid="recurring-income-receive-ri-1"]')
+      .trigger('click');
     expect(wrapper.emitted('receive')?.[0]).toEqual(['ri-1']);
 
-    await wrapper.get('[data-testid="recurring-income-edit-ri-1"]').trigger('click');
+    await wrapper
+      .get('[data-testid="recurring-income-edit-ri-1"]')
+      .trigger('click');
     expect(wrapper.emitted('edit')).toBeUndefined();
 
-    await wrapper.get('[data-testid="recurring-income-delete-ri-1"]').trigger('click');
+    await wrapper
+      .get('[data-testid="recurring-income-delete-ri-1"]')
+      .trigger('click');
     expect(wrapper.emitted('delete')?.[0]).toEqual(['ri-1']);
   });
 });

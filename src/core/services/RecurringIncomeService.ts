@@ -1,13 +1,13 @@
-import type { Account, SupportedCurrency } from '../entities/Account';
+import { DateFormatter } from './DateFormatter';
 import type { Category } from '../entities/Category';
+import { CurrencyFormatter } from './CurrencyFormatter';
 import type { RecurrenceFrequency } from '../entities/Subscription';
+import type { Account, SupportedCurrency } from '../entities/Account';
+import { ReminderService, type ReminderUrgency } from './ReminderService';
 import type {
   RecurringIncome,
   RecurringIncomeInput,
 } from '../entities/RecurringIncome';
-import { CurrencyFormatter } from './CurrencyFormatter';
-import { DateFormatter } from './DateFormatter';
-import { ReminderService, type ReminderUrgency } from './ReminderService';
 
 export type RecurringIncomeAmountKind = 'Fijo' | 'Estimado';
 
@@ -217,7 +217,10 @@ export class RecurringIncomeService {
         categoryName: category?.name,
         categoryIcon: category?.icon || 'i-heroicons-banknotes',
         categoryColor: category?.color || '#10b981',
-        formattedAmount: CurrencyFormatter.format(income.amount, income.currency),
+        formattedAmount: CurrencyFormatter.format(
+          income.amount,
+          income.currency,
+        ),
         formattedConvertedAmount,
         formattedDueDate: DateFormatter.format(income.nextDueDate, 'D MMM'),
         daysRemaining,

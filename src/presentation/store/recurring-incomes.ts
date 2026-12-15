@@ -3,8 +3,8 @@ import { ref } from 'vue';
 import { defineStore } from 'pinia';
 
 import { useAuthStore } from './auth';
-import { RecurringIncomeApiClient } from '../../infrastructure/api/RecurringIncomeApiClient';
 import { RecurringIncomeService } from '../../core/services/RecurringIncomeService';
+import { RecurringIncomeApiClient } from '../../infrastructure/api/RecurringIncomeApiClient';
 import type {
   ReceiveRecurringIncomeInput,
   ReceiveRecurringIncomeResult,
@@ -29,7 +29,8 @@ export const useRecurringIncomeStore = defineStore('recurring-incomes', () => {
       const data = await RecurringIncomeApiClient.getAll(authStore.accessToken);
       setRows(data);
     } catch (err: unknown) {
-      error.value = (err as Error).message || 'Error al cargar ingresos recurrentes';
+      error.value =
+        (err as Error).message || 'Error al cargar ingresos recurrentes';
     } finally {
       isLoading.value = false;
     }

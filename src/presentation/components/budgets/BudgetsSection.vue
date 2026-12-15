@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import CreateBudgetModal from './CreateBudgetModal.vue';
-import Budget503020Panel from './Budget503020Panel.vue';
 import MonthlyPlanPanel from './MonthlyPlanPanel.vue';
-import type { Account, SupportedCurrency } from '../../../core/entities/Account';
-import type { Budget, BudgetProgress } from '../../../core/entities/Budget';
-import type { Category } from '../../../core/entities/Category';
-import type { SavingsGoal } from '../../../core/entities/Goal';
 import type { Loan } from '../../../core/entities/Loan';
-import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
-import type { Subscription } from '../../../core/entities/Subscription';
+import Budget503020Panel from './Budget503020Panel.vue';
+import CreateBudgetModal from './CreateBudgetModal.vue';
+import type { SavingsGoal } from '../../../core/entities/Goal';
+import type { Category } from '../../../core/entities/Category';
 import type { Transaction } from '../../../core/entities/Transaction';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { MonthlySpendingService } from '../../../core/services/MonthlySpendingService';
+import type { Subscription } from '../../../core/entities/Subscription';
 import { useCurrentMonthKey } from '../../composables/useCurrentMonthKey';
+import type { Budget, BudgetProgress } from '../../../core/entities/Budget';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import type {
+  Account,
+  SupportedCurrency,
+} from '../../../core/entities/Account';
+import { MonthlySpendingService } from '../../../core/services/MonthlySpendingService';
 
 interface Props {
   budgets: Budget[];

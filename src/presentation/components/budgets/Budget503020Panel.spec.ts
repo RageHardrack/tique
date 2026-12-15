@@ -1,17 +1,19 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { MONTH_ROLLOVER_INTERVAL_MS } from '../../composables/useCurrentMonthKey';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { useAuthStore } from '../../store/auth';
 import Budget503020Panel from './Budget503020Panel.vue';
+import type { Budget } from '../../../core/entities/Budget';
+import type { Category } from '../../../core/entities/Category';
+import type { Transaction } from '../../../core/entities/Transaction';
+import type { SupportedCurrency } from '../../../core/entities/Account';
 import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { MonthlyPlanService } from '../../../core/services/MonthlyPlanService';
-import type { Category } from '../../../core/entities/Category';
-import type { SupportedCurrency } from '../../../core/entities/Account';
-import type { Transaction } from '../../../core/entities/Transaction';
-import type { Budget } from '../../../core/entities/Budget';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import { MonthlyPlanService } from '../../../core/services/MonthlyPlanService';
+import { MONTH_ROLLOVER_INTERVAL_MS } from '../../composables/useCurrentMonthKey';
 
 enableAutoUnmount(afterEach);
 

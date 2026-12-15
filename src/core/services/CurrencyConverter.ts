@@ -1,5 +1,5 @@
-import type { SupportedCurrency } from '../entities/Account';
 import type { Transaction } from '../entities/Transaction';
+import type { SupportedCurrency } from '../entities/Account';
 
 export interface ExchangeRates {
   USD: number;
@@ -64,7 +64,11 @@ export class CurrencyConverter {
       return amount;
     }
 
-    if (exchangeRate !== null && exchangeRate !== undefined && exchangeRate > 0) {
+    if (
+      exchangeRate !== null &&
+      exchangeRate !== undefined &&
+      exchangeRate > 0
+    ) {
       if (fromUpper === 'VES') {
         const amountInUSD = amount / exchangeRate;
         if (toUpper === 'USD') {

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import { useRoute, useRouter } from 'vue-router';
+
 import { useAuthStore } from '../../store/auth';
 import { useUiStore } from '../../store/ui.store';
 
@@ -101,7 +103,10 @@ const displayedNavItems = computed(() => {
   let items = [...navItems];
 
   // Solo mostrar el módulo de Impuestos & SUNAT si el usuario lo tiene explícitamente activado para Perú
-  if (!authStore.user?.taxProfileEnabled || authStore.user?.taxCountry !== 'PE') {
+  if (
+    !authStore.user?.taxProfileEnabled ||
+    authStore.user?.taxCountry !== 'PE'
+  ) {
     items = items.filter((item) => item.name !== 'tax');
   }
 
@@ -147,7 +152,11 @@ function handleLogout() {
           <button
             type="button"
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#1B3E9B] to-[#4D7EA8] text-[#E0DDCF] shadow-md shadow-[#1B3E9B]/20 hover:scale-105 active:scale-95 transition-all cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#1B3E9B]/50"
-            :title="uiStore.isSidebarCollapsed ? 'Expandir barra lateral' : 'Plegar barra lateral'"
+            :title="
+              uiStore.isSidebarCollapsed
+                ? 'Expandir barra lateral'
+                : 'Plegar barra lateral'
+            "
             @click="uiStore.toggleSidebar"
           >
             <UIcon
@@ -161,7 +170,9 @@ function handleLogout() {
             >
               Tique
             </h1>
-            <p class="text-[11px] font-medium text-slate-500 dark:text-[#4D7EA8] truncate">
+            <p
+              class="text-[11px] font-medium text-slate-500 dark:text-[#4D7EA8] truncate"
+            >
               Finanzas & Patrimonio
             </p>
           </div>
@@ -177,7 +188,9 @@ function handleLogout() {
           :title="uiStore.isSidebarCollapsed ? item.label : undefined"
           class="flex items-center rounded-xl text-sm font-semibold transition-all group min-h-[40px]"
           :class="[
-            uiStore.isSidebarCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5',
+            uiStore.isSidebarCollapsed
+              ? 'justify-center p-2.5'
+              : 'gap-3 px-3 py-2.5',
             currentPath === item.path
               ? 'bg-[#1B3E9B]/10 dark:bg-[#1B3E9B]/25 text-[#1B3E9B] dark:text-sky-300 shadow-sm border border-[#1B3E9B]/20 dark:border-[#1B3E9B]/40'
               : 'text-slate-600 dark:text-[#94a3b8] hover:bg-slate-100 dark:hover:bg-[#162032] hover:text-slate-900 dark:hover:text-white',
@@ -192,7 +205,9 @@ function handleLogout() {
                 : 'text-slate-400 dark:text-slate-500'
             "
           />
-          <span v-if="!uiStore.isSidebarCollapsed" class="truncate">{{ item.label }}</span>
+          <span v-if="!uiStore.isSidebarCollapsed" class="truncate">{{
+            item.label
+          }}</span>
         </RouterLink>
       </nav>
     </div>
@@ -200,12 +215,20 @@ function handleLogout() {
     <!-- User & Logout Footer (Pinned at Bottom) -->
     <div
       class="pt-3 border-t border-slate-200 dark:border-[#283a59]/60 shrink-0"
-      :class="uiStore.isSidebarCollapsed ? 'flex flex-col items-center space-y-2' : 'space-y-3 px-1'"
+      :class="
+        uiStore.isSidebarCollapsed
+          ? 'flex flex-col items-center space-y-2'
+          : 'space-y-3 px-1'
+      "
     >
       <div
         class="flex items-center"
         :class="uiStore.isSidebarCollapsed ? 'justify-center' : 'gap-2.5'"
-        :title="uiStore.isSidebarCollapsed ? `${authStore.user?.name || 'Usuario'} (${authStore.user?.email || ''})` : undefined"
+        :title="
+          uiStore.isSidebarCollapsed
+            ? `${authStore.user?.name || 'Usuario'} (${authStore.user?.email || ''})`
+            : undefined
+        "
       >
         <div
           class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-[#162032] border border-slate-200 dark:border-[#283a59] text-[#1B3E9B] dark:text-sky-400 font-bold text-xs"
@@ -234,7 +257,11 @@ function handleLogout() {
         size="xs"
         icon="i-heroicons-arrow-right-on-rectangle"
         class="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-        :class="uiStore.isSidebarCollapsed ? 'w-9 h-9 p-0 justify-center' : 'w-full justify-start'"
+        :class="
+          uiStore.isSidebarCollapsed
+            ? 'w-9 h-9 p-0 justify-center'
+            : 'w-full justify-start'
+        "
         :title="uiStore.isSidebarCollapsed ? 'Cerrar Sesión' : undefined"
         @click="handleLogout"
       >

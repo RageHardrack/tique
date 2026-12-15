@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
-import type { Account, SupportedCurrency } from '../../../core/entities/Account';
-import type { Budget } from '../../../core/entities/Budget';
-import type { Category } from '../../../core/entities/Category';
-import type { SavingsGoal } from '../../../core/entities/Goal';
 import type { Loan } from '../../../core/entities/Loan';
-import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
-import type { Subscription } from '../../../core/entities/Subscription';
+import type { Budget } from '../../../core/entities/Budget';
+import type { SavingsGoal } from '../../../core/entities/Goal';
+import type { Category } from '../../../core/entities/Category';
+import { ZonedCalendar } from '../../../core/services/ZonedCalendar';
 import type { Transaction } from '../../../core/entities/Transaction';
+import type { Subscription } from '../../../core/entities/Subscription';
+import { useCurrentMonthKey } from '../../composables/useCurrentMonthKey';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import type {
+  Account,
+  SupportedCurrency,
+} from '../../../core/entities/Account';
 import {
   MonthlyPlanService,
   type PlanLine,
 } from '../../../core/services/MonthlyPlanService';
-import { ZonedCalendar } from '../../../core/services/ZonedCalendar';
-import { useCurrentMonthKey } from '../../composables/useCurrentMonthKey';
 
 interface Props {
   transactions: Transaction[];
@@ -91,7 +94,9 @@ const planParams = computed(() => ({
 }));
 
 const report = computed(() => MonthlyPlanService.calculate(planParams.value));
-const sources = computed(() => MonthlyPlanService.categorySources(planParams.value));
+const sources = computed(() =>
+  MonthlyPlanService.categorySources(planParams.value),
+);
 
 const accountsMap = computed(() => {
   const map: Record<string, Account> = {};
@@ -258,7 +263,9 @@ function goalCaption(goalId: string): string | null {
           : 'border-emerald-500/30 bg-emerald-500/5'
       "
     >
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div>
           <span
             class="text-xs font-semibold uppercase tracking-wider"
@@ -269,7 +276,9 @@ function goalCaption(goalId: string): string | null {
             "
           >
             {{
-              report.summary.isDeficit ? 'Déficit del mes' : 'Libre para imprevistos'
+              report.summary.isDeficit
+                ? 'Déficit del mes'
+                : 'Libre para imprevistos'
             }}
           </span>
           <div
@@ -323,10 +332,7 @@ function goalCaption(goalId: string): string | null {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <tr
-              v-for="line in report.expectedIncome.lines"
-              :key="line.key"
-            >
+            <tr v-for="line in report.expectedIncome.lines" :key="line.key">
               <td class="py-2 font-medium text-slate-900 dark:text-slate-100">
                 {{ line.label }}
                 <UBadge
@@ -479,10 +485,7 @@ function goalCaption(goalId: string): string | null {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <tr
-              v-for="line in report.loanInstallments.lines"
-              :key="line.key"
-            >
+            <tr v-for="line in report.loanInstallments.lines" :key="line.key">
               <td class="py-2 font-medium text-slate-900 dark:text-slate-100">
                 {{ line.label }}
               </td>
@@ -615,7 +618,9 @@ function goalCaption(goalId: string): string | null {
                 {{ formatMoney(line.planned) }}
               </td>
               <td class="py-2 text-slate-500 dark:text-slate-400">
-                {{ line.actual === null ? 'Real: —' : formatMoney(line.actual) }}
+                {{
+                  line.actual === null ? 'Real: —' : formatMoney(line.actual)
+                }}
               </td>
               <td class="py-2 text-slate-500 dark:text-slate-400">
                 {{ formatDeviation(line.deviation) }}

@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import BudgetsView from './BudgetsView.vue';
 import { useAuthStore } from '../store/auth';
 import { ApiClient } from '../../infrastructure/api/api-client';
+import type { Subscription } from '../../core/entities/Subscription';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
 import type { RecurringIncome } from '../../core/entities/RecurringIncome';
-import type { Subscription } from '../../core/entities/Subscription';
 
 vi.mock('../../infrastructure/api/api-client', () => ({
   ApiClient: {
@@ -101,7 +101,8 @@ describe('BudgetsView.vue (criteria 23, 24)', () => {
       if (endpoint === '/categories?userId=u1') return [] as never;
       if (endpoint === '/budgets?userId=u1') return [] as never;
       if (endpoint === '/transactions?userId=u1') return [] as never;
-      if (endpoint === '/subscriptions?userId=u1') return [subscription] as never;
+      if (endpoint === '/subscriptions?userId=u1')
+        return [subscription] as never;
       if (endpoint === '/recurring-incomes') return [income] as never;
       if (endpoint === '/savings-goals') return [] as never;
       if (endpoint === '/loans/user/u1') return [] as never;
@@ -122,8 +123,6 @@ describe('BudgetsView.vue (criteria 23, 24)', () => {
     expect(wrapper.text()).toContain('Plan del mes —');
     expect(wrapper.text()).toContain('Sueldo mensual');
     expect(wrapper.text()).toContain('Suscripciones sin categoría');
-    expect(wrapper.text()).toContain(
-      CurrencyFormatter.format(40, 'USD'),
-    );
+    expect(wrapper.text()).toContain(CurrencyFormatter.format(40, 'USD'));
   });
 });

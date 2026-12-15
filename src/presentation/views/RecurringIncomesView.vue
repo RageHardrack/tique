@@ -4,16 +4,16 @@ import { onMounted, ref } from 'vue';
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
 import { useAccountStore } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import { useRecurringIncomeStore } from '../store/recurring-incomes';
+import RecurringIncomesSection from '../components/recurring-incomes/RecurringIncomesSection.vue';
 import type {
   RecurringIncome,
   RecurringIncomeInput,
 } from '../../core/entities/RecurringIncome';
-import { useConfirm } from '../composables/useConfirm';
-import RecurringIncomesSection from '../components/recurring-incomes/RecurringIncomesSection.vue';
 import ReceiveRecurringIncomeModal from '../components/recurring-incomes/ReceiveRecurringIncomeModal.vue';
 
 const authStore = useAuthStore();
@@ -46,7 +46,9 @@ async function handleUpdate(id: string, payload: RecurringIncomeInput) {
 }
 
 function handleOpenReceive(id: string) {
-  const income = recurringIncomeStore.recurringIncomes.find((row) => row.id === id);
+  const income = recurringIncomeStore.recurringIncomes.find(
+    (row) => row.id === id,
+  );
   if (!income) return;
   incomeToReceive.value = income;
   isReceiveModalOpen.value = true;

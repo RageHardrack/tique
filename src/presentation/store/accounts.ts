@@ -106,14 +106,18 @@ export const useAccountStore = defineStore('accounts', () => {
     }
   }
 
-  async function reconcileAccount(id: string, realBalance: number, note?: string) {
+  async function reconcileAccount(
+    id: string,
+    realBalance: number,
+    note?: string,
+  ) {
     isLoading.value = true;
     error.value = null;
     try {
-      const response = await ApiClient.post<{ account: Account; discrepancy: number }>(
-        `/accounts/${id}/reconcile`,
-        { realBalance, note },
-      );
+      const response = await ApiClient.post<{
+        account: Account;
+        discrepancy: number;
+      }>(`/accounts/${id}/reconcile`, { realBalance, note });
       const index = accounts.value.findIndex((acc) => acc.id === id);
       if (index !== -1) {
         accounts.value[index] = response.account;

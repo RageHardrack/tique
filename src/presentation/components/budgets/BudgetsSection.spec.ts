@@ -1,17 +1,19 @@
 import { nextTick } from 'vue';
+
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '../../store/auth';
-import type { Category } from '../../../core/entities/Category';
-import type { SupportedCurrency } from '../../../core/entities/Account';
-import type { Transaction } from '../../../core/entities/Transaction';
+import BudgetsSection from './BudgetsSection.vue';
 import type { Budget } from '../../../core/entities/Budget';
+import type { Category } from '../../../core/entities/Category';
+import type { Transaction } from '../../../core/entities/Transaction';
+import type { SupportedCurrency } from '../../../core/entities/Account';
 import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { MONTH_ROLLOVER_INTERVAL_MS } from '../../composables/useCurrentMonthKey';
-import BudgetsSection from './BudgetsSection.vue';
 
 const wrappers: Array<{ unmount: () => void }> = [];
 
@@ -35,7 +37,14 @@ function signIn(timezone: string | null): void {
   };
 }
 
-function tabButton(wrapper: { findAll: (s: string) => Array<{ text: () => string; trigger: (e: string) => Promise<void> }> }, text: string) {
+function tabButton(
+  wrapper: {
+    findAll: (
+      s: string,
+    ) => Array<{ text: () => string; trigger: (e: string) => Promise<void> }>;
+  },
+  text: string,
+) {
   const button = wrapper
     .findAll('button')
     .find((candidate) => candidate.text().includes(text));
@@ -44,7 +53,9 @@ function tabButton(wrapper: { findAll: (s: string) => Array<{ text: () => string
 }
 
 async function showCategoriesTab(wrapper: {
-  findAll: (s: string) => Array<{ text: () => string; trigger: (e: string) => Promise<void> }>;
+  findAll: (
+    s: string,
+  ) => Array<{ text: () => string; trigger: (e: string) => Promise<void> }>;
 }): Promise<void> {
   await tabButton(wrapper, 'Límites por Categoría').trigger('click');
 }

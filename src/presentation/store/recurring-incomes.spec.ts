@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from './auth';
 import { useRecurringIncomeStore } from './recurring-incomes';
-import { RecurringIncomeApiClient } from '../../infrastructure/api/RecurringIncomeApiClient';
 import type { RecurringIncome } from '../../core/entities/RecurringIncome';
+import { RecurringIncomeApiClient } from '../../infrastructure/api/RecurringIncomeApiClient';
 
 vi.mock('../../infrastructure/api/RecurringIncomeApiClient', () => ({
   RecurringIncomeApiClient: {
@@ -56,7 +56,10 @@ describe('useRecurringIncomeStore', () => {
     await store.fetchRecurringIncomes();
 
     expect(RecurringIncomeApiClient.getAll).toHaveBeenCalledWith('token-1');
-    expect(store.recurringIncomes.map((r) => r.id)).toEqual(['ri-soon', 'ri-late']);
+    expect(store.recurringIncomes.map((r) => r.id)).toEqual([
+      'ri-soon',
+      'ri-late',
+    ]);
     expect(store.error).toBeNull();
     expect(store.isLoading).toBe(false);
   });
@@ -79,7 +82,9 @@ describe('useRecurringIncomeStore', () => {
     vi.mocked(RecurringIncomeApiClient.create).mockResolvedValueOnce(created);
 
     const store = useRecurringIncomeStore();
-    store.recurringIncomes = [makeIncome({ id: 'ri-1', nextDueDate: '2026-12-01' })];
+    store.recurringIncomes = [
+      makeIncome({ id: 'ri-1', nextDueDate: '2026-12-01' }),
+    ];
 
     const payload = {
       accountId: 'acc-1',
@@ -93,7 +98,10 @@ describe('useRecurringIncomeStore', () => {
 
     const result = await store.createRecurringIncome(payload);
 
-    expect(RecurringIncomeApiClient.create).toHaveBeenCalledWith(payload, 'token-1');
+    expect(RecurringIncomeApiClient.create).toHaveBeenCalledWith(
+      payload,
+      'token-1',
+    );
     expect(result).toEqual(created);
     expect(store.recurringIncomes.map((r) => r.id)).toEqual(['ri-new', 'ri-1']);
   });
@@ -128,7 +136,10 @@ describe('useRecurringIncomeStore', () => {
     const store = useRecurringIncomeStore();
     store.recurringIncomes = [makeIncome({ id: 'ri-1' })];
 
-    await store.updateRecurringIncome('ri-1', { amount: 1200, isEstimated: true });
+    await store.updateRecurringIncome('ri-1', {
+      amount: 1200,
+      isEstimated: true,
+    });
 
     expect(RecurringIncomeApiClient.update).toHaveBeenCalledWith(
       'ri-1',
@@ -146,7 +157,9 @@ describe('useRecurringIncomeStore', () => {
     });
 
     const store = useRecurringIncomeStore();
-    store.recurringIncomes = [makeIncome({ id: 'ri-1', nextDueDate: '2026-12-01' })];
+    store.recurringIncomes = [
+      makeIncome({ id: 'ri-1', nextDueDate: '2026-12-01' }),
+    ];
 
     const result = await store.receiveRecurringIncome('ri-1', {
       receiptDate: '2026-12-01T12:00:00.000Z',
@@ -166,11 +179,17 @@ describe('useRecurringIncomeStore', () => {
     vi.mocked(RecurringIncomeApiClient.remove).mockResolvedValueOnce(undefined);
 
     const store = useRecurringIncomeStore();
-    store.recurringIncomes = [makeIncome({ id: 'ri-1' }), makeIncome({ id: 'ri-2' })];
+    store.recurringIncomes = [
+      makeIncome({ id: 'ri-1' }),
+      makeIncome({ id: 'ri-2' }),
+    ];
 
     await store.deleteRecurringIncome('ri-1');
 
-    expect(RecurringIncomeApiClient.remove).toHaveBeenCalledWith('ri-1', 'token-1');
+    expect(RecurringIncomeApiClient.remove).toHaveBeenCalledWith(
+      'ri-1',
+      'token-1',
+    );
     expect(store.recurringIncomes.map((r) => r.id)).toEqual(['ri-2']);
   });
 });

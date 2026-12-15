@@ -126,7 +126,10 @@ describe('CreateAccountModal.vue - paymentDueDay (criterion 9)', () => {
     vm.form.paymentDueDay = 10;
     vm.handleSubmit();
 
-    const payload = wrapper.emitted('created')?.[0]?.[0] as Record<string, unknown>;
+    const payload = wrapper.emitted('created')?.[0]?.[0] as Record<
+      string,
+      unknown
+    >;
     expect(payload).toEqual({
       name: 'Billetera',
       type: 'WALLET',

@@ -1,10 +1,10 @@
-import type { SupportedCurrency } from '../entities/Account';
-import type { Category, BudgetGroup } from '../entities/Category';
-import type { Transaction } from '../entities/Transaction';
+import { ZonedCalendar } from './ZonedCalendar';
 import type { Budget } from '../entities/Budget';
 import { CurrencyConverter } from './CurrencyConverter';
+import type { Transaction } from '../entities/Transaction';
+import type { SupportedCurrency } from '../entities/Account';
+import type { Category, BudgetGroup } from '../entities/Category';
 import { MonthlySpendingService } from './MonthlySpendingService';
-import { ZonedCalendar } from './ZonedCalendar';
 
 export interface GroupCategoryBreakdown {
   category: Category;
@@ -91,7 +91,8 @@ export class BudgetRule503020Service {
 
     const convertTransactionAmount = (transaction: Transaction): number => {
       if (!baseCurrency) return transaction.amount;
-      const sourceCurrency = accountsCurrencyMap[transaction.accountId] || 'USD';
+      const sourceCurrency =
+        accountsCurrencyMap[transaction.accountId] || 'USD';
       return CurrencyConverter.convertTransactionRow(
         transaction,
         sourceCurrency,
@@ -101,9 +102,7 @@ export class BudgetRule503020Service {
 
     // Build budget map (categoryId -> amount), converted to the base currency (D8)
     const budgetMap = new Map<string, number>();
-    budgets.forEach((b) =>
-      budgetMap.set(b.categoryId, convertBudgetAmount(b)),
-    );
+    budgets.forEach((b) => budgetMap.set(b.categoryId, convertBudgetAmount(b)));
 
     // Transactions of the requested month in the session user zone (S1)
     const monthTransactions = MonthlySpendingService.filterByMonth(
@@ -182,16 +181,26 @@ export class BudgetRule503020Service {
     const needsSpent = sumSpent(needsCategories);
     const needsBudgeted = sumBudgeted(needsCategories);
     const needsTarget = incomeBase * 0.5;
-    const needsPercentage = incomeBase > 0 ? (needsSpent / incomeBase) * 100 : 0;
+    const needsPercentage =
+      incomeBase > 0 ? (needsSpent / incomeBase) * 100 : 0;
     const needsStatus =
-      needsPercentage <= 50 ? 'HEALTHY' : needsPercentage <= 55 ? 'WARNING' : 'OVER_BUDGET';
+      needsPercentage <= 50
+        ? 'HEALTHY'
+        : needsPercentage <= 55
+          ? 'WARNING'
+          : 'OVER_BUDGET';
 
     const wantsSpent = sumSpent(wantsCategories);
     const wantsBudgeted = sumBudgeted(wantsCategories);
     const wantsTarget = incomeBase * 0.3;
-    const wantsPercentage = incomeBase > 0 ? (wantsSpent / incomeBase) * 100 : 0;
+    const wantsPercentage =
+      incomeBase > 0 ? (wantsSpent / incomeBase) * 100 : 0;
     const wantsStatus =
-      wantsPercentage <= 30 ? 'HEALTHY' : wantsPercentage <= 35 ? 'WARNING' : 'OVER_BUDGET';
+      wantsPercentage <= 30
+        ? 'HEALTHY'
+        : wantsPercentage <= 35
+          ? 'WARNING'
+          : 'OVER_BUDGET';
 
     const savingsSpent = sumSpent(savingsCategories);
     const savingsBudgeted = sumBudgeted(savingsCategories);

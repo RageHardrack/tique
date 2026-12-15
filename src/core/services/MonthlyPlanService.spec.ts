@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { CurrencyConverter } from './CurrencyConverter';
-import {
-  MonthlyPlanService,
-  type MonthlyPlanParams,
-  type MonthlyPlanReport,
-} from './MonthlyPlanService';
-import type { Account } from '../entities/Account';
-import type { Budget } from '../entities/Budget';
-import type { Category, CategoryType } from '../entities/Category';
-import type { SavingsGoal } from '../entities/Goal';
 import type { Loan } from '../entities/Loan';
+import type { Budget } from '../entities/Budget';
+import type { Account } from '../entities/Account';
+import type { SavingsGoal } from '../entities/Goal';
+import { CurrencyConverter } from './CurrencyConverter';
+import type { Transaction } from '../entities/Transaction';
+import type { Category, CategoryType } from '../entities/Category';
 import type { RecurringIncome } from '../entities/RecurringIncome';
 import type {
   RecurrenceFrequency,
   Subscription,
 } from '../entities/Subscription';
-import type { Transaction } from '../entities/Transaction';
+import {
+  MonthlyPlanService,
+  type MonthlyPlanParams,
+  type MonthlyPlanReport,
+} from './MonthlyPlanService';
 
 let seq = 0;
 function nextId(prefix: string): string {
@@ -85,9 +85,7 @@ function budget(overrides: Partial<Budget> = {}): Budget {
   };
 }
 
-function subscription(
-  overrides: Partial<Subscription> = {},
-): Subscription {
+function subscription(overrides: Partial<Subscription> = {}): Subscription {
   return {
     id: nextId('sub'),
     userId: 'u1',
@@ -164,9 +162,7 @@ function loan(overrides: Partial<Loan> = {}): Loan {
   };
 }
 
-function params(
-  overrides: Partial<MonthlyPlanParams> = {},
-): MonthlyPlanParams {
+function params(overrides: Partial<MonthlyPlanParams> = {}): MonthlyPlanParams {
   return {
     year: 2026,
     month: 1,
@@ -255,9 +251,7 @@ describe('MonthlyPlanService — expected income (criteria 12, 21, 22)', () => {
   it('drops inactive recurring rows from the plan', () => {
     const report = MonthlyPlanService.calculate(
       params({
-        recurringIncomes: [
-          recurringIncome({ amount: 1000, isActive: false }),
-        ],
+        recurringIncomes: [recurringIncome({ amount: 1000, isActive: false })],
         subscriptions: [
           subscription({ amount: 50, frequency: 'MONTHLY', isActive: false }),
         ],
@@ -538,7 +532,11 @@ describe('MonthlyPlanService — income lines (criterion 17, D5)', () => {
     const report = MonthlyPlanService.calculate(
       params({
         recurringIncomes: [
-          recurringIncome({ id: 'ri-1', amount: 1000, nextDueDate: '2026-01-01' }),
+          recurringIncome({
+            id: 'ri-1',
+            amount: 1000,
+            nextDueDate: '2026-01-01',
+          }),
         ],
         transactions: [
           transaction({
@@ -909,9 +907,7 @@ describe('MonthlyPlanService — accrual view (criteria 15, 19, D11)', () => {
           targetDate: '2026-03-15',
         }),
       ],
-      loans: [
-        loan({ remainingAmount: 120, dueDate: '2026-01-20' }),
-      ],
+      loans: [loan({ remainingAmount: 120, dueDate: '2026-01-20' })],
       categories: [category('cat-food', 'Comida')],
       budgets: [budget({ categoryId: 'cat-food', amount: 500 })],
       recurringIncomes: [

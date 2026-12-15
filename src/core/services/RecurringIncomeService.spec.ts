@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { Account } from '../entities/Account';
 import type { Category } from '../entities/Category';
-import type { RecurringIncome, RecurringIncomeInput } from '../entities/RecurringIncome';
 import { RecurringIncomeService } from './RecurringIncomeService';
+import type {
+  RecurringIncome,
+  RecurringIncomeInput,
+} from '../entities/RecurringIncome';
 
 const accounts: Account[] = [
   {
@@ -19,8 +22,22 @@ const accounts: Account[] = [
 ];
 
 const categories: Category[] = [
-  { id: 'cat-income', userId: 'u1', name: 'Sueldo', type: 'INCOME', createdAt: '', updatedAt: '' },
-  { id: 'cat-food', userId: 'u1', name: 'Comida', type: 'EXPENSE', createdAt: '', updatedAt: '' },
+  {
+    id: 'cat-income',
+    userId: 'u1',
+    name: 'Sueldo',
+    type: 'INCOME',
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'cat-food',
+    userId: 'u1',
+    name: 'Comida',
+    type: 'EXPENSE',
+    createdAt: '',
+    updatedAt: '',
+  },
 ];
 
 function makeIncome(overrides: Partial<RecurringIncome> = {}): RecurringIncome {
@@ -43,7 +60,9 @@ function makeIncome(overrides: Partial<RecurringIncome> = {}): RecurringIncome {
   };
 }
 
-function makeInput(overrides: Partial<RecurringIncomeInput> = {}): RecurringIncomeInput {
+function makeInput(
+  overrides: Partial<RecurringIncomeInput> = {},
+): RecurringIncomeInput {
   return {
     accountId: 'acc-1',
     categoryId: 'cat-income',
@@ -72,14 +91,26 @@ describe('RecurringIncomeService', () => {
 
   it('formats each recurrence frequency in Spanish', () => {
     expect(RecurringIncomeService.getFrequencyLabel('WEEKLY')).toBe('/ semana');
-    expect(RecurringIncomeService.getFrequencyLabel('BIWEEKLY')).toBe('/ quincena');
+    expect(RecurringIncomeService.getFrequencyLabel('BIWEEKLY')).toBe(
+      '/ quincena',
+    );
     expect(RecurringIncomeService.getFrequencyLabel('MONTHLY')).toBe('/ mes');
-    expect(RecurringIncomeService.getFrequencyLabel('BIMONTHLY')).toBe('/ 2 meses');
-    expect(RecurringIncomeService.getFrequencyLabel('QUARTERLY')).toBe('/ 3 meses');
-    expect(RecurringIncomeService.getFrequencyLabel('SEMIANNUAL')).toBe('/ 6 meses');
+    expect(RecurringIncomeService.getFrequencyLabel('BIMONTHLY')).toBe(
+      '/ 2 meses',
+    );
+    expect(RecurringIncomeService.getFrequencyLabel('QUARTERLY')).toBe(
+      '/ 3 meses',
+    );
+    expect(RecurringIncomeService.getFrequencyLabel('SEMIANNUAL')).toBe(
+      '/ 6 meses',
+    );
     expect(RecurringIncomeService.getFrequencyLabel('YEARLY')).toBe('/ año');
-    expect(RecurringIncomeService.getFrequencyLabel('CUSTOM', 45)).toBe('/ 45 días');
-    expect(RecurringIncomeService.getFrequencyLabel('CUSTOM', null)).toBe('/ personalizado');
+    expect(RecurringIncomeService.getFrequencyLabel('CUSTOM', 45)).toBe(
+      '/ 45 días',
+    );
+    expect(RecurringIncomeService.getFrequencyLabel('CUSTOM', null)).toBe(
+      '/ personalizado',
+    );
   });
 
   it('sorts rows by their calendar due date ascending', () => {
@@ -95,7 +126,12 @@ describe('RecurringIncomeService', () => {
   it('builds display items with converted amount only when the currency differs', () => {
     const items = RecurringIncomeService.buildDisplayItems({
       incomes: [
-        makeIncome({ id: 'usd', currency: 'USD', amount: 100, isEstimated: true }),
+        makeIncome({
+          id: 'usd',
+          currency: 'USD',
+          amount: 100,
+          isEstimated: true,
+        }),
         makeIncome({ id: 'pen', currency: 'PEN', amount: 150 }),
       ],
       accounts,
@@ -136,18 +172,18 @@ describe('RecurringIncomeService', () => {
   });
 
   it('requires the received amount only when the account currency differs from the income currency', () => {
-    expect(
-      RecurringIncomeService.requiresReceivedAmount('USD', 'PEN'),
-    ).toBe(true);
-    expect(
-      RecurringIncomeService.requiresReceivedAmount('PEN', 'USD'),
-    ).toBe(true);
-    expect(
-      RecurringIncomeService.requiresReceivedAmount('PEN', 'PEN'),
-    ).toBe(false);
-    expect(
-      RecurringIncomeService.requiresReceivedAmount('usd', 'USD'),
-    ).toBe(false);
+    expect(RecurringIncomeService.requiresReceivedAmount('USD', 'PEN')).toBe(
+      true,
+    );
+    expect(RecurringIncomeService.requiresReceivedAmount('PEN', 'USD')).toBe(
+      true,
+    );
+    expect(RecurringIncomeService.requiresReceivedAmount('PEN', 'PEN')).toBe(
+      false,
+    );
+    expect(RecurringIncomeService.requiresReceivedAmount('usd', 'USD')).toBe(
+      false,
+    );
   });
 
   it('suggests the income amount converted to the account currency, rounded to 2 decimals', () => {
@@ -192,7 +228,10 @@ describe('RecurringIncomeService', () => {
       }),
     ).toEqual(['Ingresa el monto recibido en PEN']);
     expect(
-      RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 300 }),
+      RecurringIncomeService.validateReceipt({
+        ...params,
+        receivedAmount: 300,
+      }),
     ).toEqual([]);
   });
 
@@ -203,7 +242,10 @@ describe('RecurringIncomeService', () => {
       RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 0 }),
     ).toEqual(['El monto recibido debe ser mayor a 0.']);
     expect(
-      RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 1000 }),
+      RecurringIncomeService.validateReceipt({
+        ...params,
+        receivedAmount: 1000,
+      }),
     ).toEqual([]);
   });
 
@@ -226,9 +268,13 @@ describe('RecurringIncomeService', () => {
       RecurringIncomeService.validate(
         makeInput({ frequency: 'CUSTOM', customIntervalDays: null }),
       ),
-    ).toContain('Ingresa los días de intervalo para la frecuencia personalizada');
+    ).toContain(
+      'Ingresa los días de intervalo para la frecuencia personalizada',
+    );
     expect(
-      RecurringIncomeService.validate(makeInput({ customIntervalDays: 15, frequency: 'CUSTOM' })),
+      RecurringIncomeService.validate(
+        makeInput({ customIntervalDays: 15, frequency: 'CUSTOM' }),
+      ),
     ).toEqual([]);
     expect(
       RecurringIncomeService.validate(makeInput({ nextDueDate: '' })),

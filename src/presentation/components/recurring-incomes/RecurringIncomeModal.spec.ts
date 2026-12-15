@@ -5,8 +5,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import RecurringIncomeModal from './RecurringIncomeModal.vue';
 import type { Account } from '../../../core/entities/Account';
+import RecurringIncomeModal from './RecurringIncomeModal.vue';
 import type { Category } from '../../../core/entities/Category';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 
@@ -24,12 +24,28 @@ const accounts: Account[] = [
 ];
 
 const categories: Category[] = [
-  { id: 'cat-income', userId: 'u1', name: 'Sueldo', type: 'INCOME', createdAt: '', updatedAt: '' },
-  { id: 'cat-food', userId: 'u1', name: 'Comida', type: 'EXPENSE', createdAt: '', updatedAt: '' },
+  {
+    id: 'cat-income',
+    userId: 'u1',
+    name: 'Sueldo',
+    type: 'INCOME',
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'cat-food',
+    userId: 'u1',
+    name: 'Comida',
+    type: 'EXPENSE',
+    createdAt: '',
+    updatedAt: '',
+  },
 ];
 
 function byTestId(id: string) {
-  return document.body.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+  return document.body.querySelector(
+    `[data-testid="${id}"]`,
+  ) as HTMLElement | null;
 }
 
 function click(el: Element | null | undefined) {
@@ -74,7 +90,9 @@ describe('RecurringIncomeModal.vue', () => {
 
     expect(byTestId('recurring-income-category-cat-income')).not.toBeNull();
     expect(byTestId('recurring-income-category-cat-food')).toBeNull();
-    expect(byTestId('recurring-income-category-none')?.textContent).toContain('Sin categoría');
+    expect(byTestId('recurring-income-category-none')?.textContent).toContain(
+      'Sin categoría',
+    );
   });
 
   it('creates a fixed recurring income without sending a userId', async () => {
@@ -100,7 +118,9 @@ describe('RecurringIncomeModal.vue', () => {
       customIntervalDays: null,
       nextDueDate: '2026-12-01',
     });
-    expect(Object.keys(wrapper.emitted('create')![0][0] as object)).not.toContain('userId');
+    expect(
+      Object.keys(wrapper.emitted('create')![0][0] as object),
+    ).not.toContain('userId');
   });
 
   it('marks the amount as estimated and omits the category when Sin categoría is chosen (D2)', async () => {
@@ -179,8 +199,12 @@ describe('RecurringIncomeModal.vue', () => {
     const wrapper = mountModal(existing);
     await settle();
 
-    expect((byTestId('recurring-income-name') as HTMLInputElement).value).toBe('Sueldo');
-    expect((byTestId('recurring-income-amount') as HTMLInputElement).value).toBe('1000');
+    expect((byTestId('recurring-income-name') as HTMLInputElement).value).toBe(
+      'Sueldo',
+    );
+    expect(
+      (byTestId('recurring-income-amount') as HTMLInputElement).value,
+    ).toBe('1000');
 
     setInput('recurring-income-amount', '1200');
     await settle();
