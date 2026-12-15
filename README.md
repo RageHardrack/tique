@@ -75,6 +75,13 @@ bun run format     # Prettier over src/
 - **Subscriptions & fixed payments**: recurring payments with urgency badges (`Vence hoy`,
   `Vence en X días`), alerts, and atomic charge execution with automatic due-date advance.
   Charges can be paid in another currency or debited from a different account.
+- **Recurring income (`/ingresos-recurrentes`)**: the income side of the monthly plan. Each
+  row declares an account, an optional category (only `Category.type = 'INCOME'` categories are
+  offered), a fixed or estimated amount, a currency, a recurrence and the next receipt date, and
+  is reachable from the desktop sidebar and the mobile "Más" sheet next to Suscripciones
+  ("Registrar cobro" creates the linked INCOME transaction through
+  `POST /recurring-incomes/:id/receive`, advances the due date and refreshes accounts and
+  transactions). The view is also the first client of Guilliman's `recurring_incomes` table.
 - **Movement templates (`/plantillas`)**: each user saves their repeated movements —expense,
   income or a transfer between two of their own accounts— with account, category and optional
   amount. Quick add lists them by recent use; tapping one prefills type, accounts, category, note

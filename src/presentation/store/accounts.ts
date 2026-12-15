@@ -11,7 +11,15 @@ export interface CreateAccountInput {
   type: AccountType;
   balance?: number;
   currency?: string;
+  creditLimit?: number;
+  statementClosingDay?: number;
+  /** Persisted by Guilliman (D11): 1–31, or null when not configured. */
+  paymentDueDay?: number | null;
+  monthlyInterestRate?: number;
 }
+
+/** What the account form emits, without the owner the store adds. */
+export type AccountFormPayload = Omit<CreateAccountInput, 'userId'>;
 
 export const useAccountStore = defineStore('accounts', () => {
   const accounts = ref<Account[]>([]);

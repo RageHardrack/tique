@@ -6,6 +6,8 @@ import {
   SUPPORTED_CURRENCIES,
   type SupportedCurrency,
 } from '../../../core/services/CurrencyFormatter';
+import { AccountDueDayService } from '../../../core/services/AccountDueDayService';
+import type { AccountFormPayload } from '../../store/accounts';
 
 interface Props {
   account?: Account | null;
@@ -16,25 +18,8 @@ const props = defineProps<Props>();
 const open = defineModel<boolean>('open', { default: false });
 
 const emit = defineEmits<{
-  (
-    e: 'created',
-    account: {
-      name: string;
-      type: AccountType;
-      balance: number;
-      currency: string;
-    },
-  ): void;
-  (
-    e: 'updated',
-    id: string,
-    account: {
-      name: string;
-      type: AccountType;
-      balance: number;
-      currency: string;
-    },
-  ): void;
+  (e: 'created', account: AccountFormPayload): void;
+  (e: 'updated', id: string, account: AccountFormPayload): void;
 }>();
 
 const form = reactive<{
@@ -44,7 +29,8 @@ const form = reactive<{
   currency: SupportedCurrency;
   creditLimit?: number;
   statementClosingDay?: number;
-  paymentDueDay?: number;
+  // A cleared number input v-models an empty string; no due day is guessed (D11).
+  paymentDueDay?: number | '';
   monthlyInterestRate?: number;
 }>({
   name: '',
@@ -53,7 +39,7 @@ const form = reactive<{
   currency: 'USD',
   creditLimit: 1000,
   statementClosingDay: 15,
-  paymentDueDay: 5,
+  paymentDueDay: undefined,
   monthlyInterestRate: 4.5,
 });
 
@@ -67,7 +53,7 @@ function resetForm() {
   form.currency = 'USD';
   form.creditLimit = 1000;
   form.statementClosingDay = 15;
-  form.paymentDueDay = 5;
+  form.paymentDueDay = undefined;
   form.monthlyInterestRate = 4.5;
   errorMessage.value = null;
 }
@@ -97,7 +83,7 @@ watch(
         form.currency = (props.account.currency as SupportedCurrency) || 'USD';
         form.creditLimit = props.account.creditLimit || 1000;
         form.statementClosingDay = props.account.statementClosingDay || 15;
-        form.paymentDueDay = props.account.paymentDueDay || 5;
+        form.paymentDueDay = props.account.paymentDueDay ?? undefined;
         form.monthlyInterestRate = props.account.monthlyInterestRate || 4.5;
       } else {
         resetForm();
@@ -118,26 +104,37 @@ function handleSubmit() {
     return;
   }
 
+  const isCreditCard = form.type === 'CREDIT_CARD';
+  let paymentDueDay: number | null = null;
+  if (isCreditCard) {
+    const rawDueDay = form.paymentDueDay;
+    const isEmpty = rawDueDay === undefined || rawDueDay === '';
+    if (!isEmpty && !AccountDueDayService.isValid(rawDueDay)) {
+      errorMessage.value = 'El día de pago debe estar entre 1 y 31.';
+      return;
+    }
+    paymentDueDay = isEmpty ? null : AccountDueDayService.parse(rawDueDay);
+  }
+
   isSubmitting.value = true;
   errorMessage.value = null;
 
   try {
-    const isCreditCard = form.type === 'CREDIT_CARD';
-    const payload = {
+    const payload: AccountFormPayload = {
       name: form.name.trim(),
       type: form.type,
       balance: Number(form.balance) || 0,
       currency: form.currency,
       creditLimit: isCreditCard ? Number(form.creditLimit) || 0 : undefined,
       statementClosingDay: isCreditCard ? Number(form.statementClosingDay) || 15 : undefined,
-      paymentDueDay: isCreditCard ? Number(form.paymentDueDay) || 5 : undefined,
+      paymentDueDay: isCreditCard ? paymentDueDay : undefined,
       monthlyInterestRate: isCreditCard ? Number(form.monthlyInterestRate) || 0 : undefined,
     };
 
     if (props.account?.id) {
-      emit('updated', props.account.id, payload as any);
+      emit('updated', props.account.id, payload);
     } else {
-      emit('created', payload as any);
+      emit('created', payload);
     }
     resetForm();
     open.value = false;

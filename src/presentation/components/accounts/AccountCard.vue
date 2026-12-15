@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 import type { Account, AccountType } from '../../../core/entities/Account';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import { AccountDueDayService } from '../../../core/services/AccountDueDayService';
 
 interface Props {
   account: Account;
@@ -85,6 +86,14 @@ const formattedBalance = computed(() => {
     props.account.balance || 0,
     props.account.currency || 'USD',
   );
+});
+
+/** The stored due day or the explicit "not configured" copy, never day 5. */
+const dueDayLabel = computed(() => {
+  const day = AccountDueDayService.parse(props.account.paymentDueDay);
+  return day === null
+    ? AccountDueDayService.describe(null)
+    : `Pago: día ${day}`;
 });
 
 function handleDelete() {
@@ -188,7 +197,7 @@ function handleDelete() {
       <!-- Payment & Statement Dates info -->
       <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-[#283a59]/40">
         <span>Corte: día {{ account.statementClosingDay || 15 }}</span>
-        <span>Pago: día {{ account.paymentDueDay || 5 }}</span>
+        <span>{{ dueDayLabel }}</span>
         <span v-if="(creditSummary?.estimatedMinPayment || 0) > 0" class="font-semibold text-amber-500">
           Mínimo: {{ format(creditSummary?.estimatedMinPayment || 0, account.currency) }}
         </span>

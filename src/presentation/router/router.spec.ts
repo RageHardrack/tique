@@ -258,4 +258,11 @@ describe('Vue Router - Route Protection and Navigation Guards', () => {
     expect(resolved.name).toBe('profile');
     expect(resolved.matched[0]?.meta.requiresAuth).toBe(true);
   });
+
+  it('registers the Ingresos recurrentes view on /ingresos-recurrentes behind the auth meta (S2)', () => {
+    const resolved = appRouter.resolve('/ingresos-recurrentes');
+
+    expect(resolved.name).toBe('recurring-incomes');
+    expect(resolved.matched[0]?.meta.requiresAuth).toBe(true);
+  });
 });

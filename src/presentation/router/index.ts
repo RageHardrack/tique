@@ -8,6 +8,7 @@ import DashboardView from '../views/DashboardView.vue';
 import CategoriesView from '../views/CategoriesView.vue';
 import TransactionsView from '../views/TransactionsView.vue';
 import SubscriptionsView from '../views/SubscriptionsView.vue';
+import RecurringIncomesView from '../views/RecurringIncomesView.vue';
 import TransactionTemplatesView from '../views/TransactionTemplatesView.vue';
 import ReportsView from '../views/ReportsView.vue';
 import GoalsView from '../views/GoalsView.vue';
@@ -65,6 +66,12 @@ const routes = [
     path: '/suscripciones',
     name: 'subscriptions',
     component: SubscriptionsView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/ingresos-recurrentes',
+    name: 'recurring-incomes',
+    component: RecurringIncomesView,
     meta: { requiresAuth: true },
   },
   {

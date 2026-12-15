@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- **recurring income**: new `/ingresos-recurrentes` view (desktop sidebar and mobile "Más"
+  sheet, next to Suscripciones) that lists, creates, edits and deletes recurring incomes from the
+  new Guilliman `/recurring-incomes` endpoints. Each row carries its account, an optional
+  category limited to `Category.type = 'INCOME'` categories, a fixed or estimated amount
+  (`Fijo` / `Estimado`), a currency, a recurrence and its next receipt date. "Registrar cobro"
+  confirms the receipt, creates the linked INCOME transaction through
+  `POST /recurring-incomes/:id/receive` with the amount and date you confirm, advances the next
+  date and refreshes accounts and transactions. This depends on the coordinated Guilliman release
+  that ships the `recurring_incomes` endpoints.
+- **credit card due day**: `CreateAccountModal` and the accounts store now send and read
+  `paymentDueDay` (1–31 or `null`), so the stored day survives a reload and Guilliman persists
+  it; a card with no due day shows "Día de pago no configurado" instead of a guessed day 5.
+
 ## [0.9.0] - 2026-12-05
 
 ### Added

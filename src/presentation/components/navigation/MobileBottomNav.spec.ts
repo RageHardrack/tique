@@ -127,6 +127,25 @@ describe('MobileBottomNav.vue - Mobile First Navigation', () => {
     });
   });
 
+  describe('"Más" sheet Ingresos recurrentes entry (S2)', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('lists Ingresos recurrentes in the "Más" sheet of a regular USER', async () => {
+      const { wrapper, drawerPaths } = mountWithRole('USER');
+      const paths = await drawerPaths();
+
+      expect(paths).toContain('/ingresos-recurrentes');
+      expect(
+        wrapper
+          .findAllComponents(RouterLinkStub)
+          .find((link) => link.props('to') === '/ingresos-recurrentes')
+          ?.text(),
+      ).toContain('Ingresos recurrentes');
+    });
+  });
+
   describe('"Más" sheet admin sections (S15)', () => {
     beforeEach(() => {
       localStorage.clear();

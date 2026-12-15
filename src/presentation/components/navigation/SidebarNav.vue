@@ -54,6 +54,12 @@ const navItems: NavItem[] = [
     icon: 'i-heroicons-arrow-path',
   },
   {
+    name: 'recurring-incomes',
+    label: 'Ingresos recurrentes',
+    path: '/ingresos-recurrentes',
+    icon: 'i-heroicons-arrow-trending-up',
+  },
+  {
     name: 'transaction-templates',
     label: 'Plantillas',
     path: '/plantillas',
