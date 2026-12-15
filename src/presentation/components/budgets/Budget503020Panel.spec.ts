@@ -206,11 +206,31 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
 
   it('shows Base: ingreso real when the month has actual income', () => {
     signIn('UTC');
+    const monthNames = [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Setiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ];
+    const currentMonthName = monthNames[new Date().getUTCMonth()];
     const wrapper = mount(Budget503020Panel, {
       props: { categories, transactions, budgets, currency: 'USD' },
     });
 
-    expect(wrapper.text()).toContain('Base: ingreso real');
+    const text = wrapper.text();
+    expect(text).toContain('Base: ingreso real');
+    expect(text).toContain(
+      `Calculado sobre los ingresos percibidos en ${currentMonthName}.`,
+    );
+    expect(text).not.toContain('Calculado sobre el ingreso esperado del mes');
   });
 
   it('shows Base: ingreso esperado for a future month and targets match the plan (criterion 30)', async () => {
@@ -274,6 +294,8 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
     expect(expectedFromPlan).toBe(2000);
     const text = wrapper.text();
     expect(text).toContain('Base: ingreso esperado');
+    expect(text).toContain('Calculado sobre el ingreso esperado del mes');
+    expect(text).not.toContain('Calculado sobre los ingresos percibidos en');
     expect(text).toContain(CurrencyFormatter.format(expectedFromPlan, 'USD'));
     expect(text).toContain(
       CurrencyFormatter.format(expectedFromPlan * 0.5, 'USD'),

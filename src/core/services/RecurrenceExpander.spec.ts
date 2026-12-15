@@ -197,4 +197,25 @@ describe('RecurrenceExpander (criterion 11)', () => {
       '2026-01-31',
     );
   });
+
+  it('pins advanceDayKey parity with Guilliman for overflow and custom intervals', () => {
+    expect(RecurrenceExpander.advanceDayKey('2026-01-31', 'MONTHLY')).toBe(
+      '2026-03-03',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2024-02-29', 'YEARLY')).toBe(
+      '2025-03-01',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-12-31', 'BIMONTHLY')).toBe(
+      '2027-03-03',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-02-20', 'CUSTOM', 10)).toBe(
+      '2026-03-02',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-05', 'CUSTOM', 0)).toBe(
+      '2026-02-04',
+    );
+    expect(RecurrenceExpander.advanceDayKey('2026-01-05', 'CUSTOM', null)).toBe(
+      '2026-02-04',
+    );
+  });
 });

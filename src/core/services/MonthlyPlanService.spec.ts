@@ -1087,3 +1087,76 @@ describe('MonthlyPlanService — base currency conversion (criterion 20)', () =>
     expect(split.categoryCommitments.lines[0].planned).toBe(375);
   });
 });
+
+describe('MonthlyPlanService — card invariance (criteria 15, 19)', () => {
+  it('reports the card reminder without changing any summary field', () => {
+    const base = params({
+      categories: [category('cat-food', 'Comida')],
+      budgets: [budget({ categoryId: 'cat-food', amount: 500 })],
+      accountsCurrencyMap: { 'card-1': 'USD', 'acc-checking': 'USD' },
+      recurringIncomes: [
+        recurringIncome({ amount: 2000, nextDueDate: '2026-01-01' }),
+      ],
+      goals: [
+        goal({
+          id: 'goal-1',
+          targetAmount: 600,
+          currentAmount: 0,
+          targetDate: '2026-03-15',
+        }),
+      ],
+      loans: [loan({ remainingAmount: 120, dueDate: '2026-01-20' })],
+    });
+
+    const withoutCard = MonthlyPlanService.calculate(base);
+    const withCard = MonthlyPlanService.calculate({
+      ...base,
+      accounts: [
+        account({
+          id: 'card-1',
+          name: 'Visa',
+          type: 'CREDIT_CARD',
+          paymentDueDay: 5,
+        }),
+      ],
+      transactions: [
+        transaction({
+          accountId: 'card-1',
+          categoryId: 'cat-food',
+          type: 'EXPENSE',
+          amount: 700,
+          date: '2025-12-20T12:00:00.000Z',
+        }),
+        transaction({
+          accountId: 'acc-checking',
+          destinationAccountId: 'card-1',
+          type: 'TRANSFER',
+          amount: 200,
+          date: '2025-12-25T12:00:00.000Z',
+        }),
+        transaction({
+          accountId: 'card-1',
+          categoryId: 'cat-food',
+          type: 'EXPENSE',
+          amount: 300,
+          date: '2026-01-12T12:00:00.000Z',
+        }),
+        transaction({
+          accountId: 'acc-checking',
+          destinationAccountId: 'card-1',
+          type: 'TRANSFER',
+          amount: 120,
+          date: '2026-01-15T12:00:00.000Z',
+        }),
+      ],
+    });
+
+    const cardLine = withCard.cardPayments.lines[0];
+    expect(withCard.cardPayments.lines).toHaveLength(1);
+    expect(cardLine.planned).toBe(500);
+    expect(cardLine.actual).toBe(120);
+    expect(withCard.summary).toEqual(withoutCard.summary);
+    expectFreeFormula(withCard);
+    expectFreeFormula(withoutCard);
+  });
+});

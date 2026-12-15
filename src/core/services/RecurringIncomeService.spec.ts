@@ -280,4 +280,63 @@ describe('RecurringIncomeService', () => {
       RecurringIncomeService.validate(makeInput({ nextDueDate: '' })),
     ).toContain('Selecciona el próximo cobro');
   });
+
+  it('pins the exact client receipt messages (criterion 7)', () => {
+    expect(
+      RecurringIncomeService.validateReceipt({
+        incomeCurrency: 'USD',
+        accountCurrency: 'PEN',
+        receivedAmount: 0,
+      }),
+    ).toEqual(['Ingresa el monto recibido en PEN']);
+    expect(
+      RecurringIncomeService.validateReceipt({
+        incomeCurrency: 'USD',
+        accountCurrency: 'PEN',
+        receivedAmount: -10,
+      }),
+    ).toEqual(['Ingresa el monto recibido en PEN']);
+    expect(
+      RecurringIncomeService.validateReceipt({
+        incomeCurrency: 'USD',
+        accountCurrency: 'pen',
+        receivedAmount: Number.NaN,
+      }),
+    ).toEqual(['Ingresa el monto recibido en PEN']);
+    expect(
+      RecurringIncomeService.validateReceipt({
+        incomeCurrency: 'PEN',
+        accountCurrency: 'PEN',
+        receivedAmount: 0,
+      }),
+    ).toEqual(['El monto recibido debe ser mayor a 0.']);
+    expect(
+      RecurringIncomeService.validateReceipt({
+        incomeCurrency: 'PEN',
+        accountCurrency: 'PEN',
+        receivedAmount: -10,
+      }),
+    ).toEqual(['El monto recibido debe ser mayor a 0.']);
+  });
+
+  it('pins the exact required-field validation messages and order', () => {
+    expect(
+      RecurringIncomeService.validate(
+        makeInput({
+          name: '  ',
+          accountId: '',
+          amount: 0,
+          frequency: 'CUSTOM',
+          customIntervalDays: null,
+          nextDueDate: '',
+        }),
+      ),
+    ).toEqual([
+      'El nombre del ingreso recurrente es requerido',
+      'Selecciona la cuenta de destino',
+      'El monto recurrente debe ser mayor a 0',
+      'Ingresa los días de intervalo para la frecuencia personalizada',
+      'Selecciona el próximo cobro',
+    ]);
+  });
 });

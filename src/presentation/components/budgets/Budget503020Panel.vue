@@ -127,6 +127,12 @@ const incomeBasisLabel = computed(() =>
     : 'Base: ingreso real',
 );
 
+const incomeBasisCaption = computed(() =>
+  report.value.incomeBasis === 'EXPECTED'
+    ? 'Calculado sobre el ingreso esperado del mes'
+    : `Calculado sobre los ingresos percibidos en ${monthNames[selectedMonth.value - 1]}.`,
+);
+
 const activeTab = ref<'NEEDS' | 'WANTS' | 'SAVINGS'>('NEEDS');
 
 function formatMoney(amount: number) {
@@ -208,8 +214,7 @@ function formatMoney(amount: number) {
             </UBadge>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Calculado automáticamente sobre todos los ingresos percibidos en
-            {{ monthNames[selectedMonth - 1] }}.
+            {{ incomeBasisCaption }}
           </p>
         </div>
 
