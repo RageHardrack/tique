@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
 ### Added
 
 - **monthly plan**: new first tab `Plan` in `/presupuestos` (next to `Límites por Categoría` and
