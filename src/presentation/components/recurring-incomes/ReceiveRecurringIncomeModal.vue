@@ -5,6 +5,9 @@ import type { Account } from '../../../core/entities/Account';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { DateFormatter } from '../../../core/services/DateFormatter';
+import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
+import { useExchangeRateStore } from '../../store/exchange-rates';
+import { useRecurringIncomeStore } from '../../store/recurring-incomes';
 
 interface Props {
   open: boolean;
@@ -33,6 +36,9 @@ const isOpen = computed({
   set: (value) => emit('update:open', value),
 });
 
+const rateStore = useExchangeRateStore();
+const recurringIncomeStore = useRecurringIncomeStore();
+
 const form = reactive<{
   accountId: string;
   receiptDate: string;
@@ -46,6 +52,53 @@ const form = reactive<{
 });
 
 const errors = ref<string[]>([]);
+/** The API's own message (e.g. Guilliman's 400) shown in the modal error state. */
+const serverError = ref<string | null>(null);
+const isSubmitting = ref(false);
+/** True between emitting receive and the store reporting the outcome. */
+let awaitingStore = false;
+
+const selectedAccount = computed(() =>
+  props.accounts.find((account) => account.id === form.accountId),
+);
+
+const incomeCurrency = computed(
+  () => props.income?.currency || selectedAccount.value?.currency || 'USD',
+);
+
+const accountCurrency = computed(
+  () => selectedAccount.value?.currency || incomeCurrency.value,
+);
+
+const isCrossCurrency = computed(() =>
+  RecurringIncomeService.requiresReceivedAmount(
+    incomeCurrency.value,
+    accountCurrency.value,
+  ),
+);
+
+const displayedErrors = computed(() => {
+  const list = [...errors.value];
+  if (serverError.value) list.push(serverError.value);
+  return list;
+});
+
+/** Prefills the editable amount in the receiving account's currency. */
+function suggestAmount() {
+  if (!props.income) return;
+
+  form.receivedAmount = RecurringIncomeService.suggestReceivedAmount({
+    amount: props.income.amount,
+    incomeCurrency: props.income.currency,
+    accountCurrency: accountCurrency.value,
+    convertFn: (amount, from, to) => rateStore.convert(amount, from, to),
+  });
+}
+
+function selectAccount(accountId: string) {
+  form.accountId = accountId;
+  suggestAmount();
+}
 
 watch(
   () => [props.open, props.income],
@@ -54,11 +107,32 @@ watch(
 
     form.accountId = props.income.accountId;
     form.receiptDate = DateFormatter.toInputDate();
-    form.receivedAmount = props.income.amount;
+    suggestAmount();
     form.note = `Cobro recurrente: ${props.income.name}`;
     errors.value = [];
+    serverError.value = null;
+    isSubmitting.value = false;
+    awaitingStore = false;
   },
   { immediate: true },
+);
+
+// The view performs the receipt through the store: a rejected call keeps the
+// modal open with the API message, a successful one closes it.
+watch(
+  () => recurringIncomeStore.isLoading,
+  (loading) => {
+    if (!awaitingStore || !props.open) return;
+    if (loading) return;
+
+    awaitingStore = false;
+    isSubmitting.value = false;
+    if (recurringIncomeStore.error) {
+      serverError.value = recurringIncomeStore.error;
+      return;
+    }
+    isOpen.value = false;
+  },
 );
 
 function handleSubmit() {
@@ -66,13 +140,21 @@ function handleSubmit() {
 
   const rawAmount = form.receivedAmount;
   const receivedAmount = rawAmount === '' ? Number.NaN : Number(rawAmount);
+  const issues = RecurringIncomeService.validateReceipt({
+    receivedAmount,
+    incomeCurrency: incomeCurrency.value,
+    accountCurrency: accountCurrency.value,
+  });
 
-  if (!Number.isFinite(receivedAmount) || receivedAmount <= 0) {
-    errors.value = ['El monto recibido debe ser mayor a 0.'];
+  if (issues.length > 0) {
+    errors.value = issues;
     return;
   }
 
   errors.value = [];
+  serverError.value = null;
+  awaitingStore = true;
+  isSubmitting.value = true;
   emit('receive', {
     id: props.income.id,
     receiptDate: form.receiptDate
@@ -82,7 +164,6 @@ function handleSubmit() {
     accountId: form.accountId || undefined,
     note: form.note.trim() || undefined,
   });
-  isOpen.value = false;
 }
 </script>
 
@@ -163,7 +244,7 @@ function handleSubmit() {
                     ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500'
                     : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#162032] text-slate-700 dark:text-slate-300',
                 ]"
-                @click="form.accountId = acc.id"
+                @click="selectAccount(acc.id)"
               >
                 <span class="truncate">{{ acc.name }}</span>
                 <span class="text-[10px] text-slate-400 font-mono">{{
@@ -194,10 +275,21 @@ function handleSubmit() {
                 class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Monto recibido
-                <span v-if="income" class="text-slate-400 font-mono">
-                  ({{ income.currency }})
+                <span
+                  data-testid="receive-income-amount-label"
+                  class="text-slate-400 font-mono"
+                >
+                  ({{ accountCurrency }})
                 </span>
               </label>
+              <p
+                v-if="isCrossCurrency"
+                data-testid="receive-income-conversion-hint"
+                class="text-[11px] text-slate-400"
+              >
+                El ingreso es en {{ incomeCurrency }}: el monto se acredita en
+                {{ accountCurrency }} y puedes ajustarlo.
+              </p>
               <input
                 id="receive-income-amount"
                 v-model.number="form.receivedAmount"
@@ -229,12 +321,12 @@ function handleSubmit() {
           </div>
 
           <div
-            v-if="errors.length > 0"
+            v-if="displayedErrors.length > 0"
             data-testid="receive-income-errors"
             role="alert"
             class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 font-medium space-y-1"
           >
-            <p v-for="issue in errors" :key="issue">{{ issue }}</p>
+            <p v-for="issue in displayedErrors" :key="issue">{{ issue }}</p>
           </div>
 
           <div
@@ -252,7 +344,8 @@ function handleSubmit() {
             <button
               data-testid="receive-income-submit"
               type="button"
-              class="flex-1 min-h-[44px] rounded-lg bg-emerald-600 text-white text-sm font-bold shadow-md cursor-pointer hover:bg-emerald-700 transition-colors"
+              :disabled="isSubmitting"
+              class="flex-1 min-h-[44px] rounded-lg bg-emerald-600 text-white text-sm font-bold shadow-md cursor-pointer hover:bg-emerald-700 transition-colors disabled:opacity-60"
               @click="handleSubmit"
             >
               Registrar cobro

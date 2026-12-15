@@ -135,6 +135,78 @@ describe('RecurringIncomeService', () => {
     expect(items[0].accountName).toBe('Cuenta');
   });
 
+  it('requires the received amount only when the account currency differs from the income currency', () => {
+    expect(
+      RecurringIncomeService.requiresReceivedAmount('USD', 'PEN'),
+    ).toBe(true);
+    expect(
+      RecurringIncomeService.requiresReceivedAmount('PEN', 'USD'),
+    ).toBe(true);
+    expect(
+      RecurringIncomeService.requiresReceivedAmount('PEN', 'PEN'),
+    ).toBe(false);
+    expect(
+      RecurringIncomeService.requiresReceivedAmount('usd', 'USD'),
+    ).toBe(false);
+  });
+
+  it('suggests the income amount converted to the account currency, rounded to 2 decimals', () => {
+    const suggested = RecurringIncomeService.suggestReceivedAmount({
+      amount: 33.33,
+      incomeCurrency: 'USD',
+      accountCurrency: 'PEN',
+      convertFn: (amount, from, to) => {
+        expect(from).toBe('USD');
+        expect(to).toBe('PEN');
+        return amount * 3.4;
+      },
+    });
+
+    // 33.33 * 3.4 = 113.322 -> 113.32
+    expect(suggested).toBe(113.32);
+  });
+
+  it('keeps the income amount untouched when both currencies match', () => {
+    const suggested = RecurringIncomeService.suggestReceivedAmount({
+      amount: 1000,
+      incomeCurrency: 'PEN',
+      accountCurrency: 'PEN',
+      convertFn: () => {
+        throw new Error('same currency must not convert');
+      },
+    });
+
+    expect(suggested).toBe(1000);
+  });
+
+  it('blocks an empty or non-positive receipt in the account currency when currencies differ', () => {
+    const params = { incomeCurrency: 'USD', accountCurrency: 'PEN' };
+
+    expect(
+      RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 0 }),
+    ).toEqual(['Ingresa el monto recibido en PEN']);
+    expect(
+      RecurringIncomeService.validateReceipt({
+        ...params,
+        receivedAmount: Number.NaN,
+      }),
+    ).toEqual(['Ingresa el monto recibido en PEN']);
+    expect(
+      RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 300 }),
+    ).toEqual([]);
+  });
+
+  it('keeps the same-currency receipt message and rules unchanged', () => {
+    const params = { incomeCurrency: 'PEN', accountCurrency: 'PEN' };
+
+    expect(
+      RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 0 }),
+    ).toEqual(['El monto recibido debe ser mayor a 0.']);
+    expect(
+      RecurringIncomeService.validateReceipt({ ...params, receivedAmount: 1000 }),
+    ).toEqual([]);
+  });
+
   it('validates the required fields and the custom interval', () => {
     expect(RecurringIncomeService.validate(makeInput())).toEqual([]);
 

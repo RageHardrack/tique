@@ -40,6 +40,18 @@ All notable changes to this project are documented in this file. The format foll
   50/30/20 numbers for multicurrency users on purpose:** before, budgets and transactions were
   summed in their raw currencies. Single-currency users see the same figures as before.
 
+### Fixed
+
+- **recurring-income receipts across currencies**: "Registrar cobro" now labels the received
+  amount in the receiving account's currency, prefills it with the income amount converted through
+  the exchange-rate store (rounded to 2 decimals and editable) and always sends `receivedAmount`,
+  which Guilliman now requires whenever the income's currency differs from the account's
+  (otherwise `400` `receivedAmount is required when the account currency differs from the income
+  currency`). An empty or non-positive amount is blocked with "Ingresa el monto recibido en
+  <moneda de la cuenta>", a rejected receipt keeps the modal open showing the API's message, and a
+  same-currency receipt behaves as before. This ends the old rule where a USD income received into
+  a PEN account was stored with a rate Tique mis-read as VES-per-USD.
+
 ## [0.9.0] - 2026-12-05
 
 ### Added

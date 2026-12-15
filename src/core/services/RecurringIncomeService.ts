@@ -27,6 +27,19 @@ export interface RecurringIncomeDisplayItem {
   frequencyLabel: string;
 }
 
+export interface ReceiptSuggestionParams {
+  amount: number;
+  incomeCurrency: string;
+  accountCurrency: string;
+  convertFn: (amount: number, from: string, to: SupportedCurrency) => number;
+}
+
+export interface ReceiptValidationParams {
+  receivedAmount: number;
+  incomeCurrency: string;
+  accountCurrency: string;
+}
+
 export interface RecurringIncomeDisplayParams {
   incomes: RecurringIncome[];
   accounts: Account[];
@@ -108,6 +121,49 @@ export class RecurringIncomeService {
     }
 
     return issues;
+  }
+
+  /**
+   * Guilliman requires `receivedAmount` (in the receiving account's currency)
+   * whenever the income's currency differs from that account's currency.
+   */
+  static requiresReceivedAmount(
+    incomeCurrency: string,
+    accountCurrency: string,
+  ): boolean {
+    return incomeCurrency.toUpperCase() !== accountCurrency.toUpperCase();
+  }
+
+  /**
+   * Editable prefill for the receipt amount: the income amount converted to
+   * the account currency and rounded to 2 decimals, untouched when equal.
+   */
+  static suggestReceivedAmount(params: ReceiptSuggestionParams): number {
+    const { amount, incomeCurrency, accountCurrency, convertFn } = params;
+
+    if (!this.requiresReceivedAmount(incomeCurrency, accountCurrency)) {
+      return amount;
+    }
+
+    const converted = convertFn(
+      amount,
+      incomeCurrency,
+      accountCurrency.toUpperCase() as SupportedCurrency,
+    );
+    return Math.round(converted * 100) / 100;
+  }
+
+  static validateReceipt(params: ReceiptValidationParams): string[] {
+    const { receivedAmount, incomeCurrency, accountCurrency } = params;
+    const isValid = Number.isFinite(receivedAmount) && receivedAmount > 0;
+
+    if (this.requiresReceivedAmount(incomeCurrency, accountCurrency)) {
+      return isValid
+        ? []
+        : [`Ingresa el monto recibido en ${accountCurrency.toUpperCase()}`];
+    }
+
+    return isValid ? [] : ['El monto recibido debe ser mayor a 0.'];
   }
 
   static buildDisplayItems(
