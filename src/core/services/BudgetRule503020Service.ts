@@ -1,7 +1,10 @@
+import type { SupportedCurrency } from '../entities/Account';
 import type { Category, BudgetGroup } from '../entities/Category';
 import type { Transaction } from '../entities/Transaction';
 import type { Budget } from '../entities/Budget';
+import { CurrencyConverter } from './CurrencyConverter';
 import { MonthlySpendingService } from './MonthlySpendingService';
+import { ZonedCalendar } from './ZonedCalendar';
 
 export interface GroupCategoryBreakdown {
   category: Category;
@@ -25,6 +28,8 @@ export interface BudgetRule503020Report {
   month: number;
   totalIncome: number;
   totalExpense: number;
+  incomeBasis: 'ACTUAL' | 'EXPECTED';
+  expectedIncome: number;
   needs: BudgetPillarSummary;
   wants: BudgetPillarSummary;
   savings: BudgetPillarSummary;
@@ -44,15 +49,61 @@ export interface Calculate503020Params {
   month: number; // 1-12
   /** IANA zone of the session user (`user.timezone ?? 'UTC'`). */
   timezone?: string | null;
+  /** Expected income of the selected month in `baseCurrency` (D8). */
+  expectedIncome?: number;
+  /**
+   * Base currency of the report (D8). When omitted the rule keeps the
+   * pre-slice-3 raw sums, so legacy callers and single-currency fixtures do
+   * not change.
+   */
+  baseCurrency?: SupportedCurrency;
+  accountsCurrencyMap?: Record<string, string>;
+  convertFn?: (
+    amount: number,
+    fromCurrency: string,
+    toCurrency: SupportedCurrency,
+  ) => number;
+}
+
+function pad(value: number, length = 2): string {
+  return value.toString().padStart(length, '0');
 }
 
 export class BudgetRule503020Service {
   static calculate(params: Calculate503020Params): BudgetRule503020Report {
-    const { transactions, categories, budgets, year, month, timezone } = params;
+    const {
+      transactions,
+      categories,
+      budgets,
+      year,
+      month,
+      timezone,
+      expectedIncome: suppliedExpectedIncome,
+      baseCurrency,
+      accountsCurrencyMap = {},
+      convertFn,
+    } = params;
 
-    // Build budget map (categoryId -> amount)
+    const convertBudgetAmount = (budget: Budget): number => {
+      if (!baseCurrency || !convertFn) return budget.amount;
+      return convertFn(budget.amount, budget.currency || 'USD', baseCurrency);
+    };
+
+    const convertTransactionAmount = (transaction: Transaction): number => {
+      if (!baseCurrency) return transaction.amount;
+      const sourceCurrency = accountsCurrencyMap[transaction.accountId] || 'USD';
+      return CurrencyConverter.convertTransactionRow(
+        transaction,
+        sourceCurrency,
+        baseCurrency,
+      );
+    };
+
+    // Build budget map (categoryId -> amount), converted to the base currency (D8)
     const budgetMap = new Map<string, number>();
-    budgets.forEach((b) => budgetMap.set(b.categoryId, b.amount));
+    budgets.forEach((b) =>
+      budgetMap.set(b.categoryId, convertBudgetAmount(b)),
+    );
 
     // Transactions of the requested month in the session user zone (S1)
     const monthTransactions = MonthlySpendingService.filterByMonth(
@@ -70,17 +121,27 @@ export class BudgetRule503020Service {
 
     for (const tx of monthTransactions) {
       if (tx.type === 'INCOME') {
-        totalIncome += tx.amount;
+        totalIncome += convertTransactionAmount(tx);
       } else if (tx.type === 'EXPENSE') {
-        totalExpense += tx.amount;
+        const amount = convertTransactionAmount(tx);
+        totalExpense += amount;
         if (tx.categoryId) {
           spentByCategory.set(
             tx.categoryId,
-            (spentByCategory.get(tx.categoryId) || 0) + tx.amount,
+            (spentByCategory.get(tx.categoryId) || 0) + amount,
           );
         }
       }
     }
+
+    // D8: actual income in the current/past month when it exists; expected
+    // income for future months and as the fallback when there is no actual.
+    const monthKey = `${pad(year, 4)}-${pad(month)}`;
+    const currentMonthKey = ZonedCalendar.monthKey(new Date(), timezone).key;
+    const expectedIncome = suppliedExpectedIncome ?? 0;
+    const incomeBasis: 'ACTUAL' | 'EXPECTED' =
+      monthKey <= currentMonthKey && totalIncome > 0 ? 'ACTUAL' : 'EXPECTED';
+    const incomeBase = incomeBasis === 'ACTUAL' ? totalIncome : expectedIncome;
 
     const needsCategories: GroupCategoryBreakdown[] = [];
     const wantsCategories: GroupCategoryBreakdown[] = [];
@@ -97,7 +158,7 @@ export class BudgetRule503020Service {
         category: cat,
         spent,
         budgeted,
-        percentageOfIncome: totalIncome > 0 ? (spent / totalIncome) * 100 : 0,
+        percentageOfIncome: incomeBase > 0 ? (spent / incomeBase) * 100 : 0,
       };
 
       if (group === 'NEEDS') {
@@ -120,23 +181,23 @@ export class BudgetRule503020Service {
 
     const needsSpent = sumSpent(needsCategories);
     const needsBudgeted = sumBudgeted(needsCategories);
-    const needsTarget = totalIncome * 0.5;
-    const needsPercentage = totalIncome > 0 ? (needsSpent / totalIncome) * 100 : 0;
+    const needsTarget = incomeBase * 0.5;
+    const needsPercentage = incomeBase > 0 ? (needsSpent / incomeBase) * 100 : 0;
     const needsStatus =
       needsPercentage <= 50 ? 'HEALTHY' : needsPercentage <= 55 ? 'WARNING' : 'OVER_BUDGET';
 
     const wantsSpent = sumSpent(wantsCategories);
     const wantsBudgeted = sumBudgeted(wantsCategories);
-    const wantsTarget = totalIncome * 0.3;
-    const wantsPercentage = totalIncome > 0 ? (wantsSpent / totalIncome) * 100 : 0;
+    const wantsTarget = incomeBase * 0.3;
+    const wantsPercentage = incomeBase > 0 ? (wantsSpent / incomeBase) * 100 : 0;
     const wantsStatus =
       wantsPercentage <= 30 ? 'HEALTHY' : wantsPercentage <= 35 ? 'WARNING' : 'OVER_BUDGET';
 
     const savingsSpent = sumSpent(savingsCategories);
     const savingsBudgeted = sumBudgeted(savingsCategories);
-    const savingsTarget = totalIncome * 0.2;
+    const savingsTarget = incomeBase * 0.2;
     const savingsPercentage =
-      totalIncome > 0 ? (savingsSpent / totalIncome) * 100 : 0;
+      incomeBase > 0 ? (savingsSpent / incomeBase) * 100 : 0;
     const savingsStatus = savingsPercentage >= 20 ? 'HEALTHY' : 'WARNING';
 
     const unassignedSpent = sumSpent(unassignedCategories);
@@ -151,6 +212,8 @@ export class BudgetRule503020Service {
       month,
       totalIncome,
       totalExpense,
+      incomeBasis,
+      expectedIncome,
       needs: {
         targetPercentage: 50,
         targetAmount: needsTarget,

@@ -4,9 +4,14 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { MONTH_ROLLOVER_INTERVAL_MS } from '../../composables/useCurrentMonthKey';
 import { useAuthStore } from '../../store/auth';
 import Budget503020Panel from './Budget503020Panel.vue';
+import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import { MonthlyPlanService } from '../../../core/services/MonthlyPlanService';
 import type { Category } from '../../../core/entities/Category';
+import type { SupportedCurrency } from '../../../core/entities/Account';
 import type { Transaction } from '../../../core/entities/Transaction';
 import type { Budget } from '../../../core/entities/Budget';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 
 enableAutoUnmount(afterEach);
 
@@ -195,5 +200,87 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
     await vi.advanceTimersByTimeAsync(MONTH_ROLLOVER_INTERVAL_MS);
 
     expect(wrapper.text()).toContain('Noviembre 2026');
+  });
+
+  it('shows Base: ingreso real when the month has actual income', () => {
+    signIn('UTC');
+    const wrapper = mount(Budget503020Panel, {
+      props: { categories, transactions, budgets, currency: 'USD' },
+    });
+
+    expect(wrapper.text()).toContain('Base: ingreso real');
+  });
+
+  it('shows Base: ingreso esperado for a future month and targets match the plan (criterion 30)', async () => {
+    signIn('UTC');
+    const now = new Date();
+    const nextMonthDate = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+    );
+    const nextYear = nextMonthDate.getUTCFullYear();
+    const nextMonth = nextMonthDate.getUTCMonth() + 1;
+    const nextMonthKey = `${nextYear}-${String(nextMonth).padStart(2, '0')}`;
+    const expectedIncomeRow: RecurringIncome = {
+      id: 'ri-future',
+      userId: 'u1',
+      accountId: 'acc-1',
+      categoryId: null,
+      name: 'Sueldo',
+      amount: 2000,
+      isEstimated: false,
+      currency: 'USD',
+      frequency: 'MONTHLY',
+      customIntervalDays: null,
+      nextDueDate: `${nextMonthKey}-05`,
+      isActive: true,
+      createdAt: '',
+      updatedAt: '',
+    };
+    const expectedFromPlan = MonthlyPlanService.calculate({
+      year: nextYear,
+      month: nextMonth,
+      timezone: 'UTC',
+      baseCurrency: 'USD',
+      accountsCurrencyMap: { 'acc-1': 'USD' },
+      convertFn: (amount, from, to) =>
+        CurrencyConverter.convert(amount, from, to),
+      transactions: [],
+      accounts: [],
+      categories: [],
+      budgets: [],
+      subscriptions: [],
+      recurringIncomes: [expectedIncomeRow],
+      goals: [],
+      loans: [],
+    }).summary.expectedIncome;
+
+    const wrapper = mount(Budget503020Panel, {
+      props: {
+        categories,
+        transactions: [],
+        budgets: [],
+        currency: 'USD',
+        accountsCurrencyMap: { 'acc-1': 'USD' },
+        convertFn: (amount: number, from: string, to: SupportedCurrency) =>
+          CurrencyConverter.convert(amount, from, to),
+        recurringIncomes: [expectedIncomeRow],
+      },
+    });
+
+    await wrapper.get('[aria-label="Mes siguiente"]').trigger('click');
+
+    expect(expectedFromPlan).toBe(2000);
+    const text = wrapper.text();
+    expect(text).toContain('Base: ingreso esperado');
+    expect(text).toContain(CurrencyFormatter.format(expectedFromPlan, 'USD'));
+    expect(text).toContain(
+      CurrencyFormatter.format(expectedFromPlan * 0.5, 'USD'),
+    );
+    expect(text).toContain(
+      CurrencyFormatter.format(expectedFromPlan * 0.3, 'USD'),
+    );
+    expect(text).toContain(
+      CurrencyFormatter.format(expectedFromPlan * 0.2, 'USD'),
+    );
   });
 });

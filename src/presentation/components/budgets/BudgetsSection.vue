@@ -244,6 +244,9 @@ function handleDelete(id: string) {
         :transactions="transactions"
         :budgets="budgets"
         :currency="baseCurrency"
+        :accounts-currency-map="accountsCurrencyMap"
+        :convert-fn="convertFn"
+        :recurring-incomes="props.recurringIncomes"
       />
     </div>
 

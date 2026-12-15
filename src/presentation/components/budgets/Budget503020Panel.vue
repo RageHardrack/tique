@@ -1,21 +1,36 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import type { SupportedCurrency } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
 import type { Transaction } from '../../../core/entities/Transaction';
 import type { Budget } from '../../../core/entities/Budget';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 import { BudgetRule503020Service } from '../../../core/services/BudgetRule503020Service';
+import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import { MonthlyPlanService } from '../../../core/services/MonthlyPlanService';
 import { useCurrentMonthKey } from '../../composables/useCurrentMonthKey';
 
 interface Props {
   categories: Category[];
   transactions: Transaction[];
   budgets: Budget[];
-  currency?: string;
+  currency?: SupportedCurrency;
+  accountsCurrencyMap?: Record<string, string>;
+  convertFn?: (
+    amount: number,
+    fromCurrency: string,
+    toCurrency: SupportedCurrency,
+  ) => number;
+  recurringIncomes?: RecurringIncome[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
   currency: 'USD',
+  accountsCurrencyMap: () => ({}),
+  convertFn: (amount: number, fromCurrency: string, toCurrency: SupportedCurrency) =>
+    CurrencyConverter.convert(amount, fromCurrency, toCurrency),
+  recurringIncomes: () => [],
 });
 
 const emit = defineEmits<{
@@ -70,6 +85,17 @@ function nextMonth() {
 }
 
 const report = computed(() => {
+  const expectedIncome = MonthlyPlanService.expectedIncome({
+    year: selectedYear.value,
+    month: selectedMonth.value,
+    timezone: timezone.value,
+    baseCurrency: props.currency,
+    accountsCurrencyMap: props.accountsCurrencyMap,
+    convertFn: props.convertFn,
+    transactions: props.transactions,
+    recurringIncomes: props.recurringIncomes,
+  });
+
   return BudgetRule503020Service.calculate({
     transactions: props.transactions,
     categories: props.categories,
@@ -77,8 +103,24 @@ const report = computed(() => {
     year: selectedYear.value,
     month: selectedMonth.value,
     timezone: timezone.value,
+    expectedIncome,
+    baseCurrency: props.currency,
+    accountsCurrencyMap: props.accountsCurrencyMap,
+    convertFn: props.convertFn,
   });
 });
+
+const incomeBase = computed(() =>
+  report.value.incomeBasis === 'ACTUAL'
+    ? report.value.totalIncome
+    : report.value.expectedIncome,
+);
+
+const incomeBasisLabel = computed(() =>
+  report.value.incomeBasis === 'EXPECTED'
+    ? 'Base: ingreso esperado'
+    : 'Base: ingreso real',
+);
 
 const activeTab = ref<'NEEDS' | 'WANTS' | 'SAVINGS'>('NEEDS');
 
@@ -136,8 +178,17 @@ function formatMoney(amount: number) {
           <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             Ingreso Neto Total del Mes (Base 100%)
           </span>
-          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-            {{ formatMoney(report.totalIncome) }}
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+              {{ formatMoney(incomeBase) }}
+            </div>
+            <UBadge
+              color="success"
+              variant="subtle"
+              size="xs"
+            >
+              {{ incomeBasisLabel }}
+            </UBadge>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Calculado automáticamente sobre todos los ingresos percibidos en {{ monthNames[selectedMonth - 1] }}.

@@ -28,6 +28,17 @@ export interface MonthlyPlanParams {
   loans: Loan[];
 }
 
+export interface MonthlyPlanExpectedIncomeParams {
+  year: number;
+  month: number;
+  timezone?: string | null;
+  baseCurrency: SupportedCurrency;
+  accountsCurrencyMap: Record<string, string>;
+  convertFn: (amount: number, from: string, to: SupportedCurrency) => number;
+  transactions: Transaction[];
+  recurringIncomes: RecurringIncome[];
+}
+
 export interface PlanLine {
   key: string;
   label: string;
@@ -137,6 +148,17 @@ export class MonthlyPlanService {
   }
 
   /**
+   * The plan's expected income total for one month in the base currency, so
+   * the 50/30/20 panel uses the same figure as the Plan tab.
+   */
+  static expectedIncome(params: MonthlyPlanExpectedIncomeParams): number {
+    return this.buildExpectedIncome(
+      params,
+      this.monthPrefix(params.year, params.month),
+    ).totalPlanned;
+  }
+
+  /**
    * The per-category budget and subscription floor of the month, in the base
    * currency, so the view can show the two columns behind D3's `max` without
    * re-implementing the rule.
@@ -153,7 +175,7 @@ export class MonthlyPlanService {
   }
 
   private static buildExpectedIncome(
-    params: MonthlyPlanParams,
+    params: MonthlyPlanExpectedIncomeParams,
     prefix: string,
   ): PlanSection {
     const {

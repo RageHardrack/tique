@@ -31,6 +31,15 @@ All notable changes to this project are documented in this file. The format foll
   `paymentDueDay` (1–31 or `null`), so the stored day survives a reload and Guilliman persists
   it; a card with no due day shows "Día de pago no configurado" instead of a guessed day 5.
 
+### Changed
+
+- **50/30/20 rule**: the `Regla 50/30/20` tab now converts budgets and movements to your base
+  currency before computing the targets, percentages and statuses, and shows the basis it used
+  (`Base: ingreso real` when the month has actual income, `Base: ingreso esperado` for future
+  months or a month without income yet, using the plan's expected income). **This changes the
+  50/30/20 numbers for multicurrency users on purpose:** before, budgets and transactions were
+  summed in their raw currencies. Single-currency users see the same figures as before.
+
 ## [0.9.0] - 2026-12-05
 
 ### Added

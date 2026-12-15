@@ -70,6 +70,12 @@ bun run format     # Prettier over src/
   one-tap prefill.
 - **Monthly budgets**: goals and spending limits per category with dynamic progress bars
   (Green `< 75%`, Yellow `75% - 99%`, Red `>= 100%`) and remaining budget.
+- **50/30/20 rule (`/presupuestos` → `Regla 50/30/20`)**: targets, percentages and statuses run
+  on base-currency amounts — budgets converted with the exchange rates and movements through the
+  row-aware converter — and the panel states its income base (`Base: ingreso real` when the month
+  has actual income, `Base: ingreso esperado` for future months or a month without income yet,
+  read from the monthly plan). For multicurrency users this intentionally changes the numbers
+  compared with the previous raw-currency sums.
 - **Monthly plan (`/presupuestos` → `Plan`)**: the default first tab compares a month's expected
   income (from your recurring incomes, linking each `Registrar cobro` receipt to its row), fixed
   expenses and budgets, loan installments and planned savings against the real movements, all in
