@@ -3,10 +3,15 @@ import { computed, ref } from 'vue';
 
 import CreateBudgetModal from './CreateBudgetModal.vue';
 import Budget503020Panel from './Budget503020Panel.vue';
-import type { Category } from '../../../core/entities/Category';
-import type { Transaction } from '../../../core/entities/Transaction';
-import type { SupportedCurrency } from '../../../core/entities/Account';
+import MonthlyPlanPanel from './MonthlyPlanPanel.vue';
+import type { Account, SupportedCurrency } from '../../../core/entities/Account';
 import type { Budget, BudgetProgress } from '../../../core/entities/Budget';
+import type { Category } from '../../../core/entities/Category';
+import type { SavingsGoal } from '../../../core/entities/Goal';
+import type { Loan } from '../../../core/entities/Loan';
+import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import type { Subscription } from '../../../core/entities/Subscription';
+import type { Transaction } from '../../../core/entities/Transaction';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { MonthlySpendingService } from '../../../core/services/MonthlySpendingService';
 import { useCurrentMonthKey } from '../../composables/useCurrentMonthKey';
@@ -23,9 +28,21 @@ interface Props {
     toCurrency: SupportedCurrency,
   ) => number;
   isLoading?: boolean;
+  subscriptions?: Subscription[];
+  recurringIncomes?: RecurringIncome[];
+  goals?: SavingsGoal[];
+  loans?: Loan[];
+  accounts?: Account[];
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  isLoading: false,
+  subscriptions: () => [],
+  recurringIncomes: () => [],
+  goals: () => [],
+  loans: () => [],
+  accounts: () => [],
+});
 
 const emit = defineEmits<{
   (
@@ -49,7 +66,7 @@ const emit = defineEmits<{
   (e: 'delete', id: string): void;
 }>();
 
-const currentViewMode = ref<'CATEGORIES' | '50_30_20'>('CATEGORIES');
+const currentViewMode = ref<'PLAN' | 'CATEGORIES' | '50_30_20'>('PLAN');
 const isCreateModalOpen = ref(false);
 const editingBudget = ref<Budget | null>(null);
 
@@ -166,6 +183,19 @@ function handleDelete(id: string) {
         type="button"
         class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5"
         :class="
+          currentViewMode === 'PLAN'
+            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+            : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+        "
+        @click="currentViewMode = 'PLAN'"
+      >
+        <UIcon name="i-heroicons-calendar-days" class="w-4 h-4" />
+        Plan
+      </button>
+      <button
+        type="button"
+        class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5"
+        :class="
           currentViewMode === 'CATEGORIES'
             ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
             : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -190,8 +220,25 @@ function handleDelete(id: string) {
       </button>
     </div>
 
+    <!-- Monthly plan view -->
+    <div v-if="currentViewMode === 'PLAN'">
+      <MonthlyPlanPanel
+        :transactions="transactions"
+        :categories="categories"
+        :budgets="budgets"
+        :subscriptions="props.subscriptions"
+        :recurring-incomes="props.recurringIncomes"
+        :goals="props.goals"
+        :loans="props.loans"
+        :accounts="props.accounts"
+        :accounts-currency-map="accountsCurrencyMap"
+        :base-currency="baseCurrency"
+        :convert-fn="convertFn"
+      />
+    </div>
+
     <!-- 50/30/20 Rule View -->
-    <div v-if="currentViewMode === '50_30_20'">
+    <div v-else-if="currentViewMode === '50_30_20'">
       <Budget503020Panel
         :categories="categories"
         :transactions="transactions"

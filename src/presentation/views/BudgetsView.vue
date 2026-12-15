@@ -4,10 +4,14 @@ import { computed, onMounted } from 'vue';
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
 import { useBudgetStore } from '../store/budgets';
+import { useGoalStore } from '../store/goals';
+import { useLoanStore } from '../store/loan.store';
 import { useAccountStore } from '../store/accounts';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
+import { useSubscriptionStore } from '../store/subscriptions';
+import { useRecurringIncomeStore } from '../store/recurring-incomes';
 import type { SupportedCurrency } from '../../core/entities/Account';
 import { useConfirm } from '../composables/useConfirm';
 import BudgetsSection from '../components/budgets/BudgetsSection.vue';
@@ -18,6 +22,10 @@ const budgetStore = useBudgetStore();
 const categoryStore = useCategoryStore();
 const transactionStore = useTransactionStore();
 const rateStore = useExchangeRateStore();
+const goalStore = useGoalStore();
+const loanStore = useLoanStore();
+const subscriptionStore = useSubscriptionStore();
+const recurringIncomeStore = useRecurringIncomeStore();
 const { confirm: confirmDialog } = useConfirm();
 
 onMounted(async () => {
@@ -27,6 +35,10 @@ onMounted(async () => {
       categoryStore.fetchCategories(authStore.user.id),
       budgetStore.fetchBudgets(authStore.user.id),
       transactionStore.fetchTransactions(authStore.user.id),
+      subscriptionStore.fetchSubscriptions(authStore.user.id),
+      recurringIncomeStore.fetchRecurringIncomes(),
+      goalStore.fetchGoals(authStore.user.id),
+      loanStore.fetchLoans(authStore.user.id),
     ]);
   }
 });
@@ -94,6 +106,11 @@ async function handleDelete(id: string) {
       :budgets="budgetStore.budgets"
       :categories="categoryStore.categories"
       :transactions="transactionStore.transactions"
+      :subscriptions="subscriptionStore.subscriptions"
+      :recurring-incomes="recurringIncomeStore.recurringIncomes"
+      :goals="goalStore.goals"
+      :loans="loanStore.loans"
+      :accounts="accountStore.accounts"
       :accounts-currency-map="accountsCurrencyMap"
       :base-currency="rateStore.baseCurrency"
       :convert-fn="convertAmount"

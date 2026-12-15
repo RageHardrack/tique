@@ -6,6 +6,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- **monthly plan**: new first tab `Plan` in `/presupuestos` (next to `Límites por Categoría` and
+  `Regla 50/30/20`, and the default view) that compares a month's expected income, fixed expenses
+  and budgets, loan installments and planned savings against what actually happened. The month
+  selector opens on the current month and only moves forward (`Mes anterior` is disabled there,
+  with a `Mes actual` shortcut), every figure is expressed in your base currency, a category's
+  planned amount is the larger of its budget and the subscriptions due that month (with a warning
+  when the subscriptions exceed the budget), planned savings shows `Real: —` until a goal has a
+  dated actual, and `Pagos de tarjetas` is an informational reminder labelled `Ya contado en tus
+  categorías`: card purchases count once in their category and the card bill is never subtracted
+  from `Libre para imprevistos` — the free amount for the unforeseen, shown as `Déficit del mes`
+  when negative. The view also lists the next receipts of your recurring incomes and links each
+  one to the income transactions it created.
 - **recurring income**: new `/ingresos-recurrentes` view (desktop sidebar and mobile "Más"
   sheet, next to Suscripciones) that lists, creates, edits and deletes recurring incomes from the
   new Guilliman `/recurring-incomes` endpoints. Each row carries its account, an optional

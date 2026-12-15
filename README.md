@@ -70,6 +70,18 @@ bun run format     # Prettier over src/
   one-tap prefill.
 - **Monthly budgets**: goals and spending limits per category with dynamic progress bars
   (Green `< 75%`, Yellow `75% - 99%`, Red `>= 100%`) and remaining budget.
+- **Monthly plan (`/presupuestos` → `Plan`)**: the default first tab compares a month's expected
+  income (from your recurring incomes, linking each `Registrar cobro` receipt to its row), fixed
+  expenses and budgets, loan installments and planned savings against the real movements, all in
+  your base currency. A category's planned amount is the larger of its budget and the
+  subscriptions due that month (warned when the subscriptions exceed it), uncategorized
+  subscriptions keep their own line, and the free amount for the unforeseen (`Libre para
+  imprevistos`, or `Déficit del mes` when negative) equals expected income minus fixed and
+  budgeted expenses, loan installments and planned savings. The month selector opens on the
+  current month and only moves forward. `Pagos de tarjetas` is an informational reminder labelled
+  `Ya contado en tus categorías`: card purchases count once in their category and the estimated
+  bill is never subtracted, while planned savings stays `Real: —` until goals have dated actuals.
+  The month and the current-month rollover follow the session user's time zone.
 - **Savings goals (sinking funds)**: special funds and medium/long-term targets with visual
   progress, remaining amount, deadlines, and deposits/withdrawals straight against bank accounts.
 - **Subscriptions & fixed payments**: recurring payments with urgency badges (`Vence hoy`,
