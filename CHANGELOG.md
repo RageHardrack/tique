@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-16
+
 ### Fixed
 
 - **monthly plan rates**: the `Plan` tab, the category spending behind `Límites por Categoría` and
