@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import type { Loan } from '../entities/Loan';
 import type { Budget } from '../entities/Budget';
-import type { Account } from '../entities/Account';
 import type { SavingsGoal } from '../entities/Goal';
 import { CurrencyConverter } from './CurrencyConverter';
 import type { Transaction } from '../entities/Transaction';
 import type { Category, CategoryType } from '../entities/Category';
 import type { RecurringIncome } from '../entities/RecurringIncome';
+import type { Account, SupportedCurrency } from '../entities/Account';
 import type {
   RecurrenceFrequency,
   Subscription,
@@ -1158,5 +1158,87 @@ describe('MonthlyPlanService — card invariance (criteria 15, 19)', () => {
     expect(withCard.summary).toEqual(withoutCard.summary);
     expectFreeFormula(withCard);
     expectFreeFormula(withoutCard);
+  });
+});
+
+describe('MonthlyPlanService — live exchange rates', () => {
+  const liveRates = { USD: 1, PEN: 3.4, VES: 39.5 };
+  const liveConvertFn = (amount: number, from: string, to: SupportedCurrency) =>
+    CurrencyConverter.convert(amount, from, to, liveRates);
+
+  it('converts a rate-less actual income row with the supplied rate table, not the defaults', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        year: 2026,
+        month: 1,
+        baseCurrency: 'USD',
+        accountsCurrencyMap: { 'acc-pen': 'PEN' },
+        convertFn: liveConvertFn,
+        exchangeRates: liveRates,
+        recurringIncomes: [
+          recurringIncome({
+            id: 'ri-1',
+            amount: 340,
+            currency: 'PEN',
+            frequency: 'MONTHLY',
+            nextDueDate: '2026-01-05',
+          }),
+        ],
+        transactions: [
+          transaction({
+            id: 'tx-income',
+            accountId: 'acc-pen',
+            type: 'INCOME',
+            amount: 340,
+            recurringIncomeId: 'ri-1',
+            date: '2026-01-10T12:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+
+    // 340 PEN / 3.40 = 100 USD; the hardcoded 3.75 default would give 90.67.
+    const line = report.expectedIncome.lines[0];
+    expect(line.planned).toBe(100);
+    expect(line.actual).toBe(100);
+    expect(report.summary.actualIncome).toBe(100);
+  });
+
+  it('converts a stored-rate expense row with the supplied rate table, not the defaults', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        year: 2026,
+        month: 1,
+        baseCurrency: 'PEN',
+        accountsCurrencyMap: { 'acc-ves': 'VES' },
+        convertFn: liveConvertFn,
+        exchangeRates: liveRates,
+        categories: [category('cat-food', 'Comida')],
+        budgets: [
+          budget({
+            categoryId: 'cat-food',
+            amount: 400,
+            currency: 'PEN',
+          }),
+        ],
+        transactions: [
+          transaction({
+            id: 'tx-food',
+            accountId: 'acc-ves',
+            categoryId: 'cat-food',
+            type: 'EXPENSE',
+            amount: 400,
+            exchangeRate: 4,
+            date: '2026-01-12T12:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+
+    // 400 VES / 4 = 100 USD * 3.40 = 340 PEN; the hardcoded 3.75 default gives 375.
+    const line = report.categoryCommitments.lines[0];
+    expect(line.planned).toBe(400);
+    expect(line.actual).toBe(340);
+    expect(report.summary.fixedAndBudgeted).toBe(400);
   });
 });

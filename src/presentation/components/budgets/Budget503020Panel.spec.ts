@@ -307,4 +307,38 @@ describe('Budget503020Panel.vue (50/30/20 Monthly Dashboard Component)', () => {
       CurrencyFormatter.format(expectedFromPlan * 0.2, 'USD'),
     );
   });
+
+  it('converts actual income rows with the supplied rate table, not the hardcoded defaults', () => {
+    signIn('UTC');
+    const liveRates = { USD: 1, PEN: 3.4, VES: 39.5 };
+    const wrapper = mount(Budget503020Panel, {
+      props: {
+        categories,
+        budgets: [],
+        currency: 'USD',
+        accountsCurrencyMap: { 'acc-pen': 'PEN' },
+        convertFn: (amount: number, from: string, to: SupportedCurrency) =>
+          CurrencyConverter.convert(amount, from, to, liveRates),
+        exchangeRates: liveRates,
+        transactions: [
+          {
+            id: 't-pen-income',
+            userId: 'u1',
+            accountId: 'acc-pen',
+            amount: 340,
+            type: 'INCOME',
+            date: `${year}-${month}-05T00:00:00.000Z`,
+            createdAt: '',
+            updatedAt: '',
+          },
+        ],
+      },
+    });
+
+    const text = wrapper.text();
+    // 340 PEN / 3.40 = 100 USD; the hardcoded 3.75 default gives 90.67.
+    expect(text).toContain('Base: ingreso real');
+    expect(text).toContain(CurrencyFormatter.format(100, 'USD'));
+    expect(text).not.toContain(CurrencyFormatter.format(90.67, 'USD'));
+  });
 });

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BudgetsView from './BudgetsView.vue';
 import { useAuthStore } from '../store/auth';
+import { useExchangeRateStore } from '../store/exchange-rates';
 import { ApiClient } from '../../infrastructure/api/api-client';
 import type { Subscription } from '../../core/entities/Subscription';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
@@ -124,5 +125,49 @@ describe('BudgetsView.vue (criteria 23, 24)', () => {
     expect(wrapper.text()).toContain('Sueldo mensual');
     expect(wrapper.text()).toContain('Suscripciones sin categoría');
     expect(wrapper.text()).toContain(CurrencyFormatter.format(40, 'USD'));
+  });
+
+  it('converts actual plan rows with the exchange-rates store table', async () => {
+    useExchangeRateStore().updateRate('PEN', 3.4);
+
+    vi.mocked(ApiClient.get).mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/accounts?userId=u1') {
+        return [
+          {
+            id: 'acc-pen',
+            userId: 'u1',
+            name: 'Cuenta Soles',
+            type: 'CHECKING',
+            balance: 0,
+            currency: 'PEN',
+            createdAt: '',
+            updatedAt: '',
+          },
+        ] as never;
+      }
+      if (endpoint === '/transactions?userId=u1') {
+        return [
+          {
+            id: 'tx-pen',
+            userId: 'u1',
+            accountId: 'acc-pen',
+            amount: 340,
+            type: 'INCOME',
+            date: `${CURRENT_MONTH_KEY}-10T12:00:00.000Z`,
+            createdAt: '',
+            updatedAt: '',
+          },
+        ] as never;
+      }
+      return [] as never;
+    });
+
+    const wrapper = mountView();
+    await flushPromises();
+
+    const text = wrapper.text();
+    // 340 PEN / 3.40 = 100 USD; the hardcoded 3.75 default gives 90.67.
+    expect(text).toContain(CurrencyFormatter.format(100, 'USD'));
+    expect(text).not.toContain(CurrencyFormatter.format(90.67, 'USD'));
   });
 });

@@ -18,6 +18,10 @@ import type {
   SupportedCurrency,
 } from '../../../core/entities/Account';
 import { MonthlySpendingService } from '../../../core/services/MonthlySpendingService';
+import {
+  DEFAULT_EXCHANGE_RATES,
+  type ExchangeRates,
+} from '../../../core/services/CurrencyConverter';
 
 interface Props {
   budgets: Budget[];
@@ -30,6 +34,8 @@ interface Props {
     fromCurrency: string,
     toCurrency: SupportedCurrency,
   ) => number;
+  /** Live rate table of the exchange-rates store; conversion of actual rows uses it. */
+  exchangeRates?: ExchangeRates;
   isLoading?: boolean;
   subscriptions?: Subscription[];
   recurringIncomes?: RecurringIncome[];
@@ -39,6 +45,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  exchangeRates: () => ({ ...DEFAULT_EXCHANGE_RATES }),
   isLoading: false,
   subscriptions: () => [],
   recurringIncomes: () => [],
@@ -102,6 +109,7 @@ const categorySpentMap = computed(() => {
     baseCurrency: props.baseCurrency,
     accountsCurrencyMap: props.accountsCurrencyMap,
     convertFn: props.convertFn,
+    exchangeRates: props.exchangeRates,
   });
 });
 
@@ -237,6 +245,7 @@ function handleDelete(id: string) {
         :accounts-currency-map="accountsCurrencyMap"
         :base-currency="baseCurrency"
         :convert-fn="convertFn"
+        :exchange-rates="exchangeRates"
       />
     </div>
 
@@ -249,6 +258,7 @@ function handleDelete(id: string) {
         :currency="baseCurrency"
         :accounts-currency-map="accountsCurrencyMap"
         :convert-fn="convertFn"
+        :exchange-rates="exchangeRates"
         :recurring-incomes="props.recurringIncomes"
       />
     </div>
