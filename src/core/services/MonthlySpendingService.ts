@@ -1,6 +1,6 @@
 import type { SupportedCurrency } from '../entities/Account';
 import type { Transaction } from '../entities/Transaction';
-import { CurrencyConverter } from './CurrencyConverter';
+import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 import { ZonedCalendar } from './ZonedCalendar';
 
 export interface SumExpensesByCategoryParams {
@@ -16,6 +16,8 @@ export interface SumExpensesByCategoryParams {
     fromCurrency: string,
     toCurrency: SupportedCurrency,
   ) => number;
+  /** Live rate table of the exchange-rates store; defaults only as a fallback. */
+  exchangeRates?: ExchangeRates;
 }
 
 export class MonthlySpendingService {
@@ -54,6 +56,7 @@ export class MonthlySpendingService {
     baseCurrency,
     accountsCurrencyMap,
     convertFn,
+    exchangeRates,
   }: SumExpensesByCategoryParams): Record<string, number> {
     const spentByCategory: Record<string, number> = {};
     const monthTransactions = this.filterByMonth(
@@ -83,7 +86,7 @@ export class MonthlySpendingService {
               sourceCurrency,
               baseCurrency,
               transaction.exchangeRate,
-              undefined,
+              exchangeRates,
               transaction.type,
             )
           : convertFn(transaction.amount, sourceCurrency, baseCurrency);

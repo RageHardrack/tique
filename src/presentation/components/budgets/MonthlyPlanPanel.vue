@@ -19,6 +19,10 @@ import {
   MonthlyPlanService,
   type PlanLine,
 } from '../../../core/services/MonthlyPlanService';
+import {
+  DEFAULT_EXCHANGE_RATES,
+  type ExchangeRates,
+} from '../../../core/services/CurrencyConverter';
 
 interface Props {
   transactions: Transaction[];
@@ -36,9 +40,13 @@ interface Props {
     fromCurrency: string,
     toCurrency: SupportedCurrency,
   ) => number;
+  /** Live rate table of the exchange-rates store; conversion of actual rows uses it. */
+  exchangeRates?: ExchangeRates;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  exchangeRates: () => ({ ...DEFAULT_EXCHANGE_RATES }),
+});
 
 const { month, timezone } = useCurrentMonthKey();
 const selectedYear = ref(month.value.year);
@@ -83,6 +91,7 @@ const planParams = computed(() => ({
   baseCurrency: props.baseCurrency,
   accountsCurrencyMap: props.accountsCurrencyMap,
   convertFn: props.convertFn,
+  exchangeRates: props.exchangeRates,
   transactions: props.transactions,
   accounts: props.accounts,
   categories: props.categories,

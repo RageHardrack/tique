@@ -6,11 +6,15 @@ import type { Category } from '../../../core/entities/Category';
 import type { Transaction } from '../../../core/entities/Transaction';
 import type { SupportedCurrency } from '../../../core/entities/Account';
 import { useCurrentMonthKey } from '../../composables/useCurrentMonthKey';
-import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 import { MonthlyPlanService } from '../../../core/services/MonthlyPlanService';
 import { BudgetRule503020Service } from '../../../core/services/BudgetRule503020Service';
+import {
+  CurrencyConverter,
+  DEFAULT_EXCHANGE_RATES,
+  type ExchangeRates,
+} from '../../../core/services/CurrencyConverter';
 
 interface Props {
   categories: Category[];
@@ -23,6 +27,8 @@ interface Props {
     fromCurrency: string,
     toCurrency: SupportedCurrency,
   ) => number;
+  /** Live rate table of the exchange-rates store; conversion of actual rows uses it. */
+  exchangeRates?: ExchangeRates;
   recurringIncomes?: RecurringIncome[];
 }
 
@@ -34,6 +40,7 @@ const props = withDefaults(defineProps<Props>(), {
     fromCurrency: string,
     toCurrency: SupportedCurrency,
   ) => CurrencyConverter.convert(amount, fromCurrency, toCurrency),
+  exchangeRates: () => ({ ...DEFAULT_EXCHANGE_RATES }),
   recurringIncomes: () => [],
 });
 
@@ -97,6 +104,7 @@ const report = computed(() => {
     baseCurrency: props.currency,
     accountsCurrencyMap: props.accountsCurrencyMap,
     convertFn: props.convertFn,
+    exchangeRates: props.exchangeRates,
     transactions: props.transactions,
     recurringIncomes: props.recurringIncomes,
   });
@@ -112,6 +120,7 @@ const report = computed(() => {
     baseCurrency: props.currency,
     accountsCurrencyMap: props.accountsCurrencyMap,
     convertFn: props.convertFn,
+    exchangeRates: props.exchangeRates,
   });
 });
 

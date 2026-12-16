@@ -153,6 +153,24 @@ describe('MonthlySpendingService', () => {
     expect(spent).toEqual({ 'category-1': 80 });
   });
 
+  it('uses the supplied rate table for stored-rate rows instead of the hardcoded defaults', () => {
+    const spent = MonthlySpendingService.sumExpensesByCategory({
+      transactions: [
+        createTransaction({ id: 'ves', amount: 400, exchangeRate: 4 }),
+      ],
+      year: 2025,
+      month: 5,
+      timezone: 'UTC',
+      baseCurrency: 'PEN',
+      accountsCurrencyMap: { 'account-1': 'VES' },
+      convertFn,
+      exchangeRates: { USD: 1, PEN: 3.4, VES: 39.5 },
+    });
+
+    // 400 VES / 4 = 100 USD * 3.40 = 340 PEN; the hardcoded default gives 375.
+    expect(spent).toEqual({ 'category-1': 340 });
+  });
+
   it('falls back to convertFn when there is no positive stored exchange rate', () => {
     const fallbackConvert = vi.fn(convertFn);
     const spent = MonthlySpendingService.sumExpensesByCategory({

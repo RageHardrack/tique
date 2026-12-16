@@ -114,6 +114,7 @@ async function handleDelete(id: string) {
       :accounts-currency-map="accountsCurrencyMap"
       :base-currency="rateStore.baseCurrency"
       :convert-fn="convertAmount"
+      :exchange-rates="rateStore.rates"
       :is-loading="budgetStore.isLoading"
       @create="handleCreate"
       @update="handleUpdate"

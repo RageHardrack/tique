@@ -12,6 +12,7 @@ import type { Category } from '../../../core/entities/Category';
 import type { Transaction } from '../../../core/entities/Transaction';
 import type { Subscription } from '../../../core/entities/Subscription';
 import { CurrencyConverter } from '../../../core/services/CurrencyConverter';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
 
 enableAutoUnmount(afterEach);
@@ -329,5 +330,34 @@ describe('MonthlyPlanPanel.vue (criterion 23)', () => {
     );
     expect(text).toContain('Día 5');
     expect(text).toContain('Día de pago no configurado');
+  });
+
+  it('converts actual rows with the supplied rate table, not the hardcoded defaults', () => {
+    const liveRates = { USD: 1, PEN: 3.4, VES: 39.5 };
+    const wrapper = mount(MonthlyPlanPanel, {
+      props: makeProps({
+        exchangeRates: liveRates,
+        convertFn: (amount: number, from: string, to: string) =>
+          CurrencyConverter.convert(amount, from, to, liveRates),
+        accountsCurrencyMap: { 'acc-pen': 'PEN' },
+        transactions: [
+          {
+            id: 'tx-pen',
+            userId: 'u1',
+            accountId: 'acc-pen',
+            amount: 340,
+            type: 'INCOME',
+            date: `${MONTH_KEY}-10T12:00:00.000Z`,
+            createdAt: '',
+            updatedAt: '',
+          } as Transaction,
+        ],
+      }),
+    });
+
+    const text = wrapper.text();
+    // 340 PEN / 3.40 = 100 USD; the hardcoded 3.75 default gives 90.67.
+    expect(text).toContain(CurrencyFormatter.format(100, 'USD'));
+    expect(text).not.toContain(CurrencyFormatter.format(90.67, 'USD'));
   });
 });
