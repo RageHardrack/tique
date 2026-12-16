@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- **monthly plan rates**: the `Plan` tab, the category spending behind `Límites por Categoría` and
+  the `Regla 50/30/20` tab now convert actual movements with the live exchange-rate table from
+  the `exchange-rates` store (fed by Guilliman `GET /api/v1/exchange-rates`) instead of the
+  hardcoded `3.75` PEN and `39.5` VES defaults, so a stored-rate row and a rate-less row in the
+  same month convert with the same table the rest of the app uses.
+- **budget alerts**: the overspending warning shown while creating or editing a movement now
+  converts the month's stored-rate rows with the live exchange-rate table from the
+  `exchange-rates` store instead of the hardcoded `3.75` PEN and `39.5` VES defaults, so the
+  alert threshold matches the rest of the app.
+
 ## [0.10.0] - 2026-12-15
 
 ### Added

@@ -556,4 +556,39 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
     expect(report.incomeBasis).toBe('ACTUAL');
     expect(report.expectedIncome).toBe(0);
   });
+
+  it('converts actual rows with the supplied rate table, not the hardcoded defaults', () => {
+    const liveRates = { USD: 1, PEN: 3.4, VES: 39.5 };
+    const transactions: Transaction[] = [
+      {
+        id: 'tx-pen-income',
+        userId: 'u1',
+        accountId: 'acc-pen',
+        amount: 340,
+        type: 'INCOME',
+        date: '2020-08-05T00:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+
+    const report = BudgetRule503020Service.calculate({
+      transactions,
+      categories: mockCategories,
+      budgets: [],
+      year: 2020,
+      month: 8,
+      timezone: 'UTC',
+      baseCurrency: 'USD',
+      accountsCurrencyMap: { 'acc-pen': 'PEN' },
+      convertFn: (amount, from, to) =>
+        CurrencyConverter.convert(amount, from, to, liveRates),
+      exchangeRates: liveRates,
+    });
+
+    // 340 PEN / 3.40 = 100 USD; the hardcoded 3.75 default would give 90.67.
+    expect(report.totalIncome).toBe(100);
+    expect(report.incomeBasis).toBe('ACTUAL');
+    expect(report.needs.targetAmount).toBe(50);
+  });
 });

@@ -1,10 +1,10 @@
 import { ZonedCalendar } from './ZonedCalendar';
 import type { Budget } from '../entities/Budget';
-import { CurrencyConverter } from './CurrencyConverter';
 import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
 import type { Category, BudgetGroup } from '../entities/Category';
 import { MonthlySpendingService } from './MonthlySpendingService';
+import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 
 export interface GroupCategoryBreakdown {
   category: Category;
@@ -63,6 +63,8 @@ export interface Calculate503020Params {
     fromCurrency: string,
     toCurrency: SupportedCurrency,
   ) => number;
+  /** Live rate table of the exchange-rates store; defaults only as a fallback. */
+  exchangeRates?: ExchangeRates;
 }
 
 function pad(value: number, length = 2): string {
@@ -82,6 +84,7 @@ export class BudgetRule503020Service {
       baseCurrency,
       accountsCurrencyMap = {},
       convertFn,
+      exchangeRates,
     } = params;
 
     const convertBudgetAmount = (budget: Budget): number => {
@@ -97,6 +100,7 @@ export class BudgetRule503020Service {
         transaction,
         sourceCurrency,
         baseCurrency,
+        exchangeRates,
       );
     };
 

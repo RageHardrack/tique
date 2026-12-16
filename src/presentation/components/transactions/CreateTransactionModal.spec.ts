@@ -6,6 +6,8 @@ import { mount } from '@vue/test-utils';
 
 import CreateTransactionModal from './CreateTransactionModal.vue';
 import type { Account } from '../../../core/entities/Account';
+import { useBudgetStore } from '../../store/budgets';
+import { useTransactionStore } from '../../store/transactions';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const vesAccount: Account = {
@@ -159,5 +161,69 @@ describe('CreateTransactionModal — automatic daily VES rate', () => {
     await wrapper.vm.$nextTick();
 
     expect(vm.form.exchangeRate).toBe(derivedRate);
+  });
+
+  it('evaluates the budget alert with the live exchange-rate table for stored-rate rows', () => {
+    const rateStore = useExchangeRateStore();
+    rateStore.rates = { USD: 1, PEN: 3.4, VES: 39.5 };
+
+    const budgetStore = useBudgetStore();
+    budgetStore.budgets = [
+      {
+        id: 'b-1',
+        userId: 'u1',
+        categoryId: 'cat-mercado',
+        amount: 500,
+        currency: 'USD',
+        period: 'MONTHLY',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+
+    // Stored-rate row: 1,360 PEN at the live PEN 3.40 table convert to 400 USD.
+    const transactionStore = useTransactionStore();
+    transactionStore.transactions = [
+      {
+        id: 'tx-pen-stored-rate',
+        userId: 'u1',
+        accountId: 'acc-pen',
+        categoryId: 'cat-mercado',
+        amount: 1360,
+        exchangeRate: 3.4,
+        type: 'EXPENSE',
+        date: '2026-09-01T12:00:00Z',
+        createdAt: '2026-09-01T12:00:00Z',
+        updatedAt: '2026-09-01T12:00:00Z',
+      },
+    ];
+
+    const penAccount: Account = {
+      id: 'acc-pen',
+      userId: 'u1',
+      name: 'BCP',
+      type: 'CHECKING',
+      balance: 0,
+      currency: 'PEN',
+      createdAt: '',
+      updatedAt: '',
+    };
+
+    const wrapper = mount(CreateTransactionModal, {
+      props: {
+        open: true,
+        accounts: [penAccount, usdAccount],
+        categories: [],
+      },
+    });
+    const vm = wrapper.vm as any;
+    vm.form.accountId = 'acc-usd';
+    vm.form.categoryId = 'cat-mercado';
+    vm.form.amount = 10;
+    vm.form.date = '2026-09-15';
+
+    expect(vm.budgetAlert?.currentSpent).toBe(400);
+    expect(vm.budgetAlert?.projectedPercentage).toBe(82);
+    expect(vm.budgetAlert?.level).toBe('WARNING_80');
   });
 });

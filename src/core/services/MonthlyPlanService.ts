@@ -3,13 +3,13 @@ import { ZonedCalendar } from './ZonedCalendar';
 import type { Budget } from '../entities/Budget';
 import type { SavingsGoal } from '../entities/Goal';
 import type { Category } from '../entities/Category';
-import { CurrencyConverter } from './CurrencyConverter';
 import { RecurrenceExpander } from './RecurrenceExpander';
 import type { Transaction } from '../entities/Transaction';
 import type { Subscription } from '../entities/Subscription';
 import { MonthlySpendingService } from './MonthlySpendingService';
 import type { RecurringIncome } from '../entities/RecurringIncome';
 import type { Account, SupportedCurrency } from '../entities/Account';
+import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 
 export interface MonthlyPlanParams {
   year: number;
@@ -18,6 +18,8 @@ export interface MonthlyPlanParams {
   baseCurrency: SupportedCurrency;
   accountsCurrencyMap: Record<string, string>;
   convertFn: (amount: number, from: string, to: SupportedCurrency) => number;
+  /** Live rate table of the exchange-rates store; defaults only as a fallback. */
+  exchangeRates?: ExchangeRates;
   transactions: Transaction[];
   accounts: Account[];
   categories: Category[];
@@ -35,6 +37,8 @@ export interface MonthlyPlanExpectedIncomeParams {
   baseCurrency: SupportedCurrency;
   accountsCurrencyMap: Record<string, string>;
   convertFn: (amount: number, from: string, to: SupportedCurrency) => number;
+  /** Live rate table of the exchange-rates store; defaults only as a fallback. */
+  exchangeRates?: ExchangeRates;
   transactions: Transaction[];
   recurringIncomes: RecurringIncome[];
 }
@@ -181,6 +185,7 @@ export class MonthlyPlanService {
       timezone,
       baseCurrency,
       accountsCurrencyMap,
+      exchangeRates,
       convertFn,
       transactions,
       recurringIncomes,
@@ -213,6 +218,7 @@ export class MonthlyPlanService {
                   tx,
                   baseCurrency,
                   accountsCurrencyMap,
+                  exchangeRates,
                 ),
               0,
             ),
@@ -237,7 +243,12 @@ export class MonthlyPlanService {
       incomeTransactions.reduce(
         (sum, tx) =>
           sum +
-          this.actualTransactionAmount(tx, baseCurrency, accountsCurrencyMap),
+          this.actualTransactionAmount(
+            tx,
+            baseCurrency,
+            accountsCurrencyMap,
+            exchangeRates,
+          ),
         0,
       ),
     );
@@ -260,6 +271,7 @@ export class MonthlyPlanService {
       timezone,
       baseCurrency,
       accountsCurrencyMap,
+      exchangeRates,
       convertFn,
       transactions,
     } = params;
@@ -272,6 +284,7 @@ export class MonthlyPlanService {
       baseCurrency,
       accountsCurrencyMap,
       convertFn,
+      exchangeRates,
     });
 
     const categoryIds = new Set([
@@ -314,7 +327,12 @@ export class MonthlyPlanService {
       uncategorizedTransactions.reduce(
         (sum, tx) =>
           sum +
-          this.actualTransactionAmount(tx, baseCurrency, accountsCurrencyMap),
+          this.actualTransactionAmount(
+            tx,
+            baseCurrency,
+            accountsCurrencyMap,
+            exchangeRates,
+          ),
         0,
       ),
     );
@@ -447,6 +465,7 @@ export class MonthlyPlanService {
       timezone,
       baseCurrency,
       accountsCurrencyMap,
+      exchangeRates,
       convertFn,
       transactions,
       accounts,
@@ -487,6 +506,7 @@ export class MonthlyPlanService {
               tx,
               baseCurrency,
               accountsCurrencyMap,
+              exchangeRates,
               accountCurrency,
             ),
           0,
@@ -681,6 +701,7 @@ export class MonthlyPlanService {
     transaction: Transaction,
     baseCurrency: SupportedCurrency,
     accountsCurrencyMap: Record<string, string>,
+    exchangeRates: ExchangeRates | undefined,
     fallbackCurrency = 'USD',
   ): number {
     const sourceCurrency =
@@ -690,6 +711,7 @@ export class MonthlyPlanService {
       transaction,
       sourceCurrency,
       baseCurrency,
+      exchangeRates,
     );
   }
 
