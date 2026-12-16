@@ -387,4 +387,77 @@ describe('BudgetAlertService (Multi-Currency)', () => {
 
     expect(result?.newSpent).toBe(10);
   });
+
+  it('converts stored-rate rows with the live exchange-rate table (PEN 3.40)', () => {
+    // Stored-rate row: 1,360 PEN at the live PEN 3.40 table convert to 400 USD,
+    // so adding 10 USD reaches 410 of the 500 USD budget (82%, WARNING_80). With
+    // the hardcoded 3.75 PEN default it would read 372.67 USD (75%, SAFE).
+    const monthlyTransactions: Transaction[] = [
+      {
+        id: 'tx-pen-stored-rate',
+        userId: 'u-1',
+        accountId: 'acc-pen',
+        categoryId: 'cat-mercado',
+        amount: 1360,
+        exchangeRate: 3.4,
+        type: 'EXPENSE',
+        date: '2026-09-01T12:00:00Z',
+        createdAt: '2026-09-01T12:00:00Z',
+        updatedAt: '2026-09-01T12:00:00Z',
+      },
+    ];
+
+    const result = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 10,
+      transactionCurrency: 'USD',
+      budgets,
+      monthlyTransactions,
+      currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
+      accountsCurrencyMap: { 'acc-pen': 'PEN' },
+      baseCurrency: 'USD',
+      exchangeRates: { USD: 1, PEN: 3.4, VES: 39.5 },
+    });
+
+    expect(result?.currentSpent).toBe(400);
+    expect(result?.newSpent).toBe(410);
+    expect(result?.projectedPercentage).toBe(82);
+    expect(result?.level).toBe('WARNING_80');
+  });
+
+  it('falls back to the default rate table when no live table is passed', () => {
+    // Preserves the previous behaviour for callers that omit exchangeRates:
+    // 1,360 PEN at the hardcoded 3.75 default convert to 362.67 USD.
+    const monthlyTransactions: Transaction[] = [
+      {
+        id: 'tx-pen-stored-rate',
+        userId: 'u-1',
+        accountId: 'acc-pen',
+        categoryId: 'cat-mercado',
+        amount: 1360,
+        exchangeRate: 3.4,
+        type: 'EXPENSE',
+        date: '2026-09-01T12:00:00Z',
+        createdAt: '2026-09-01T12:00:00Z',
+        updatedAt: '2026-09-01T12:00:00Z',
+      },
+    ];
+
+    const result = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 10,
+      transactionCurrency: 'USD',
+      budgets,
+      monthlyTransactions,
+      currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
+      accountsCurrencyMap: { 'acc-pen': 'PEN' },
+      baseCurrency: 'USD',
+    });
+
+    expect(result?.currentSpent).toBe(362.67);
+    expect(result?.projectedPercentage).toBe(75);
+    expect(result?.level).toBe('SAFE');
+  });
 });

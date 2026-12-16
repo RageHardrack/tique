@@ -297,6 +297,7 @@ const budgetAlert = computed(() => {
     timezone: authStore.user?.timezone ?? null,
     accountsCurrencyMap: accountsCurrencyMap.value,
     baseCurrency: rateStore.baseCurrency,
+    exchangeRates: rateStore.rates,
     convertFn: (amount, from, to) => rateStore.convert(amount, from, to),
   });
 });

@@ -1,7 +1,7 @@
 import type { Budget } from '../entities/Budget';
 import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
-import { CurrencyConverter } from './CurrencyConverter';
+import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 import { MonthlySpendingService } from './MonthlySpendingService';
 import { ZonedCalendar } from './ZonedCalendar';
 
@@ -28,6 +28,8 @@ export interface CheckBudgetThresholdParams {
   monthlyTransactions?: Transaction[];
   accountsCurrencyMap?: Record<string, string>;
   baseCurrency?: SupportedCurrency;
+  /** Live rate table of the exchange-rates store; defaults only as a fallback. */
+  exchangeRates?: ExchangeRates;
   convertFn?: (
     amount: number,
     fromCurrency: string,
@@ -55,6 +57,7 @@ export class BudgetAlertService {
       monthlyTransactions = [],
       accountsCurrencyMap = {},
       baseCurrency = 'USD',
+      exchangeRates,
       convertFn,
       currentDate = new Date(),
       timezone,
@@ -86,7 +89,7 @@ export class BudgetAlertService {
           fromCurrency,
           targetBudgetCurrency,
           exchangeRate,
-          undefined,
+          exchangeRates,
           transactionType,
         );
       }
