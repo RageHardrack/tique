@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
-import { useAccountStore } from '../store/accounts';
+import { useAccountStore, type AccountFormPayload } from '../store/accounts';
 import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import type { Account, AccountType } from '../../core/entities/Account';
@@ -101,12 +101,7 @@ function getAccountIcon(type: AccountType): string {
   return icons[type] || 'i-heroicons-wallet';
 }
 
-async function handleCreate(payload: {
-  name: string;
-  type: AccountType;
-  balance: number;
-  currency: string;
-}) {
+async function handleCreate(payload: AccountFormPayload) {
   if (!authStore.user?.id) return;
   await accountStore.createAccount({
     ...payload,
@@ -114,15 +109,7 @@ async function handleCreate(payload: {
   });
 }
 
-async function handleUpdate(
-  id: string,
-  payload: {
-    name: string;
-    type: AccountType;
-    balance: number;
-    currency: string;
-  },
-) {
+async function handleUpdate(id: string, payload: AccountFormPayload) {
   await accountStore.updateAccount(id, payload);
 }
 

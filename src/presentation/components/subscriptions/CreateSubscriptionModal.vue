@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 
 import type { Category } from '../../../core/entities/Category';
 import type { RecurrenceFrequency, Subscription } from '../../../core/entities/Subscription';
-import { CurrencyFormatter, SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
+import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import SearchableSelect from '../base/SearchableSelect.vue';
 import type {
