@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
+### Added
+
+- **PWA install**: Tique is now installable as a standalone app from the browser and opens in its
+  own window without browser UI. The manifest declares `display: standalone` with portrait
+  orientation; Android gets maskable icons (192/512) whose content sits inside the circular-crop
+  safe zone; iOS gets an opaque 180x180 `apple-touch-icon` and the home-screen title "Tique"; and
+  the service worker now serves `index.html` as the navigation fallback so the SPA route works
+  offline after the first load. Installation requires the HTTPS production deployment (the prompt
+  does not appear on plain-HTTP local dev).
+
+### Changed
+
+- **dependencies**: bumped pinia to v4, @vueuse/core to v15, and the dev toolchain to their latest
+  majors (vitest 5, @trivago/prettier-plugin-sort-imports 7, portless 0.19, @types/node 26,
+  vite-plugin-pwa 2) plus in-range dependency updates, and aligned sources and test fixtures with
+  the stricter vue-tsc type checks those bumps enable.
+
 ## [0.10.1] - 2026-12-16
 
 ### Fixed
