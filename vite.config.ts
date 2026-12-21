@@ -28,9 +28,25 @@ export default defineConfig({
           'Plataforma de finanzas personales, gestión patrimonial y multimoneda.',
         theme_color: '#0f1523',
         background_color: '#0f1523',
+        display: 'standalone',
+        start_url: '/',
+        scope: '/',
+        orientation: 'portrait',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'pwa-192x192-maskable.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+          {
+            src: 'pwa-512x512-maskable.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
         shortcuts: [
           {
@@ -51,6 +67,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        navigateFallback: 'index.html',
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
