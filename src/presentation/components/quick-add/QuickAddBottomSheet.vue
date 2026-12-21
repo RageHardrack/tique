@@ -154,15 +154,23 @@ watch(
  * the destination field out of the way.
  */
 function syncDestinationAmount() {
-  if (!isCrossCurrency.value || !amount.value || Number(amount.value) <= 0) {
+  const sourceCurrency = selectedAccount.value?.currency;
+  const destinationCurrency = selectedDestinationAccount.value?.currency;
+  if (
+    !isCrossCurrency.value ||
+    !amount.value ||
+    Number(amount.value) <= 0 ||
+    !sourceCurrency ||
+    !destinationCurrency
+  ) {
     destinationAmount.value = '';
     return;
   }
 
   const converted = rateStore.convert(
     Number(amount.value),
-    selectedAccount.value?.currency,
-    selectedDestinationAccount.value?.currency,
+    sourceCurrency,
+    destinationCurrency,
   );
 
   destinationAmount.value = TransferAmountService.autoCalculate({
