@@ -115,7 +115,7 @@ const adminNavItems: NavItem[] = [
     name: 'integrations',
     label: 'Integraciones',
     path: '/integraciones',
-    icon: 'i-heroicons-plug',
+    icon: 'i-heroicons-puzzle-piece',
   },
 ];
 

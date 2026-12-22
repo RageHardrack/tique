@@ -1,5 +1,6 @@
 import { ApiClient } from './api-client';
 import type {
+  ApplyTaxCategoryResult,
   ReceiveRecurringIncomeInput,
   ReceiveRecurringIncomeResult,
   RecurringIncome,
@@ -51,6 +52,18 @@ export class RecurringIncomeApiClient {
     return ApiClient.post<ReceiveRecurringIncomeResult>(
       `/recurring-incomes/${id}/receive`,
       payload,
+      token,
+    );
+  }
+
+  /** D3: applies the stored regime to this Lima year's linked receipts. */
+  static applyTaxCategory(
+    id: string,
+    token?: string | null,
+  ): Promise<ApplyTaxCategoryResult> {
+    return ApiClient.post<ApplyTaxCategoryResult>(
+      `/recurring-incomes/${id}/apply-tax-category`,
+      {},
       token,
     );
   }

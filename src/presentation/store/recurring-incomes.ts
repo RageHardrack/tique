@@ -6,6 +6,7 @@ import { useAuthStore } from './auth';
 import { RecurringIncomeService } from '../../core/services/RecurringIncomeService';
 import { RecurringIncomeApiClient } from '../../infrastructure/api/RecurringIncomeApiClient';
 import type {
+  ApplyTaxCategoryResult,
   ReceiveRecurringIncomeInput,
   ReceiveRecurringIncomeResult,
   RecurringIncome,
@@ -112,6 +113,25 @@ export const useRecurringIncomeStore = defineStore('recurring-incomes', () => {
     }
   }
 
+  /** D3: user-triggered apply of the stored regime to this year's receipts. */
+  async function applyTaxCategory(id: string): Promise<ApplyTaxCategoryResult> {
+    const authStore = useAuthStore();
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await RecurringIncomeApiClient.applyTaxCategory(
+        id,
+        authStore.accessToken,
+      );
+    } catch (err: unknown) {
+      error.value =
+        (err as Error).message || 'Error al aplicar régimen a los cobros';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   async function deleteRecurringIncome(id: string): Promise<void> {
     const authStore = useAuthStore();
     isLoading.value = true;
@@ -138,6 +158,7 @@ export const useRecurringIncomeStore = defineStore('recurring-incomes', () => {
     createRecurringIncome,
     updateRecurringIncome,
     receiveRecurringIncome,
+    applyTaxCategory,
     deleteRecurringIncome,
   };
 });

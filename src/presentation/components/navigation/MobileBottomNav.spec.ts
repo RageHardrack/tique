@@ -82,7 +82,11 @@ describe('MobileBottomNav.vue - Mobile First Navigation', () => {
         plugins: [pinia],
         stubs: {
           RouterLink: RouterLinkStub,
-          UIcon: true,
+          Icon: {
+            name: 'Icon',
+            props: ['name'],
+            template: '<i data-testid="icon" :name="name" />',
+          },
           UButton: true,
           USlideover: {
             template:
@@ -166,6 +170,18 @@ describe('MobileBottomNav.vue - Mobile First Navigation', () => {
         .findAllComponents(RouterLinkStub)
         .find((l) => l.props('to') === '/admin/users');
       expect(usersLink?.text()).toContain('Usuarios & Accesos');
+    });
+
+    it('uses an existing Heroicons icon for Integraciones in the "Más" sheet (S8)', async () => {
+      const { wrapper, drawerPaths } = mountWithRole('ADMIN');
+      await drawerPaths();
+
+      const link = wrapper
+        .findAllComponents(RouterLinkStub)
+        .find((l) => l.props('to') === '/integraciones');
+
+      const icon = link?.find('[data-testid="icon"]');
+      expect(icon?.attributes('name')).toBe('i-heroicons-puzzle-piece');
     });
 
     it('does not list the admin sections for a regular USER', async () => {

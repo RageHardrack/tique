@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 
+import { useAuthStore } from '../../store/auth';
 import type { Account } from '../../../core/entities/Account';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import { useRecurringIncomeStore } from '../../store/recurring-incomes';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import { SunatProfilePolicy } from '../../../core/services/SunatProfilePolicy';
+import { TaxWithholdingService } from '../../../core/services/TaxWithholdingService';
 import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 
 interface Props {
@@ -27,6 +30,8 @@ const emit = defineEmits<{
       receivedAmount?: number;
       accountId?: string;
       note?: string;
+      taxWithholdingAmount?: number;
+      taxDocumentNumber?: string;
     },
   ): void;
 }>();
@@ -36,6 +41,7 @@ const isOpen = computed({
   set: (value) => emit('update:open', value),
 });
 
+const authStore = useAuthStore();
 const rateStore = useExchangeRateStore();
 const recurringIncomeStore = useRecurringIncomeStore();
 
@@ -44,11 +50,15 @@ const form = reactive<{
   receiptDate: string;
   receivedAmount: number | '';
   note: string;
+  taxWithholdingAmount: number | '';
+  taxDocumentNumber: string;
 }>({
   accountId: '',
   receiptDate: '',
   receivedAmount: '',
   note: '',
+  taxWithholdingAmount: 0,
+  taxDocumentNumber: '',
 });
 
 const errors = ref<string[]>([]);
@@ -77,6 +87,16 @@ const isCrossCurrency = computed(() =>
   ),
 );
 
+const isSunatActive = computed(() =>
+  SunatProfilePolicy.isActive(authStore.user),
+);
+
+const isFourthCategory = computed(
+  () =>
+    isSunatActive.value &&
+    props.income?.taxCategory === 'FOURTH_CATEGORY_INCOME',
+);
+
 const displayedErrors = computed(() => {
   const list = [...errors.value];
   if (serverError.value) list.push(serverError.value);
@@ -95,9 +115,32 @@ function suggestAmount() {
   });
 }
 
+function suggestWithholding() {
+  if (!isFourthCategory.value) {
+    form.taxWithholdingAmount = 0;
+    return;
+  }
+  const rawAmount = form.receivedAmount;
+  const amount = rawAmount === '' ? 0 : Number(rawAmount);
+  form.taxWithholdingAmount = TaxWithholdingService.suggestForReceipt({
+    amount,
+    currency: accountCurrency.value,
+    convertToPen: (value, from) => rateStore.convert(value, from, 'PEN'),
+  });
+}
+
+watch(
+  () => [form.receivedAmount, accountCurrency.value, isFourthCategory.value],
+  () => {
+    if (!props.open || !props.income) return;
+    suggestWithholding();
+  },
+);
+
 function selectAccount(accountId: string) {
   form.accountId = accountId;
   suggestAmount();
+  suggestWithholding();
 }
 
 watch(
@@ -109,6 +152,8 @@ watch(
     form.receiptDate = DateFormatter.toInputDate();
     suggestAmount();
     form.note = `Cobro recurrente: ${props.income.name}`;
+    form.taxDocumentNumber = '';
+    suggestWithholding();
     errors.value = [];
     serverError.value = null;
     isSubmitting.value = false;
@@ -151,11 +196,34 @@ function handleSubmit() {
     return;
   }
 
+  let taxWithholdingAmount: number | undefined;
+  let taxDocumentNumber: string | undefined;
+
+  if (isFourthCategory.value) {
+    const rawWithholding = form.taxWithholdingAmount;
+    const withholding = rawWithholding === '' ? 0 : Number(rawWithholding);
+    if (!Number.isFinite(withholding) || withholding < 0) {
+      errors.value = ['La retención no puede ser negativa.'];
+      return;
+    }
+    taxWithholdingAmount = withholding;
+    const rhe = form.taxDocumentNumber.trim();
+    if (rhe) taxDocumentNumber = rhe;
+  }
+
   errors.value = [];
   serverError.value = null;
   awaitingStore = true;
   isSubmitting.value = true;
-  emit('receive', {
+  const payload: {
+    id: string;
+    receiptDate?: string;
+    receivedAmount: number;
+    accountId?: string;
+    note?: string;
+    taxWithholdingAmount?: number;
+    taxDocumentNumber?: string;
+  } = {
     id: props.income.id,
     receiptDate: form.receiptDate
       ? DateFormatter.toIsoString(form.receiptDate)
@@ -163,7 +231,12 @@ function handleSubmit() {
     receivedAmount,
     accountId: form.accountId || undefined,
     note: form.note.trim() || undefined,
-  });
+  };
+  if (isFourthCategory.value) {
+    payload.taxWithholdingAmount = taxWithholdingAmount;
+    if (taxDocumentNumber) payload.taxDocumentNumber = taxDocumentNumber;
+  }
+  emit('receive', payload);
 }
 </script>
 
@@ -301,6 +374,54 @@ function handleSubmit() {
                 placeholder="0.00"
                 class="w-full px-3 py-2.5 text-base font-bold rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[48px] font-mono"
               />
+            </div>
+          </div>
+
+          <div
+            v-if="isFourthCategory"
+            class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0f1523]/60 space-y-3"
+          >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label
+                  for="receive-income-withholding"
+                  class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  Retención 8% (PEN)
+                </label>
+                <p class="text-[11px] text-slate-400">
+                  Sugerida automáticamente (8% si el monto en soles supera S/
+                  1,500).
+                </p>
+                <input
+                  id="receive-income-withholding"
+                  v-model.number="form.taxWithholdingAmount"
+                  data-testid="receive-income-withholding"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  class="w-full px-3 py-2.5 text-base font-bold rounded-xl bg-white dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px] font-mono"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label
+                  for="receive-income-rhe"
+                  class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  N° de Recibo por Honorarios (RHE)
+                </label>
+                <input
+                  id="receive-income-rhe"
+                  v-model="form.taxDocumentNumber"
+                  data-testid="receive-income-rhe"
+                  type="text"
+                  placeholder="Ej: E001-45"
+                  class="w-full px-3 py-2.5 text-sm rounded-xl bg-white dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
+                />
+              </div>
             </div>
           </div>
 
