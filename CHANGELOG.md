@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
 ### Added
 
 - **SUNAT regime on recurring income**: each recurring income now stores its SUNAT regime
@@ -34,7 +36,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
-- Fix the missing Integraciones navigation icon (replaced the non-existent `i-heroicons-plug` with `i-heroicons-puzzle-piece` on desktop and mobile navigation).
+- **navigation**: fix the missing Integraciones navigation icon (replaced the non-existent `i-heroicons-plug` with `i-heroicons-puzzle-piece` on desktop and mobile navigation).
 
 ## [0.11.0] - 2026-12-21
 
