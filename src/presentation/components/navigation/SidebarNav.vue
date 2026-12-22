@@ -122,7 +122,7 @@ const displayedNavItems = computed(() => {
       name: 'integrations',
       label: 'Integraciones',
       path: '/integraciones',
-      icon: 'i-heroicons-plug',
+      icon: 'i-heroicons-puzzle-piece',
     });
   }
   return items;

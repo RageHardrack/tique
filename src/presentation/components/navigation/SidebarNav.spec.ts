@@ -33,7 +33,11 @@ function mountSidebar(role: 'ADMIN' | 'USER') {
       plugins: [pinia],
       stubs: {
         RouterLink: RouterLinkStub,
-        UIcon: true,
+        Icon: {
+          name: 'Icon',
+          props: ['name'],
+          template: '<i data-testid="icon" :name="name" />',
+        },
         UButton: true,
       },
     },
@@ -65,6 +69,16 @@ describe('SidebarNav.vue - Integraciones entry (S10)', () => {
         .find((link) => link.props('to') === '/integraciones')
         ?.text(),
     ).toContain('Integraciones');
+  });
+
+  it('uses an existing Heroicons icon for Integraciones (S8)', () => {
+    const wrapper = mountSidebar('ADMIN');
+    const link = wrapper
+      .findAllComponents(RouterLinkStub)
+      .find((l) => l.props('to') === '/integraciones');
+
+    const icon = link?.find('[data-testid="icon"]');
+    expect(icon?.attributes('name')).toBe('i-heroicons-puzzle-piece');
   });
 
   it('does not show Integraciones for a regular USER', () => {
