@@ -15,7 +15,6 @@ import { useSubscriptionStore } from '../store/subscriptions';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import type { Subscription } from '../../core/entities/Subscription';
 import { ReminderService } from '../../core/services/ReminderService';
-import type { TransactionType } from '../../core/entities/Transaction';
 import { AnalyticsService } from '../../core/services/AnalyticsService';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
 import TransactionItem from '../components/transactions/TransactionItem.vue';

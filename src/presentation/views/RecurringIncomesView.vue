@@ -13,6 +13,7 @@ import RecurringIncomesSection from '../components/recurring-incomes/RecurringIn
 import type {
   RecurringIncome,
   RecurringIncomeInput,
+  ReceiveRecurringIncomeInput,
 } from '../../core/entities/RecurringIncome';
 import ReceiveRecurringIncomeModal from '../components/recurring-incomes/ReceiveRecurringIncomeModal.vue';
 
@@ -54,26 +55,20 @@ function handleOpenReceive(id: string) {
   isReceiveModalOpen.value = true;
 }
 
-async function handleConfirmReceive(payload: {
-  id: string;
-  receiptDate?: string;
-  receivedAmount?: number;
-  accountId?: string;
-  note?: string;
-  taxWithholdingAmount?: number;
-  taxDocumentNumber?: string;
-}) {
-  const input = {
+async function handleConfirmReceive(
+  payload: ReceiveRecurringIncomeInput & { id: string },
+) {
+  const input: ReceiveRecurringIncomeInput = {
     receiptDate: payload.receiptDate,
     receivedAmount: payload.receivedAmount,
     accountId: payload.accountId,
     note: payload.note,
   };
   if (payload.taxWithholdingAmount !== undefined) {
-    input['taxWithholdingAmount'] = payload.taxWithholdingAmount;
+    input.taxWithholdingAmount = payload.taxWithholdingAmount;
   }
   if (payload.taxDocumentNumber !== undefined) {
-    input['taxDocumentNumber'] = payload.taxDocumentNumber;
+    input.taxDocumentNumber = payload.taxDocumentNumber;
   }
   await recurringIncomeStore.receiveRecurringIncome(payload.id, input);
   if (authStore.user?.id) {

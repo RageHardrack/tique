@@ -152,10 +152,8 @@ describe('RecurringIncomeModal.vue — S7 SUNAT profile gating', () => {
       click(byTestId('recurring-income-submit'));
       await settle();
 
-      const payload = wrapper.emitted('create')?.[0]?.[0] as Record<
-        string,
-        unknown
-      >;
+      const payload = wrapper.emitted('create')?.[0]?.[0];
+      if (!payload) throw new Error('expected create payload');
       expect(Object.keys(payload).sort()).toEqual(BASE_CREATE_KEYS);
       expect(payload).not.toHaveProperty('taxCategory');
     },
@@ -176,7 +174,8 @@ describe('RecurringIncomeModal.vue — S7 SUNAT profile gating', () => {
 
       const emitted = wrapper.emitted('update')?.[0];
       expect(emitted?.[0]).toBe('ri-1');
-      const payload = emitted?.[1] as Record<string, unknown>;
+      const payload = emitted?.[1];
+      if (!payload) throw new Error('expected update payload');
       expect(Object.keys(payload).sort()).toEqual(BASE_CREATE_KEYS);
       expect(payload).not.toHaveProperty('taxCategory');
     },
@@ -194,10 +193,7 @@ describe('RecurringIncomeModal.vue — S7 SUNAT profile gating', () => {
     click(byTestId('recurring-income-submit'));
     await settle();
 
-    const payload = wrapper.emitted('update')?.[0]?.[1] as Record<
-      string,
-      unknown
-    >;
+    const payload = wrapper.emitted('update')?.[0]?.[1];
     expect(payload).toHaveProperty('taxCategory', 'FOURTH_CATEGORY_INCOME');
   });
 });
