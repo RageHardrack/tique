@@ -10,12 +10,12 @@ import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import { useRecurringIncomeStore } from '../store/recurring-incomes';
 import RecurringIncomesSection from '../components/recurring-incomes/RecurringIncomesSection.vue';
+import ReceiveRecurringIncomeModal from '../components/recurring-incomes/ReceiveRecurringIncomeModal.vue';
 import type {
   RecurringIncome,
   RecurringIncomeInput,
   ReceiveRecurringIncomeInput,
 } from '../../core/entities/RecurringIncome';
-import ReceiveRecurringIncomeModal from '../components/recurring-incomes/ReceiveRecurringIncomeModal.vue';
 
 const authStore = useAuthStore();
 const accountStore = useAccountStore();
