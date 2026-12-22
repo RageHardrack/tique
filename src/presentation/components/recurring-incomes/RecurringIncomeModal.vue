@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 
+import { useAuthStore } from '../../store/auth';
+import { useTaxStore } from '../../store/tax.store';
+import { useConfirm } from '../../composables/useConfirm';
+import { useTransactionStore } from '../../store/transactions';
 import type { Category } from '../../../core/entities/Category';
 import { DateFormatter } from '../../../core/services/DateFormatter';
+import { useRecurringIncomeStore } from '../../store/recurring-incomes';
 import type { RecurrenceFrequency } from '../../../core/entities/Subscription';
+import { SunatProfilePolicy } from '../../../core/services/SunatProfilePolicy';
 import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
+import { SunatHistoryService } from '../../../core/services/SunatHistoryService';
+import { TaxWithholdingService } from '../../../core/services/TaxWithholdingService';
 import type {
   Account,
   SupportedCurrency,
 } from '../../../core/entities/Account';
 import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
+import {
+  LIMA_TIME_ZONE,
+  ZonedCalendar,
+} from '../../../core/services/ZonedCalendar';
 import type {
+  RecurringIncomeTaxCategory,
   RecurringIncome,
   RecurringIncomeInput,
 } from '../../../core/entities/RecurringIncome';
@@ -36,6 +49,12 @@ const isOpen = computed({
   set: (value) => emit('update:open', value),
 });
 
+const authStore = useAuthStore();
+const taxStore = useTaxStore();
+const transactionStore = useTransactionStore();
+const recurringIncomeStore = useRecurringIncomeStore();
+const { confirm: confirmDialog } = useConfirm();
+
 const FREQUENCY_OPTIONS: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'WEEKLY', label: 'Semanal (cada 7 días)' },
   { value: 'BIWEEKLY', label: 'Quincenal (cada 14 días)' },
@@ -45,6 +64,21 @@ const FREQUENCY_OPTIONS: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'SEMIANNUAL', label: 'Semestral (cada 6 meses)' },
   { value: 'YEARLY', label: 'Anual (cada año)' },
   { value: 'CUSTOM', label: 'Personalizado (en días)' },
+];
+
+const REGIME_OPTIONS: {
+  value: RecurringIncomeTaxCategory;
+  label: string;
+}[] = [
+  { value: 'NONE', label: TaxWithholdingService.formatRegimeLabel('NONE') },
+  {
+    value: 'FOURTH_CATEGORY_INCOME',
+    label: TaxWithholdingService.formatRegimeLabel('FOURTH_CATEGORY_INCOME'),
+  },
+  {
+    value: 'FIFTH_CATEGORY_INCOME',
+    label: TaxWithholdingService.formatRegimeLabel('FIFTH_CATEGORY_INCOME'),
+  },
 ];
 
 const form = reactive<{
@@ -57,6 +91,7 @@ const form = reactive<{
   frequency: RecurrenceFrequency;
   customIntervalDays: number | '';
   nextDueDate: string;
+  taxCategory: RecurringIncomeTaxCategory;
 }>({
   name: '',
   accountId: '',
@@ -67,9 +102,15 @@ const form = reactive<{
   frequency: 'MONTHLY',
   customIntervalDays: '',
   nextDueDate: '',
+  taxCategory: 'NONE',
 });
 
 const errors = ref<string[]>([]);
+const isApplying = ref(false);
+const applyMessage = ref<string | null>(null);
+const isSunatActive = computed(() =>
+  SunatProfilePolicy.isActive(authStore.user),
+);
 
 const incomeCategories = computed(() =>
   RecurringIncomeService.filterIncomeCategories(props.categories),
@@ -82,9 +123,16 @@ watch(
 
     form.name = props.income?.name ?? '';
     form.accountId = props.income?.accountId ?? props.accounts[0]?.id ?? '';
-    form.categoryId = props.income
+    const initialCategoryId = props.income
       ? (props.income.categoryId ?? '')
       : (incomeCategories.value[0]?.id ?? '');
+    form.categoryId = initialCategoryId;
+    const initialCategory = props.categories.find(
+      (category) => category.id === initialCategoryId,
+    );
+    form.taxCategory = props.income
+      ? (props.income.taxCategory ?? 'NONE')
+      : SunatHistoryService.regimeForCategory(initialCategory);
     form.amount = props.income ? props.income.amount : '';
     form.isEstimated = props.income?.isEstimated ?? false;
     form.currency =
@@ -95,9 +143,69 @@ watch(
       ? DateFormatter.toInputDate(props.income.nextDueDate)
       : DateFormatter.toInputDate();
     errors.value = [];
+    applyMessage.value = null;
+    isApplying.value = false;
   },
   { immediate: true },
 );
+
+function selectCategory(categoryId: string) {
+  form.categoryId = categoryId;
+  const category = props.categories.find((row) => row.id === categoryId);
+  form.taxCategory = SunatHistoryService.regimeForCategory(category);
+}
+
+function currentLimaFiscalYear(): number {
+  return ZonedCalendar.monthKey(new Date(), LIMA_TIME_ZONE).year;
+}
+
+async function handleApplyTaxCategory() {
+  if (!isSunatActive.value) return;
+  if (!props.income?.id || !authStore.user?.id) return;
+
+  // A direct visit may not have loaded the movements yet: load them before
+  // computing the confirmation count.
+  isApplying.value = true;
+  try {
+    await transactionStore.fetchTransactions(authStore.user.id);
+  } finally {
+    isApplying.value = false;
+  }
+
+  const year = currentLimaFiscalYear();
+  const count = SunatHistoryService.countLinkedReceiptsInYear({
+    transactions: transactionStore.transactions,
+    recurringIncomeId: props.income.id,
+    year,
+  });
+  const regime = props.income.taxCategory ?? form.taxCategory;
+  const confirmed = await confirmDialog({
+    message: `Se actualizará el régimen de ${count} cobros del año ${year} a «${TaxWithholdingService.formatRegimeLabel(regime)}». ¿Continuar?`,
+    confirmText: 'Aplicar',
+  });
+  if (!confirmed) return;
+
+  isApplying.value = true;
+  applyMessage.value = null;
+  errors.value = [];
+  try {
+    const result = await recurringIncomeStore.applyTaxCategory(props.income.id);
+    applyMessage.value =
+      result.updated === 0
+        ? 'No se actualizó ningún cobro'
+        : `Se actualizaron ${result.updated} cobros de ${year}`;
+    await Promise.all([
+      transactionStore.fetchTransactions(authStore.user.id),
+      taxStore.fetchProjection(authStore.user.id),
+    ]);
+  } catch (err: unknown) {
+    errors.value = [
+      (err as Error).message || 'Error al aplicar régimen a los cobros',
+    ];
+  } finally {
+    isApplying.value = false;
+  }
+}
 
 function buildInput(): RecurringIncomeInput {
   const rawAmount = form.amount;
@@ -106,7 +214,7 @@ function buildInput(): RecurringIncomeInput {
   const customIntervalDays =
     form.frequency === 'CUSTOM' && rawDays !== '' ? Number(rawDays) : null;
 
-  return {
+  const input: RecurringIncomeInput = {
     accountId: form.accountId,
     categoryId: form.categoryId || null,
     name: form.name.trim(),
@@ -117,6 +225,10 @@ function buildInput(): RecurringIncomeInput {
     customIntervalDays,
     nextDueDate: form.nextDueDate,
   };
+  if (isSunatActive.value) {
+    input.taxCategory = form.taxCategory;
+  }
+  return input;
 }
 
 function handleSubmit() {
@@ -242,7 +354,7 @@ function handleSubmit() {
                     ? 'bg-emerald-600 text-white'
                     : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300',
                 ]"
-                @click="form.categoryId = ''"
+                @click="selectCategory('')"
               >
                 Sin categoría
               </button>
@@ -257,7 +369,7 @@ function handleSubmit() {
                     ? 'bg-emerald-600 text-white'
                     : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300',
                 ]"
-                @click="form.categoryId = cat.id"
+                @click="selectCategory(cat.id)"
               >
                 <span
                   v-if="cat.color"
@@ -267,6 +379,55 @@ function handleSubmit() {
                 <span class="truncate">{{ cat.name }}</span>
               </button>
             </div>
+          </div>
+
+          <div v-if="isSunatActive" class="space-y-1">
+            <label
+              for="recurring-income-regime"
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Régimen SUNAT (opcional)
+            </label>
+            <select
+              id="recurring-income-regime"
+              v-model="form.taxCategory"
+              data-testid="recurring-income-regime"
+              class="w-full px-3 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
+            >
+              <option
+                v-for="option in REGIME_OPTIONS"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </select>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Se hereda de la categoría y puedes cambiarlo.
+            </p>
+          </div>
+
+          <div
+            v-if="isSunatActive && income?.id && authStore.user?.id"
+            class="space-y-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0f1523]/60"
+          >
+            <button
+              type="button"
+              data-testid="recurring-income-apply-tax-category"
+              :disabled="isApplying"
+              class="w-full min-h-[44px] rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-emerald-500/20 transition-colors disabled:opacity-60"
+              @click="handleApplyTaxCategory"
+            >
+              Aplicar a cobros de este año
+            </button>
+            <p
+              v-if="applyMessage"
+              data-testid="recurring-income-apply-message"
+              role="status"
+              class="text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+            >
+              {{ applyMessage }}
+            </p>
           </div>
 
           <div class="space-y-1">

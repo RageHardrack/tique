@@ -1,20 +1,32 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 
-import type { Account } from '../../../core/entities/Account';
-import type { Category } from '../../../core/entities/Category';
-import type { Transaction, TransactionType } from '../../../core/entities/Transaction';
-import type { TaxCategory, TaxDeductionType, TaxDocumentType } from '../../../core/entities/Tax';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
-import { useExchangeRateStore } from '../../store/exchange-rates';
 import { useAuthStore } from '../../store/auth';
+import { useTaxStore } from '../../store/tax.store';
 import { useBudgetStore } from '../../store/budgets';
-import { useTransactionStore } from '../../store/transactions';
-import { CategorySuggestionService } from '../../../core/services/CategorySuggestionService';
-import { BudgetAlertService } from '../../../core/services/BudgetAlertService';
-import { TransferAmountService } from '../../../core/services/TransferAmountService';
 import SearchableSelect from '../base/SearchableSelect.vue';
+import type { Account } from '../../../core/entities/Account';
+import { useTransactionStore } from '../../store/transactions';
+import type { Category } from '../../../core/entities/Category';
+import { useExchangeRateStore } from '../../store/exchange-rates';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import { BudgetAlertService } from '../../../core/services/BudgetAlertService';
+import { SunatProfilePolicy } from '../../../core/services/SunatProfilePolicy';
+import { SunatHistoryService } from '../../../core/services/SunatHistoryService';
+import { TaxWithholdingService } from '../../../core/services/TaxWithholdingService';
+import { TransferAmountService } from '../../../core/services/TransferAmountService';
+import type {
+  Transaction,
+  TransactionType,
+} from '../../../core/entities/Transaction';
+import { CategorySuggestionService } from '../../../core/services/CategorySuggestionService';
+import type {
+  TaxCategory,
+  TaxDeductionType,
+  TaxDocumentType,
+  TaxPaymentConcept,
+} from '../../../core/entities/Tax';
 
 interface Props {
   transaction?: Transaction | null;
@@ -26,6 +38,7 @@ const props = defineProps<Props>();
 
 const rateStore = useExchangeRateStore();
 const authStore = useAuthStore();
+const taxStore = useTaxStore();
 const budgetStore = useBudgetStore();
 const transactionStore = useTransactionStore();
 
@@ -49,6 +62,8 @@ const emit = defineEmits<{
       taxDocumentNumber?: string;
       taxWithholdingAmount?: number;
       taxDeductionType?: TaxDeductionType;
+      taxPaymentConcept?: TaxPaymentConcept | null;
+      taxPaymentPeriod?: string | null;
     },
   ): void;
   (
@@ -69,6 +84,8 @@ const emit = defineEmits<{
       taxDocumentNumber?: string;
       taxWithholdingAmount?: number;
       taxDeductionType?: TaxDeductionType;
+      taxPaymentConcept?: TaxPaymentConcept | null;
+      taxPaymentPeriod?: string | null;
     },
   ): void;
 }>();
@@ -90,6 +107,8 @@ const form = reactive<{
   taxDocumentNumber: string;
   taxWithholdingAmount: number | null;
   taxDeductionType: TaxDeductionType;
+  taxPaymentConcept: TaxPaymentConcept | '';
+  taxPaymentPeriod: string;
 }>({
   type: 'EXPENSE',
   accountId: '',
@@ -105,6 +124,8 @@ const form = reactive<{
   taxDocumentNumber: '',
   taxWithholdingAmount: null,
   taxDeductionType: 'NONE',
+  taxPaymentConcept: '',
+  taxPaymentPeriod: '',
 });
 
 const isSubmitting = ref(false);
@@ -222,14 +243,28 @@ function handleDestinationAmountInput() {
   followsOfficialRate.value = false;
 }
 
-// Auto-calculate 8% withholding when selecting 4ta category
+const isSunatActive = computed(() =>
+  SunatProfilePolicy.isActive(authStore.user),
+);
+
+// Shared 8% withholding rule (D10) only for active SUNAT profiles; other users
+// keep the pre-feature raw-account-currency suggestion.
 function calculateWithholding() {
-  if (form.amount && Number(form.amount) > 1500) {
-    form.taxWithholdingAmount =
-      Math.round(Number(form.amount) * 0.08 * 100) / 100;
-  } else {
-    form.taxWithholdingAmount = 0;
+  if (!isSunatActive.value) {
+    if (form.amount && Number(form.amount) > 1500) {
+      form.taxWithholdingAmount =
+        Math.round(Number(form.amount) * 0.08 * 100) / 100;
+    } else {
+      form.taxWithholdingAmount = 0;
+    }
+    return;
   }
+  const currency = selectedAccount.value?.currency || 'PEN';
+  form.taxWithholdingAmount = TaxWithholdingService.suggestForReceipt({
+    amount: Number(form.amount || 0),
+    currency,
+    convertToPen: (amount, from) => rateStore.convert(amount, from, 'PEN'),
+  });
 }
 
 function handleSelectFourthCategory() {
@@ -237,6 +272,48 @@ function handleSelectFourthCategory() {
   form.taxDocumentType = 'RXH';
   calculateWithholding();
 }
+
+const showTaxPaymentFields = computed(
+  () =>
+    isSunatActive.value &&
+    SunatHistoryService.isInCategoryTree({
+      categoryId: form.categoryId,
+      rootCategoryId: taxStore.profile.taxPaymentCategoryId,
+      categories: props.categories,
+    }),
+);
+
+const taxPaymentConceptOptions: {
+  value: TaxPaymentConcept | '';
+  label: string;
+}[] = [
+  { value: '', label: SunatHistoryService.conceptLabel(null) },
+  ...(
+    [
+      'FOURTH_CATEGORY_ADVANCE',
+      'ANNUAL_REGULARIZATION',
+      'FINE',
+      'OTHER',
+    ] as TaxPaymentConcept[]
+  ).map((concept) => ({
+    value: concept,
+    label: SunatHistoryService.conceptLabel(concept),
+  })),
+];
+
+const taxPaymentPeriodPlaceholder = computed(() => {
+  switch (form.taxPaymentConcept) {
+    case 'FOURTH_CATEGORY_ADVANCE':
+      return 'YYYY-MM';
+    case 'ANNUAL_REGULARIZATION':
+      return 'YYYY';
+    case 'FINE':
+    case 'OTHER':
+      return 'YYYY o YYYY-MM';
+    default:
+      return 'YYYY-MM';
+  }
+});
 
 function toggleDeductible(val: boolean | string | 'indeterminate') {
   if (val === true) {
@@ -303,12 +380,21 @@ const budgetAlert = computed(() => {
 });
 
 const isInitializing = ref(false);
+const profileRequested = ref(false);
 
 // Initialize default account or prefill editing transaction
 watch(
   () => [open.value, props.transaction, props.accounts],
   ([isOpen]) => {
     if (isOpen) {
+      if (
+        isSunatActive.value &&
+        authStore.user?.id &&
+        !profileRequested.value
+      ) {
+        profileRequested.value = true;
+        void taxStore.fetchProfile(authStore.user.id);
+      }
       isInitializing.value = true;
       if (props.transaction) {
         form.type = props.transaction.type;
@@ -331,6 +417,8 @@ watch(
         form.taxWithholdingAmount =
           props.transaction.taxWithholdingAmount ?? null;
         form.taxDeductionType = props.transaction.taxDeductionType || 'NONE';
+        form.taxPaymentConcept = props.transaction.taxPaymentConcept || '';
+        form.taxPaymentPeriod = props.transaction.taxPaymentPeriod || '';
       } else {
         resetForm();
       }
@@ -368,6 +456,8 @@ watch(
       form.taxDocumentType = 'NONE';
       form.taxDocumentNumber = '';
       form.taxWithholdingAmount = null;
+      form.taxPaymentConcept = '';
+      form.taxPaymentPeriod = '';
     }
   },
 );
@@ -488,6 +578,8 @@ function resetForm() {
   form.taxDocumentNumber = '';
   form.taxWithholdingAmount = null;
   form.taxDeductionType = 'NONE';
+  form.taxPaymentConcept = '';
+  form.taxPaymentPeriod = '';
   errorMessage.value = null;
   seedDailyVesRate();
 }
@@ -497,7 +589,7 @@ function handleClose() {
   open.value = false;
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   errorMessage.value = null;
 
   if (!form.accountId) {
@@ -521,8 +613,12 @@ function handleSubmit() {
         'La cuenta de destino debe ser diferente a la cuenta de origen.';
       return;
     }
-    if (isCrossCurrency.value && (!form.destinationAmount || form.destinationAmount <= 0)) {
-      errorMessage.value = 'El monto a recibir en la cuenta destino debe ser mayor a 0.';
+    if (
+      isCrossCurrency.value &&
+      (!form.destinationAmount || form.destinationAmount <= 0)
+    ) {
+      errorMessage.value =
+        'El monto a recibir en la cuenta destino debe ser mayor a 0.';
       return;
     }
   }
@@ -536,7 +632,15 @@ function handleSubmit() {
     return;
   }
 
-  isSubmitting.value = true;
+  if (showTaxPaymentFields.value) {
+    const concept = form.taxPaymentConcept || null;
+    const period = form.taxPaymentPeriod.trim();
+    const issue = SunatHistoryService.validatePaymentPeriod(concept, period);
+    if (issue) {
+      errorMessage.value = issue;
+      return;
+    }
+  }
 
   const transferAmounts = TransferAmountService.resolveSubmitAmounts({
     type: form.type,
@@ -566,43 +670,63 @@ function handleSubmit() {
 
   const isoDate = DateFormatter.toIsoString(form.date);
 
+  const categoryIdValue = form.categoryId
+    ? form.categoryId
+    : props.transaction?.id
+      ? null
+      : undefined;
+  const payload = {
+    type: form.type,
+    accountId: form.accountId,
+    destinationAccountId:
+      form.type === 'TRANSFER' ? form.destinationAccountId : undefined,
+    categoryId: categoryIdValue,
+    amount: Number(form.amount),
+    destinationAmount: destinationAmountValue,
+    exchangeRate: exchangeRateValue,
+    date: isoDate,
+    note: form.note.trim() || undefined,
+    taxCategory: form.taxCategory,
+    taxDocumentType: form.taxDocumentType,
+    taxDocumentNumber: form.taxDocumentNumber.trim() || undefined,
+    taxWithholdingAmount: form.taxWithholdingAmount
+      ? Number(form.taxWithholdingAmount)
+      : undefined,
+    taxDeductionType: form.taxDeductionType,
+    ...(showTaxPaymentFields.value
+      ? {
+          taxPaymentConcept: form.taxPaymentConcept || null,
+          taxPaymentPeriod: form.taxPaymentPeriod.trim() || null,
+        }
+      : {}),
+  };
+
+  const userId = authStore.user?.id;
+  if (!userId) {
+    // Without a session the modal keeps its event-based contract for callers
+    // that perform the persistence; with a session it awaits the API so a 400
+    // can be shown in the modal error state.
+    if (props.transaction?.id) {
+      emit('updated', props.transaction.id, payload);
+    } else {
+      emit('created', payload);
+    }
+    resetForm();
+    open.value = false;
+    return;
+  }
+
+  isSubmitting.value = true;
   try {
     if (props.transaction?.id) {
-      emit('updated', props.transaction.id, {
-        type: form.type,
-        accountId: form.accountId,
-        destinationAccountId:
-          form.type === 'TRANSFER' ? form.destinationAccountId : undefined,
-        categoryId: form.categoryId ? form.categoryId : null,
-        amount: Number(form.amount),
-        destinationAmount: destinationAmountValue,
-        exchangeRate: exchangeRateValue,
-        date: isoDate,
-        note: form.note.trim() || undefined,
-        taxCategory: form.taxCategory,
-        taxDocumentType: form.taxDocumentType,
-        taxDocumentNumber: form.taxDocumentNumber.trim() || undefined,
-        taxWithholdingAmount: form.taxWithholdingAmount ? Number(form.taxWithholdingAmount) : undefined,
-        taxDeductionType: form.taxDeductionType,
-      });
+      await transactionStore.updateTransaction(props.transaction.id, payload);
+      emit('updated', props.transaction.id, payload);
     } else {
-      emit('created', {
-        type: form.type,
-        accountId: form.accountId,
-        destinationAccountId:
-          form.type === 'TRANSFER' ? form.destinationAccountId : undefined,
-        categoryId: form.categoryId || undefined,
-        amount: Number(form.amount),
-        destinationAmount: destinationAmountValue,
-        exchangeRate: exchangeRateValue,
-        date: isoDate,
-        note: form.note.trim() || undefined,
-        taxCategory: form.taxCategory,
-        taxDocumentType: form.taxDocumentType,
-        taxDocumentNumber: form.taxDocumentNumber.trim() || undefined,
-        taxWithholdingAmount: form.taxWithholdingAmount ? Number(form.taxWithholdingAmount) : undefined,
-        taxDeductionType: form.taxDeductionType,
+      await transactionStore.createTransaction({
+        ...payload,
+        userId,
       });
+      emit('created', payload);
     }
     resetForm();
     open.value = false;
@@ -625,6 +749,7 @@ function handleSubmit() {
       <form class="space-y-4" @submit.prevent="handleSubmit">
         <div
           v-if="errorMessage"
+          data-testid="transaction-form-error"
           class="rounded-lg bg-red-950/50 p-3 text-sm text-red-400 border border-red-800"
         >
           {{ errorMessage }}
@@ -770,7 +895,9 @@ function handleSubmit() {
                   class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30"
                 >
                   {{ selectedDestinationAccount.currency }} ({{
-                    CurrencyFormatter.getSymbol(selectedDestinationAccount.currency)
+                    CurrencyFormatter.getSymbol(
+                      selectedDestinationAccount.currency,
+                    )
                   }})
                 </span>
               </div>
@@ -792,7 +919,10 @@ function handleSubmit() {
             class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400"
           >
             <div class="flex items-center gap-1.5">
-              <UIcon name="i-heroicons-arrows-right-left" class="w-4 h-4 text-sky-400" />
+              <UIcon
+                name="i-heroicons-arrows-right-left"
+                class="w-4 h-4 text-sky-400"
+              />
               <span>
                 Tipo de cambio:
                 <strong class="text-slate-200">
@@ -800,7 +930,13 @@ function handleSubmit() {
                   {{
                     form.exchangeRate
                       ? form.exchangeRate.toFixed(4)
-                      : (rateStore.convert(1, selectedAccount.currency, selectedDestinationAccount.currency)).toFixed(4)
+                      : rateStore
+                          .convert(
+                            1,
+                            selectedAccount.currency,
+                            selectedDestinationAccount.currency,
+                          )
+                          .toFixed(4)
                   }}
                   {{ selectedDestinationAccount.currency }}
                 </strong>
@@ -848,9 +984,15 @@ function handleSubmit() {
             class="space-y-2 p-3 rounded-xl bg-slate-900/60 border border-slate-800"
           >
             <div class="flex items-center justify-between">
-              <label class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
-                <UIcon name="i-heroicons-arrows-right-left" class="w-4 h-4 text-emerald-400" />
-                Tasa de cambio del día (VES/USD) <span class="text-red-400">*</span>
+              <label
+                class="text-xs font-medium text-slate-300 flex items-center gap-1.5"
+              >
+                <UIcon
+                  name="i-heroicons-arrows-right-left"
+                  class="w-4 h-4 text-emerald-400"
+                />
+                Tasa de cambio del día (VES/USD)
+                <span class="text-red-400">*</span>
               </label>
               <span
                 v-if="liveUsdEquivalent"
@@ -901,10 +1043,35 @@ function handleSubmit() {
               <p class="font-bold">{{ budgetAlert.message }}</p>
               <p class="text-[10px] opacity-80">
                 {{ budgetAlert.budgetName }}:
-                {{ CurrencyFormatter.format(budgetAlert.currentSpent, budgetAlert.budgetCurrency) }} gastados +
-                {{ CurrencyFormatter.format(Math.round((budgetAlert.newSpent - budgetAlert.currentSpent) * 100) / 100, budgetAlert.budgetCurrency) }} nuevo =
-                {{ CurrencyFormatter.format(budgetAlert.newSpent, budgetAlert.budgetCurrency) }} /
-                {{ CurrencyFormatter.format(budgetAlert.categoryLimit, budgetAlert.budgetCurrency) }}
+                {{
+                  CurrencyFormatter.format(
+                    budgetAlert.currentSpent,
+                    budgetAlert.budgetCurrency,
+                  )
+                }}
+                gastados +
+                {{
+                  CurrencyFormatter.format(
+                    Math.round(
+                      (budgetAlert.newSpent - budgetAlert.currentSpent) * 100,
+                    ) / 100,
+                    budgetAlert.budgetCurrency,
+                  )
+                }}
+                nuevo =
+                {{
+                  CurrencyFormatter.format(
+                    budgetAlert.newSpent,
+                    budgetAlert.budgetCurrency,
+                  )
+                }}
+                /
+                {{
+                  CurrencyFormatter.format(
+                    budgetAlert.categoryLimit,
+                    budgetAlert.budgetCurrency,
+                  )
+                }}
               </p>
             </div>
           </div>
@@ -914,11 +1081,7 @@ function handleSubmit() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
             <label class="text-sm font-medium text-slate-200">Fecha</label>
-            <UInput
-              v-model="form.date"
-              type="date"
-              class="w-full"
-            />
+            <UInput v-model="form.date" type="date" class="w-full" />
           </div>
 
           <div class="space-y-1.5">
@@ -935,13 +1098,19 @@ function handleSubmit() {
 
         <!-- Tax Metadata Section (SUNAT / Impuestos) -->
         <div
-          v-if="form.type !== 'TRANSFER' && authStore.user?.taxProfileEnabled && authStore.user?.taxCountry === 'PE'"
+          v-if="
+            form.type !== 'TRANSFER' &&
+            authStore.user?.taxProfileEnabled &&
+            authStore.user?.taxCountry === 'PE'
+          "
           class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0f1523]/60 space-y-3"
         >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <UIcon name="i-heroicons-scale" class="w-4 h-4 text-sky-400" />
-              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+              <span
+                class="text-xs font-bold text-slate-800 dark:text-slate-200"
+              >
                 Información Tributaria (SUNAT)
               </span>
             </div>
@@ -995,7 +1164,9 @@ function handleSubmit() {
               class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"
             >
               <div class="space-y-1">
-                <label class="text-[11px] font-semibold text-slate-300">N° Recibo por Honorarios</label>
+                <label class="text-[11px] font-semibold text-slate-300"
+                  >N° Recibo por Honorarios</label
+                >
                 <UInput
                   v-model="form.taxDocumentNumber"
                   placeholder="Ej: E001-45"
@@ -1003,7 +1174,9 @@ function handleSubmit() {
                 />
               </div>
               <div class="space-y-1">
-                <label class="text-[11px] font-semibold text-slate-300">Retención 8% (PEN)</label>
+                <label class="text-[11px] font-semibold text-slate-300"
+                  >Retención 8% (PEN)</label
+                >
                 <UInput
                   v-model.number="form.taxWithholdingAmount"
                   type="number"
@@ -1031,7 +1204,9 @@ function handleSubmit() {
               class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"
             >
               <div class="space-y-1">
-                <label class="text-[11px] font-semibold text-slate-300">Tipo de Gasto Deducible</label>
+                <label class="text-[11px] font-semibold text-slate-300"
+                  >Tipo de Gasto Deducible</label
+                >
                 <USelect
                   v-model="form.taxDeductionType"
                   :items="taxDeductionOptions"
@@ -1041,13 +1216,74 @@ function handleSubmit() {
               </div>
 
               <div class="space-y-1">
-                <label class="text-[11px] font-semibold text-slate-300">N° Comprobante / Factura / Boleta</label>
+                <label class="text-[11px] font-semibold text-slate-300"
+                  >N° Comprobante / Factura / Boleta</label
+                >
                 <UInput
                   v-model="form.taxDocumentNumber"
                   placeholder="Ej: F001-00234 o B001-12"
                   class="w-full"
                 />
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUNAT Payment Concept and Period (D6): only inside the payment category subtree -->
+        <div
+          v-if="form.type !== 'TRANSFER' && showTaxPaymentFields"
+          data-testid="transaction-tax-payment-fields"
+          class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0f1523]/60 space-y-3"
+        >
+          <div class="flex items-center gap-2">
+            <UIcon
+              name="i-heroicons-receipt-percent"
+              class="w-4 h-4 text-sky-400"
+            />
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+              Pago a SUNAT
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label
+                for="transaction-tax-payment-concept"
+                class="text-[11px] font-semibold text-slate-300"
+              >
+                Concepto de pago SUNAT
+              </label>
+              <select
+                id="transaction-tax-payment-concept"
+                v-model="form.taxPaymentConcept"
+                data-testid="transaction-tax-payment-concept"
+                class="w-full px-3 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
+              >
+                <option
+                  v-for="option in taxPaymentConceptOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label
+                for="transaction-tax-payment-period"
+                class="text-[11px] font-semibold text-slate-300"
+              >
+                Período
+              </label>
+              <input
+                id="transaction-tax-payment-period"
+                v-model="form.taxPaymentPeriod"
+                data-testid="transaction-tax-payment-period"
+                type="text"
+                :placeholder="taxPaymentPeriodPlaceholder"
+                class="w-full px-3 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
+              />
             </div>
           </div>
         </div>

@@ -82,7 +82,7 @@ bun run format     # Prettier over src/
   your base currency. A category's planned amount is the larger of its budget and the
   subscriptions due that month (warned when the subscriptions exceed it), uncategorized
   subscriptions keep their own line, and the free amount for the unforeseen (`Libre para
-  imprevistos`, or `Déficit del mes` when negative) equals expected income minus fixed and
+imprevistos`, or `Déficit del mes` when negative) equals expected income minus fixed and
   budgeted expenses, loan installments and planned savings. The month selector opens on the
   current month and only moves forward. `Pagos de tarjetas` is an informational reminder labelled
   `Ya contado en tus categorías`: card purchases count once in their category and the estimated
@@ -95,11 +95,18 @@ bun run format     # Prettier over src/
   Charges can be paid in another currency or debited from a different account.
 - **Recurring income (`/ingresos-recurrentes`)**: the income side of the monthly plan. Each
   row declares an account, an optional category (only `Category.type = 'INCOME'` categories are
-  offered), a fixed or estimated amount, a currency, a recurrence and the next receipt date, and
-  is reachable from the desktop sidebar and the mobile "Más" sheet next to Suscripciones
-  ("Registrar cobro" creates the linked INCOME transaction through
-  `POST /recurring-incomes/:id/receive`, advances the due date and refreshes accounts and
-  transactions). The view is also the first client of Guilliman's `recurring_incomes` table.
+  offered), a fixed or estimated amount, a currency, a recurrence, the next receipt date and —
+  only for users whose SUNAT profile is active in Peru (`taxProfileEnabled === true` and
+  `taxCountry === 'PE'`) — a SUNAT regime (`Sin régimen` / `4ta categoría` / `5ta categoría`,
+  prefilled from the category and editable), and is reachable from the desktop sidebar and the
+  mobile "Más" sheet next to Suscripciones. "Registrar cobro" creates the linked INCOME
+  transaction through `POST /recurring-incomes/:id/receive`, advances the due date and refreshes
+  accounts and transactions; for 4th-category income of an active SUNAT profile it suggests the
+  editable 8% withholding on the PEN-equivalent amount (strict S/ 1,500 threshold) plus an
+  optional RHE number. Editing an income offers `Aplicar a cobros de este año` to update this
+  year's linked receipts after confirmation. Users without an active SUNAT profile in Peru see
+  none of these fields or actions and their payloads omit the SUNAT fields. The view is also the
+  first client of Guilliman's `recurring_incomes` table.
 - **Movement templates (`/plantillas`)**: each user saves their repeated movements —expense,
   income or a transfer between two of their own accounts— with account, category and optional
   amount. Quick add lists them by recent use; tapping one prefills type, accounts, category, note
@@ -127,7 +134,13 @@ bun run format     # Prettier over src/
   (independent workers issuing receipts and employees on payroll). Automatic 20% deduction in 4th
   category, the legal 7 UIT deduction, tracking of deductible expenses up to 3 UIT (restaurants,
   hotels, rent, professional services), progressive brackets from 8% to 30%, and the 8% withholdings
-  applied against the balance due or in your favor. See
+  applied against the balance due or in your favor. For a profile active in Peru
+  (`taxProfileEnabled === true` and `taxCountry === 'PE'`) the profile links a
+  `Categoría de pagos a SUNAT` whose subtree feeds `Historial SUNAT` (monthly 4th-category income, issued RHE,
+  withholdings, obligation status, due date and payments), `Regularización anual y otros pagos`,
+  `Próximos vencimientos` and the `Estimación al cierre del año` forecast card; movements in that
+  subtree can carry a SUNAT payment concept and period. Any other user keeps the previous tax
+  module untouched and Tique neither renders these additions nor requests `/tax/history`. See
   [docs/SUNAT_TAX_ARCHITECTURE_GUIDE.md](docs/SUNAT_TAX_ARCHITECTURE_GUIDE.md).
 - **Integrations & MCP tokens (`/integraciones`, ADMIN only)**: an administrator creates, lists and
   revokes the long-lived MCP access tokens that let external agents read their own finances through

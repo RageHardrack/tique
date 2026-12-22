@@ -1,5 +1,8 @@
 import type { RecurrenceFrequency } from './Subscription';
 
+export type RecurringIncomeTaxCategory =
+  'NONE' | 'FOURTH_CATEGORY_INCOME' | 'FIFTH_CATEGORY_INCOME';
+
 /**
  * Recurring income is its own entity (D1): it mirrors `Subscription` with the
  * amount kind flag (D2) and links the receipts it creates (D5).
@@ -17,6 +20,7 @@ export interface RecurringIncome {
   customIntervalDays?: number | null;
   nextDueDate: string;
   isActive: boolean;
+  taxCategory?: RecurringIncomeTaxCategory;
   createdAt: string;
   updatedAt: string;
 }
@@ -32,6 +36,7 @@ export interface RecurringIncomeInput {
   frequency: RecurrenceFrequency;
   customIntervalDays?: number | null;
   nextDueDate: string;
+  taxCategory?: RecurringIncomeTaxCategory;
 }
 
 /** `ReceiveDto`: FX is resolved server-side, so no destination amount here. */
@@ -41,9 +46,15 @@ export interface ReceiveRecurringIncomeInput {
   exchangeRate?: number;
   accountId?: string;
   note?: string;
+  taxWithholdingAmount?: number;
+  taxDocumentNumber?: string;
 }
 
 export interface ReceiveRecurringIncomeResult {
   transactionId: string;
   recurringIncome: RecurringIncome;
+}
+
+export interface ApplyTaxCategoryResult {
+  updated: number;
 }

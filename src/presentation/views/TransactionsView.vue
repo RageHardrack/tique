@@ -4,11 +4,11 @@ import { onMounted } from 'vue';
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
 import { useAccountStore } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import type { TransactionType } from '../../core/entities/Transaction';
-import { useConfirm } from '../composables/useConfirm';
 import TransactionsSection from '../components/transactions/TransactionsSection.vue';
 
 const authStore = useAuthStore();
@@ -28,40 +28,13 @@ onMounted(async () => {
   }
 });
 
-async function handleCreate(payload: {
-  type: TransactionType;
-  accountId: string;
-  destinationAccountId?: string;
-  categoryId?: string | null;
-  amount: number;
-  destinationAmount?: number;
-  exchangeRate?: number;
-  date: string;
-  note?: string;
-}) {
-  if (!authStore.user?.id) return;
-  await transactionStore.createTransaction({
-    ...payload,
-    userId: authStore.user.id,
-  });
-  await accountStore.fetchAccounts(authStore.user.id);
+async function handleCreate() {
+  if (authStore.user?.id) {
+    await accountStore.fetchAccounts(authStore.user.id);
+  }
 }
 
-async function handleUpdate(
-  id: string,
-  payload: {
-    type: TransactionType;
-    accountId: string;
-    destinationAccountId?: string;
-    categoryId?: string | null;
-    amount: number;
-    destinationAmount?: number;
-    exchangeRate?: number;
-    date: string;
-    note?: string;
-  },
-) {
-  await transactionStore.updateTransaction(id, payload);
+async function handleUpdate() {
   if (authStore.user?.id) {
     await accountStore.fetchAccounts(authStore.user.id);
   }
@@ -70,7 +43,8 @@ async function handleUpdate(
 async function handleDelete(id: string) {
   const confirmed = await confirmDialog({
     title: 'Eliminar movimiento',
-    message: '¿Estás seguro de que deseas eliminar este movimiento? El saldo de la cuenta será reajustado.',
+    message:
+      '¿Estás seguro de que deseas eliminar este movimiento? El saldo de la cuenta será reajustado.',
     confirmText: 'Eliminar',
     variant: 'danger',
   });

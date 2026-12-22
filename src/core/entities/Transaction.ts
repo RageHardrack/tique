@@ -1,4 +1,9 @@
-import type { TaxCategory, TaxDeductionType, TaxDocumentType } from './Tax';
+import type {
+  TaxCategory,
+  TaxDeductionType,
+  TaxDocumentType,
+  TaxPaymentConcept,
+} from './Tax';
 
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
 
@@ -20,6 +25,8 @@ export interface Transaction {
   taxDocumentNumber?: string | null;
   taxWithholdingAmount?: number | null;
   taxDeductionType?: TaxDeductionType;
+  taxPaymentConcept?: TaxPaymentConcept | null;
+  taxPaymentPeriod?: string | null;
   createdAt: string;
   updatedAt: string;
 }

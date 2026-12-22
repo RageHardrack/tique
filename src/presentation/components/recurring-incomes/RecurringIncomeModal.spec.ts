@@ -121,6 +121,9 @@ describe('RecurringIncomeModal.vue', () => {
     expect(
       Object.keys(wrapper.emitted('create')![0][0] as object),
     ).not.toContain('userId');
+    expect(
+      Object.keys(wrapper.emitted('create')![0][0] as object),
+    ).not.toContain('taxCategory');
   });
 
   it('marks the amount as estimated and omits the category when Sin categoría is chosen (D2)', async () => {

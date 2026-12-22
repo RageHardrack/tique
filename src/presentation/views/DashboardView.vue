@@ -13,6 +13,7 @@ import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
 import { useSubscriptionStore } from '../store/subscriptions';
 import { useExchangeRateStore } from '../store/exchange-rates';
+import type { Subscription } from '../../core/entities/Subscription';
 import { ReminderService } from '../../core/services/ReminderService';
 import type { TransactionType } from '../../core/entities/Transaction';
 import { AnalyticsService } from '../../core/services/AnalyticsService';
@@ -21,9 +22,8 @@ import TransactionItem from '../components/transactions/TransactionItem.vue';
 import CategoryDonutChart from '../components/analytics/CategoryDonutChart.vue';
 import CashflowSummaryCard from '../components/analytics/CashflowSummaryCard.vue';
 import UrgentRemindersBanner from '../components/dashboard/UrgentRemindersBanner.vue';
-import CreateTransactionModal from '../components/transactions/CreateTransactionModal.vue';
 import PaySubscriptionModal from '../components/subscriptions/PaySubscriptionModal.vue';
-import type { Subscription } from '../../core/entities/Subscription';
+import CreateTransactionModal from '../components/transactions/CreateTransactionModal.vue';
 
 const authStore = useAuthStore();
 const accountStore = useAccountStore();
@@ -267,40 +267,13 @@ function handleEditTx(tx: any) {
   isCreateTxModalOpen.value = true;
 }
 
-async function handleCreateTx(payload: {
-  type: TransactionType;
-  accountId: string;
-  destinationAccountId?: string;
-  categoryId?: string | null;
-  amount: number;
-  destinationAmount?: number;
-  exchangeRate?: number;
-  date: string;
-  note?: string;
-}) {
-  if (!authStore.user?.id) return;
-  await transactionStore.createTransaction({
-    ...payload,
-    userId: authStore.user.id,
-  });
-  await accountStore.fetchAccounts(authStore.user.id);
+async function handleCreateTx() {
+  if (authStore.user?.id) {
+    await accountStore.fetchAccounts(authStore.user.id);
+  }
 }
 
-async function handleUpdateTx(
-  id: string,
-  payload: {
-    type: TransactionType;
-    accountId: string;
-    destinationAccountId?: string;
-    categoryId?: string | null;
-    amount: number;
-    destinationAmount?: number;
-    exchangeRate?: number;
-    date: string;
-    note?: string;
-  },
-) {
-  await transactionStore.updateTransaction(id, payload);
+async function handleUpdateTx() {
   if (authStore.user?.id) {
     await accountStore.fetchAccounts(authStore.user.id);
   }
@@ -351,7 +324,9 @@ const isPayModalOpen = ref(false);
 const subscriptionToPay = ref<Subscription | null>(null);
 
 function handlePaySubscription(subscriptionId: string) {
-  const sub = subscriptionStore.subscriptions.find((s) => s.id === subscriptionId);
+  const sub = subscriptionStore.subscriptions.find(
+    (s) => s.id === subscriptionId,
+  );
   if (!sub) return;
   subscriptionToPay.value = sub;
   isPayModalOpen.value = true;

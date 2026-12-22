@@ -60,13 +60,22 @@ async function handleConfirmReceive(payload: {
   receivedAmount?: number;
   accountId?: string;
   note?: string;
+  taxWithholdingAmount?: number;
+  taxDocumentNumber?: string;
 }) {
-  await recurringIncomeStore.receiveRecurringIncome(payload.id, {
+  const input = {
     receiptDate: payload.receiptDate,
     receivedAmount: payload.receivedAmount,
     accountId: payload.accountId,
     note: payload.note,
-  });
+  };
+  if (payload.taxWithholdingAmount !== undefined) {
+    input['taxWithholdingAmount'] = payload.taxWithholdingAmount;
+  }
+  if (payload.taxDocumentNumber !== undefined) {
+    input['taxDocumentNumber'] = payload.taxDocumentNumber;
+  }
+  await recurringIncomeStore.receiveRecurringIncome(payload.id, input);
   if (authStore.user?.id) {
     await Promise.all([
       accountStore.fetchAccounts(authStore.user.id),
