@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- **SUNAT regime on recurring income**: each recurring income now stores its SUNAT regime
+  (`Sin régimen`, `4ta categoría`, `5ta categoría`), inherited from the chosen category and
+  editable in the form. `Registrar cobro` suggests the 8% withholding (editable, evaluated on the
+  PEN-equivalent of the received amount with a strict S/ 1,500 threshold) and an optional RHE
+  number for 4th-category income, while 5th-category and `Sin régimen` receipts send neither
+  field. Edit mode adds `Aplicar a cobros de este año`, which asks for confirmation with the
+  number of current-year linked receipts and updates them through the new apply endpoint.
+- **SUNAT payment history in `/impuestos`**: the tax profile links a `Categoría de pagos a SUNAT`
+  whose whole subtree feeds the new `Historial SUNAT` monthly table (4th-category income, issued
+  RHE, withholdings, obligation status, due date and payments), the `Regularización anual y otros
+  pagos` section and `Próximos vencimientos`. The view also renders the `Estimación al cierre del
+  año` card when Guilliman's projection includes `yearEndForecast`. Movements in the payment
+  category (or its descendants) can be classified with `Concepto de pago SUNAT` and `Período`.
+
+### Changed
+
+- **SUNAT withholding suggestion**: the 8% suggestion for non-PEN accounts now converts the
+  receipt amount to its PEN-equivalent before applying the S/ 1,500 threshold, instead of
+  comparing the raw account-currency amount. PEN behavior is unchanged.
+
 ## [0.11.0] - 2026-12-21
 
 ### Added

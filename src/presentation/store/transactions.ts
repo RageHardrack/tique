@@ -11,6 +11,7 @@ import type {
   TaxCategory,
   TaxDeductionType,
   TaxDocumentType,
+  TaxPaymentConcept,
 } from '../../core/entities/Tax';
 
 export interface CreateTransactionInput {
@@ -29,6 +30,8 @@ export interface CreateTransactionInput {
   taxDocumentNumber?: string;
   taxWithholdingAmount?: number | null;
   taxDeductionType?: TaxDeductionType;
+  taxPaymentConcept?: TaxPaymentConcept | null;
+  taxPaymentPeriod?: string | null;
 }
 
 export const useTransactionStore = defineStore('transactions', () => {

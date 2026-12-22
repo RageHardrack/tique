@@ -117,6 +117,7 @@ describe('RecurringIncomeModal.vue', () => {
       frequency: 'MONTHLY',
       customIntervalDays: null,
       nextDueDate: '2026-12-01',
+      taxCategory: 'NONE',
     });
     expect(
       Object.keys(wrapper.emitted('create')![0][0] as object),
@@ -223,6 +224,7 @@ describe('RecurringIncomeModal.vue', () => {
         frequency: 'MONTHLY',
         customIntervalDays: null,
         nextDueDate: '2026-12-01',
+        taxCategory: 'NONE',
       },
     ]);
   });
