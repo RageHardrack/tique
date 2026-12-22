@@ -172,6 +172,8 @@ describe('RecurringIncomeModal.vue — SUNAT regime and apply (criteria 42, 43)'
       role: 'USER',
       timezone: 'UTC',
       createdAt: '',
+      taxCountry: 'PE',
+      taxProfileEnabled: true,
     };
   });
 

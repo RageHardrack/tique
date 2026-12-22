@@ -139,6 +139,16 @@ describe('ReceiveRecurringIncomeModal.vue — 4ta withholding and RHE (criterion
     rateStore.rates = { USD: 1, PEN: 3.75, VES: 790 };
     const auth = useAuthStore();
     auth.accessToken = 'token-1';
+    auth.user = {
+      id: 'u1',
+      email: 'd@l.local',
+      name: 'Daniel',
+      role: 'USER',
+      timezone: 'UTC',
+      createdAt: '',
+      taxCountry: 'PE',
+      taxProfileEnabled: true,
+    };
   });
 
   it('shows the 4ta withholding suggestion and RHE field with the exact copy', async () => {

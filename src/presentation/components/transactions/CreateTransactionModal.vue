@@ -12,6 +12,7 @@ import { useExchangeRateStore } from '../../store/exchange-rates';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { BudgetAlertService } from '../../../core/services/BudgetAlertService';
+import { SunatProfilePolicy } from '../../../core/services/SunatProfilePolicy';
 import { SunatHistoryService } from '../../../core/services/SunatHistoryService';
 import { TaxWithholdingService } from '../../../core/services/TaxWithholdingService';
 import { TransferAmountService } from '../../../core/services/TransferAmountService';
@@ -242,9 +243,22 @@ function handleDestinationAmountInput() {
   followsOfficialRate.value = false;
 }
 
-// Shared 8% withholding rule (D10): the selected account's currency is
-// converted to its PEN-equivalent before applying the strict S/ 1,500 threshold.
+const isSunatActive = computed(() =>
+  SunatProfilePolicy.isActive(authStore.user),
+);
+
+// Shared 8% withholding rule (D10) only for active SUNAT profiles; other users
+// keep the pre-feature raw-account-currency suggestion.
 function calculateWithholding() {
+  if (!isSunatActive.value) {
+    if (form.amount && Number(form.amount) > 1500) {
+      form.taxWithholdingAmount =
+        Math.round(Number(form.amount) * 0.08 * 100) / 100;
+    } else {
+      form.taxWithholdingAmount = 0;
+    }
+    return;
+  }
   const currency = selectedAccount.value?.currency || 'PEN';
   form.taxWithholdingAmount = TaxWithholdingService.suggestForReceipt({
     amount: Number(form.amount || 0),
@@ -259,12 +273,14 @@ function handleSelectFourthCategory() {
   calculateWithholding();
 }
 
-const showTaxPaymentFields = computed(() =>
-  SunatHistoryService.isInCategoryTree({
-    categoryId: form.categoryId,
-    rootCategoryId: taxStore.profile.taxPaymentCategoryId,
-    categories: props.categories,
-  }),
+const showTaxPaymentFields = computed(
+  () =>
+    isSunatActive.value &&
+    SunatHistoryService.isInCategoryTree({
+      categoryId: form.categoryId,
+      rootCategoryId: taxStore.profile.taxPaymentCategoryId,
+      categories: props.categories,
+    }),
 );
 
 const taxPaymentConceptOptions: {
@@ -371,7 +387,11 @@ watch(
   () => [open.value, props.transaction, props.accounts],
   ([isOpen]) => {
     if (isOpen) {
-      if (authStore.user?.id && !profileRequested.value) {
+      if (
+        isSunatActive.value &&
+        authStore.user?.id &&
+        !profileRequested.value
+      ) {
         profileRequested.value = true;
         void taxStore.fetchProfile(authStore.user.id);
       }
@@ -650,12 +670,17 @@ async function handleSubmit() {
 
   const isoDate = DateFormatter.toIsoString(form.date);
 
+  const categoryIdValue = form.categoryId
+    ? form.categoryId
+    : props.transaction?.id
+      ? null
+      : undefined;
   const payload = {
     type: form.type,
     accountId: form.accountId,
     destinationAccountId:
       form.type === 'TRANSFER' ? form.destinationAccountId : undefined,
-    categoryId: form.categoryId ? form.categoryId : null,
+    categoryId: categoryIdValue,
     amount: Number(form.amount),
     destinationAmount: destinationAmountValue,
     exchangeRate: exchangeRateValue,

@@ -225,6 +225,7 @@ function setupAuth() {
 function setupDefaultMocks(
   options: {
     enabled?: boolean;
+    taxCountry?: string;
     paymentCategoryId?: string | null;
     forecast?: unknown;
     history?: TaxHistoryResult;
@@ -232,6 +233,7 @@ function setupDefaultMocks(
 ) {
   const {
     enabled = true,
+    taxCountry = 'PE',
     paymentCategoryId = 'cat-sunat',
     forecast: yearEndForecast = forecast,
     history = makeHistory(),
@@ -239,7 +241,7 @@ function setupDefaultMocks(
 
   vi.mocked(TaxApiClient.getProfile).mockResolvedValue({
     taxProfileEnabled: enabled,
-    taxCountry: 'PE',
+    taxCountry,
     taxRuc: '15548932014',
     taxPaymentCategoryId: paymentCategoryId,
   });
@@ -460,5 +462,52 @@ describe('TaxView.vue — profile, forecast, history and due dates (criteria 45,
       expect.objectContaining({ taxProfileEnabled: true }),
       'token-1',
     );
+  });
+
+  it('does not fetch history or show additions when the profile is disabled', async () => {
+    setupDefaultMocks({ enabled: false });
+    await mountView();
+
+    expect(TaxApiClient.getHistory).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Activar Módulo Tributario');
+    expect(document.body.textContent).not.toContain(
+      'Categoría de pagos a SUNAT',
+    );
+    expect(document.body.textContent).not.toContain('Historial SUNAT');
+    expect(document.body.textContent).not.toContain(
+      'Estimación al cierre del año',
+    );
+    expect(document.body.textContent).not.toContain('Próximos vencimientos');
+  });
+
+  it('hides every addition and skips history for an enabled profile outside Peru', async () => {
+    setupDefaultMocks({ taxCountry: 'VE' });
+    await mountView();
+
+    expect(TaxApiClient.getHistory).not.toHaveBeenCalled();
+    expect(
+      vi
+        .mocked(ApiClient.get)
+        .mock.calls.filter((call) => String(call[0]).startsWith('/categories'))
+        .length,
+    ).toBe(0);
+
+    // Pre-existing active dashboard still renders.
+    expect(document.body.textContent).toContain('Ingresos Totales (Bruto)');
+    expect(document.body.textContent).toContain(
+      'Escala Progresiva Acumulativa (Cálculo por Tramos)',
+    );
+
+    expect(document.body.textContent).not.toContain(
+      'Categoría de pagos a SUNAT',
+    );
+    expect(document.body.textContent).not.toContain(
+      'Estimación al cierre del año',
+    );
+    expect(document.body.textContent).not.toContain('Historial SUNAT');
+    expect(document.body.textContent).not.toContain(
+      'Regularización anual y otros pagos',
+    );
+    expect(document.body.textContent).not.toContain('Próximos vencimientos');
   });
 });

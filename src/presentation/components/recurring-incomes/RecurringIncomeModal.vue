@@ -9,18 +9,19 @@ import type { Category } from '../../../core/entities/Category';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import { useRecurringIncomeStore } from '../../store/recurring-incomes';
 import type { RecurrenceFrequency } from '../../../core/entities/Subscription';
+import { SunatProfilePolicy } from '../../../core/services/SunatProfilePolicy';
 import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
 import { SunatHistoryService } from '../../../core/services/SunatHistoryService';
 import { TaxWithholdingService } from '../../../core/services/TaxWithholdingService';
-import {
-  LIMA_TIME_ZONE,
-  ZonedCalendar,
-} from '../../../core/services/ZonedCalendar';
 import type {
   Account,
   SupportedCurrency,
 } from '../../../core/entities/Account';
 import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
+import {
+  LIMA_TIME_ZONE,
+  ZonedCalendar,
+} from '../../../core/services/ZonedCalendar';
 import type {
   RecurringIncomeTaxCategory,
   RecurringIncome,
@@ -107,6 +108,9 @@ const form = reactive<{
 const errors = ref<string[]>([]);
 const isApplying = ref(false);
 const applyMessage = ref<string | null>(null);
+const isSunatActive = computed(() =>
+  SunatProfilePolicy.isActive(authStore.user),
+);
 
 const incomeCategories = computed(() =>
   RecurringIncomeService.filterIncomeCategories(props.categories),
@@ -156,6 +160,7 @@ function currentLimaFiscalYear(): number {
 }
 
 async function handleApplyTaxCategory() {
+  if (!isSunatActive.value) return;
   if (!props.income?.id || !authStore.user?.id) return;
 
   // A direct visit may not have loaded the movements yet: load them before
@@ -209,7 +214,7 @@ function buildInput(): RecurringIncomeInput {
   const customIntervalDays =
     form.frequency === 'CUSTOM' && rawDays !== '' ? Number(rawDays) : null;
 
-  return {
+  const input: RecurringIncomeInput = {
     accountId: form.accountId,
     categoryId: form.categoryId || null,
     name: form.name.trim(),
@@ -219,8 +224,11 @@ function buildInput(): RecurringIncomeInput {
     frequency: form.frequency,
     customIntervalDays,
     nextDueDate: form.nextDueDate,
-    taxCategory: form.taxCategory,
   };
+  if (isSunatActive.value) {
+    input.taxCategory = form.taxCategory;
+  }
+  return input;
 }
 
 function handleSubmit() {
@@ -373,7 +381,7 @@ function handleSubmit() {
             </div>
           </div>
 
-          <div class="space-y-1">
+          <div v-if="isSunatActive" class="space-y-1">
             <label
               for="recurring-income-regime"
               class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
@@ -400,7 +408,7 @@ function handleSubmit() {
           </div>
 
           <div
-            v-if="income?.id && authStore.user?.id"
+            v-if="isSunatActive && income?.id && authStore.user?.id"
             class="space-y-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#0f1523]/60"
           >
             <button

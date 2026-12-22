@@ -22,9 +22,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- **SUNAT-only gating**: every SUNAT addition of this release (the recurring-income regime and
+  `Aplicar a cobros de este año`, the receipt withholding/RHE fields, the movement payment
+  concept and period, `Historial SUNAT`, `Próximos vencimientos`, the year-end forecast, the
+  payment category picker and the 8% PEN-equivalent withholding suggestion) applies only when
+  the signed-in user has `taxProfileEnabled === true` and `taxCountry === 'PE'`. Any other user
+  keeps the previous modals and request payloads, and no `/tax/history` request is made.
 - **SUNAT withholding suggestion**: the 8% suggestion for non-PEN accounts now converts the
   receipt amount to its PEN-equivalent before applying the S/ 1,500 threshold, instead of
   comparing the raw account-currency amount. PEN behavior is unchanged.
+
+### Fixed
+
+- Fix the missing Integraciones navigation icon (replaced the non-existent `i-heroicons-plug` with `i-heroicons-puzzle-piece` on desktop and mobile navigation).
 
 ## [0.11.0] - 2026-12-21
 

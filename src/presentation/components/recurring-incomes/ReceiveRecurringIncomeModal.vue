@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 
+import { useAuthStore } from '../../store/auth';
 import type { Account } from '../../../core/entities/Account';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import { useRecurringIncomeStore } from '../../store/recurring-incomes';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { RecurringIncome } from '../../../core/entities/RecurringIncome';
+import { SunatProfilePolicy } from '../../../core/services/SunatProfilePolicy';
 import { TaxWithholdingService } from '../../../core/services/TaxWithholdingService';
 import { RecurringIncomeService } from '../../../core/services/RecurringIncomeService';
 
@@ -39,6 +41,7 @@ const isOpen = computed({
   set: (value) => emit('update:open', value),
 });
 
+const authStore = useAuthStore();
 const rateStore = useExchangeRateStore();
 const recurringIncomeStore = useRecurringIncomeStore();
 
@@ -84,8 +87,14 @@ const isCrossCurrency = computed(() =>
   ),
 );
 
+const isSunatActive = computed(() =>
+  SunatProfilePolicy.isActive(authStore.user),
+);
+
 const isFourthCategory = computed(
-  () => props.income?.taxCategory === 'FOURTH_CATEGORY_INCOME',
+  () =>
+    isSunatActive.value &&
+    props.income?.taxCategory === 'FOURTH_CATEGORY_INCOME',
 );
 
 const displayedErrors = computed(() => {

@@ -7,6 +7,7 @@ import { useTaxStore } from '../store/tax.store';
 import { useCategoryStore } from '../store/categories';
 import { DateFormatter } from '../../core/services/DateFormatter';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
+import { SunatProfilePolicy } from '../../core/services/SunatProfilePolicy';
 import { SunatHistoryService } from '../../core/services/SunatHistoryService';
 import type {
   TaxCalendarStatus,
@@ -24,22 +25,28 @@ const countryInput = ref('PE');
 
 const availableYears = [2024, 2025, 2026];
 
+const isSunatFeatureActive = computed(() =>
+  SunatProfilePolicy.isActive(taxStore.profile),
+);
+
 onMounted(async () => {
-  if (authStore.user?.id) {
-    const userId = authStore.user.id;
-    await Promise.all([
-      taxStore.fetchProfile(userId),
-      categoryStore.fetchCategories(userId),
-    ]);
-    if (taxStore.profile.taxProfileEnabled) {
-      rucInput.value = taxStore.profile.taxRuc || '';
-      countryInput.value = taxStore.profile.taxCountry || 'PE';
-      await Promise.all([
-        taxStore.fetchProjection(userId),
-        taxStore.fetchDeductibles(userId),
+  if (!authStore.user?.id) return;
+  const userId = authStore.user.id;
+  await taxStore.fetchProfile(userId);
+  if (taxStore.profile.taxProfileEnabled) {
+    rucInput.value = taxStore.profile.taxRuc || '';
+    countryInput.value = taxStore.profile.taxCountry || 'PE';
+    const loaders: Promise<unknown>[] = [
+      taxStore.fetchProjection(userId),
+      taxStore.fetchDeductibles(userId),
+    ];
+    if (isSunatFeatureActive.value) {
+      loaders.push(
         taxStore.fetchHistory(userId),
-      ]);
+        categoryStore.fetchCategories(userId),
+      );
     }
+    await Promise.all(loaders);
   }
 });
 
@@ -53,11 +60,17 @@ async function handleToggleProfile(enable: boolean) {
       taxRuc: rucInput.value.trim() || undefined,
     });
     if (enable) {
-      await Promise.all([
+      const loaders: Promise<unknown>[] = [
         taxStore.fetchProjection(authStore.user.id),
         taxStore.fetchDeductibles(authStore.user.id),
-        taxStore.fetchHistory(authStore.user.id),
-      ]);
+      ];
+      if (isSunatFeatureActive.value) {
+        loaders.push(
+          taxStore.fetchHistory(authStore.user.id),
+          categoryStore.fetchCategories(authStore.user.id),
+        );
+      }
+      await Promise.all(loaders);
     }
   } finally {
     isActivating.value = false;
@@ -257,6 +270,7 @@ function getDeductionLabel(type: string) {
       <div v-else class="space-y-6">
         <!-- SUNAT Payment Category Picker (D5) -->
         <div
+          v-if="isSunatFeatureActive"
           class="p-5 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-[#283a59]/60 shadow-sm space-y-2"
         >
           <label
@@ -458,7 +472,7 @@ function getDeductionLabel(type: string) {
 
         <!-- Year-End Forecast (D4) -->
         <div
-          v-if="forecast"
+          v-if="isSunatFeatureActive && forecast"
           data-testid="tax-year-end-forecast"
           class="p-6 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-[#283a59]/60 shadow-sm space-y-4"
         >
@@ -672,6 +686,7 @@ function getDeductionLabel(type: string) {
         </div>
         <!-- SUNAT History (D7) -->
         <div
+          v-if="isSunatFeatureActive"
           data-testid="tax-sunat-history"
           class="p-6 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-[#283a59]/60 space-y-4"
         >
@@ -762,7 +777,9 @@ function getDeductionLabel(type: string) {
 
         <!-- Annual Regularization and Other Payments -->
         <div
-          v-if="history && history.annualPayments.length > 0"
+          v-if="
+            isSunatFeatureActive && history && history.annualPayments.length > 0
+          "
           data-testid="tax-annual-payments"
           class="p-6 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-[#283a59]/60 space-y-4"
         >
@@ -809,6 +826,7 @@ function getDeductionLabel(type: string) {
 
         <!-- Upcoming Due Dates (D7) -->
         <div
+          v-if="isSunatFeatureActive"
           data-testid="tax-upcoming-due-dates"
           class="p-6 rounded-2xl bg-white dark:bg-[#162032] border border-slate-200 dark:border-[#283a59]/60 space-y-4"
         >

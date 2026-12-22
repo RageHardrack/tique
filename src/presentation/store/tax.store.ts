@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 
 import { useAuthStore } from './auth';
 import { TaxApiClient } from '../../infrastructure/api/TaxApiClient';
+import { SunatProfilePolicy } from '../../core/services/SunatProfilePolicy';
 import {
   LIMA_TIME_ZONE,
   ZonedCalendar,
@@ -118,6 +119,11 @@ export const useTaxStore = defineStore('tax', () => {
   }
 
   async function fetchHistory(userId: string, year?: number) {
+    if (!SunatProfilePolicy.isActive(profile.value)) {
+      history.value = null;
+      historyError.value = null;
+      return;
+    }
     const authStore = useAuthStore();
     historyError.value = null;
     try {
@@ -152,7 +158,7 @@ export const useTaxStore = defineStore('tax', () => {
         },
         authStore.accessToken,
       );
-      if (profile.value.taxProfileEnabled) {
+      if (SunatProfilePolicy.isActive(profile.value)) {
         await fetchHistory(userId, selectedYear.value);
       }
       return profile.value;

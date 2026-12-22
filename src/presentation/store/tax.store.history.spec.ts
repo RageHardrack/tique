@@ -32,6 +32,13 @@ describe('tax store — SUNAT history and payment category', () => {
     vi.clearAllMocks();
     const auth = useAuthStore();
     auth.accessToken = 'token-1';
+    const store = useTaxStore();
+    store.profile = {
+      taxProfileEnabled: true,
+      taxCountry: 'PE',
+      taxRuc: '15548932014',
+      taxPaymentCategoryId: null,
+    };
   });
 
   it('defaults taxPaymentCategoryId to null and stores the fetched link', async () => {
@@ -137,5 +144,73 @@ describe('tax store — SUNAT history and payment category', () => {
     await store.fetchHistory('user-1', 1999);
 
     expect(store.historyError).toBe('Error al cargar el historial SUNAT');
+  });
+
+  it.each([
+    {
+      label: 'a disabled profile in Peru',
+      profile: { taxProfileEnabled: false, taxCountry: 'PE' },
+    },
+    {
+      label: 'an enabled profile outside Peru',
+      profile: { taxProfileEnabled: true, taxCountry: 'VE' },
+    },
+  ])('never calls GET /tax/history for $label', async ({ profile }) => {
+    const store = useTaxStore();
+    store.profile = {
+      taxProfileEnabled: profile.taxProfileEnabled,
+      taxCountry: profile.taxCountry,
+      taxRuc: '15548932014',
+      taxPaymentCategoryId: 'cat-sunat',
+    };
+
+    await store.fetchHistory('user-1', 2026);
+
+    expect(TaxApiClient.getHistory).not.toHaveBeenCalled();
+    expect(store.history).toBeNull();
+    expect(store.historyError).toBeNull();
+  });
+
+  it('changes the year without fetching history for an inactive profile', async () => {
+    const store = useTaxStore();
+    store.profile = {
+      taxProfileEnabled: true,
+      taxCountry: 'VE',
+      taxRuc: null,
+      taxPaymentCategoryId: null,
+    };
+    vi.mocked(TaxApiClient.getProjection).mockResolvedValueOnce({
+      year: 2025,
+    } as never);
+    vi.mocked(TaxApiClient.getDeductibles).mockResolvedValueOnce([]);
+
+    await store.changeYear('user-1', 2025);
+
+    expect(TaxApiClient.getProjection).toHaveBeenCalledWith(
+      'user-1',
+      2025,
+      'token-1',
+    );
+    expect(TaxApiClient.getDeductibles).toHaveBeenCalledWith(
+      'user-1',
+      2025,
+      'token-1',
+    );
+    expect(TaxApiClient.getHistory).not.toHaveBeenCalled();
+    expect(store.selectedYear).toBe(2025);
+  });
+
+  it('updates the payment category without fetching history for an inactive profile', async () => {
+    const store = useTaxStore();
+    vi.mocked(TaxApiClient.updateProfile).mockResolvedValueOnce({
+      taxProfileEnabled: true,
+      taxCountry: 'VE',
+      taxRuc: null,
+      taxPaymentCategoryId: 'cat-sunat',
+    });
+
+    await store.updatePaymentCategory('user-1', 'cat-sunat');
+
+    expect(TaxApiClient.getHistory).not.toHaveBeenCalled();
   });
 });
