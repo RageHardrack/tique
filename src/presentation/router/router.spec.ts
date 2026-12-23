@@ -156,7 +156,7 @@ describe('Vue Router - Route Protection and Navigation Guards', () => {
   protectedRoutes.forEach(({ path }) => {
     it(`should block unauthenticated access to ${path} and redirect to /login`, async () => {
       const authStore = useAuthStore();
-      authStore.logout();
+      await authStore.logout();
 
       await testRouter.push(path);
       await testRouter.isReady();

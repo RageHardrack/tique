@@ -16,8 +16,11 @@ Gold `#E0DDCF`, Antique Ivory `#FAF7F2`), with full light and dark mode support.
 
 `ApiClient` attaches the session token to every call, because Guilliman reads the user from the
 token rather than from the URL or the body. If the API answers 401 to a call that carried a token
-(the session expired; the JWT lasts 7 days and is not refreshed), Tique closes the session and
-sends you back to login.
+(the session expired; the JWT lasts 7 days and is not refreshed), Tique closes the local session and
+sends you back to login without calling the logout endpoint again. An explicit sign-out calls
+`POST /auth/logout` with the current Bearer token through `ApiClient` so Guilliman can revoke the
+session, and then clears local state; a network error or 401 on that call still clears local state
+and returns to login.
 
 ---
 
@@ -231,7 +234,8 @@ The image is published to GHCR (`ghcr.io/ragehardrack/tique`) by the deploy work
 to `main`; local builds are never deployed, the VPS pulls the pre-built image.
 
 - **Dockerfile**: build with `oven/bun:1.4-alpine` (the `VITE_API_BASE_URL` build ARG) and served by
-  `nginx:alpine` on port 80, with the SPA fallback in `nginx.conf`.
+  `nginxinc/nginx-unprivileged` (`1.30-alpine`, digest-pinned) running as uid/gid `101:101` on port
+  `8080`, with the SPA fallback and security headers in `nginx.conf` (see `docs/container.md`).
 - **Compose**: the service is still named `financiapp` (the container is `lascar-financiapp`), the
   historical name of this product. Run it from the workspace root:
 
@@ -246,6 +250,53 @@ topology.
 - **CI** (`.github/workflows/ci.yml`): on push and PR to `main` or `dev`, installs with Bun 1.4 and
   runs the dependency audit gate, the unit suite and the build; a second job scans the repository
   history for secrets. See [CI/CD and supply chain](#cicd-and-supply-chain).
+
+### Security headers and CSP
+
+`nginx.conf` adds every header with nginx's `always` flag so they cover error responses too:
+`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+strict-origin-when-cross-origin`, `X-Frame-Options: DENY` (paired with `frame-ancestors 'none'`) and a
+minimal `Permissions-Policy`. HSTS is intentionally not set here: nginx-proxy terminates TLS and
+owns `Strict-Transport-Security`.
+
+The CSP reflects what the built app actually loads:
+
+- `default-src 'self'`, `script-src 'self'`, `manifest-src 'self'`, `worker-src 'self'`: the built
+  `index.html` only loads external module scripts and styles from the same origin, and the PWA
+  service worker plus manifest are same-origin. Vite and `vite-plugin-pwa` inject no inline scripts,
+  so `'unsafe-inline'` is not allowed for scripts and `'unsafe-eval'` is never allowed.
+- `style-src 'self' 'unsafe-inline'`: Tailwind and Nuxt UI ship external stylesheets, but Vue and
+  Reka UI apply dynamic `:style` bindings and transitions that need inline style support.
+- `img-src 'self' data:`, `font-src 'self'`: icons and PWA images are same-origin files; there are no
+  external fonts or image hosts.
+- `connect-src 'self' https://api.dragon-azul.dev`: the Guilliman API comes from
+  `VITE_API_BASE_URL` at build time. `'self'` covers same-origin service-worker and manifest fetches.
+- `base-uri 'self'`, `object-src 'none'`, `frame-src 'none'`, `frame-ancestors 'none'`,
+  `form-action 'self'`, `upgrade-insecure-requests`.
+
+How to extend it safely:
+
+1. If the API origin changes, update `connect-src` in `nginx.conf` (and the `VITE_API_BASE_URL` build
+   arg) in the same change.
+2. If a new external origin is introduced (fonts, images, analytics), add only that origin to the
+   matching directive — never `*`, never `'unsafe-eval'`.
+3. If an inline script ever becomes unavoidable (for example a third-party snippet), prefer moving it
+   into a bundled module; if it cannot be moved, use a SHA-256 hash in `script-src` and document it,
+   rather than widening to `'unsafe-inline'`.
+4. nginx does not inherit server-level `add_header` directives into a location that declares its own
+   `add_header`. If a nested location adds any header (for example `Cache-Control`), repeat the whole
+   security header block there.
+5. `src/infrastructure/config/nginx-security-headers.spec.ts` parses `nginx.conf` and fails the unit
+   suite when a required header is missing, lacks `always`, or a location declares `add_header`
+   without repeating the set.
+
+### Session logout
+
+Signing out calls `POST /api/v1/auth/logout` with the current Bearer token through `ApiClient`,
+then clears the Pinia session and `localStorage`. If the request fails (network error or 401), the
+local state is still cleared and the app returns to login. A 401 from another request only clears the
+local session (`expireSession`), never calling the logout endpoint again, so an invalid session cannot
+loop. `ApiClient` treats `204 No Content` as an empty successful response for this endpoint.
 
 ---
 
@@ -290,6 +341,10 @@ full history. `.github/gitleaks.toml` extends the built-in rules and allowlists 
 `bun audit --audit-level=critical` fails the build on any critical advisory. The four known
 moderate advisories (DEP-2: `glob` and `minimatch`, reached only through build and test tooling)
 sit below the threshold: the command prints them as "below --audit-level=critical" and exits `0`.
+`bun audit fix` was run and fixed none of them within the declared ranges because the dependents
+(`workbox-build`, `js-beautify`, `editorconfig`, `@trivago/prettier-plugin-sort-imports`) pin majors
+that exclude the patched releases; resolving them would require a major upgrade, so they remain
+accepted as dev-tooling-only residual.
 
 ### Provenance, SBOM and signature
 

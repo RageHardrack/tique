@@ -94,16 +94,41 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = await ApiClient.get<User>('/auth/me', accessToken.value);
       await ensureTimezone();
     } catch {
-      logout();
+      expireSession();
     } finally {
       isLoading.value = false;
     }
   }
 
-  function logout() {
+  function clearSession(): void {
     setToken(null);
     user.value = null;
     timezoneError.value = null;
+  }
+
+  /**
+   * Revokes the session on Guilliman (POST /auth/logout) with the current
+   * Bearer token, then clears local state. A failed revoke (network or 401)
+   * never blocks the local sign-out.
+   */
+  async function logout(): Promise<void> {
+    const token = accessToken.value;
+    if (token) {
+      try {
+        await ApiClient.post('/auth/logout', {}, token);
+      } catch {
+        // Still clear local state when the server cannot revoke the token.
+      }
+    }
+    clearSession();
+  }
+
+  /**
+   * Clears local state only. Used when the API already rejected the token
+   * (401) so the logout endpoint is not called again.
+   */
+  function expireSession(): void {
+    clearSession();
   }
 
   return {
@@ -119,5 +144,6 @@ export const useAuthStore = defineStore('auth', () => {
     ensureTimezone,
     updateTimezone,
     logout,
+    expireSession,
   };
 });

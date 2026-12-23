@@ -4,8 +4,30 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- **HTTP security headers and CSP (AUTH-10)**: `nginx.conf` now adds
+  `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+  strict-origin-when-cross-origin`, `X-Frame-Options: DENY` (with `frame-ancestors 'none'`) and a
+  minimal `Permissions-Policy` on every response using `add_header ... always`, with a comment and
+  test enforcing that any location declaring `add_header` repeats the block. The CSP allows only
+  same-origin scripts/styles/images/manifest/service worker (no `'unsafe-eval'`, no inline scripts)
+  and the Guilliman API origin `https://api.dragon-azul.dev` in `connect-src`; HSTS remains owned
+  by nginx-proxy. The new nginx header spec parses the config and covers server and nested-location
+  inheritance.
+- **Session logout calls Guilliman (T6)**: signing out now calls `POST /api/v1/auth/logout` with the
+  current Bearer token through `ApiClient` before clearing local state, and still clears local state
+  and returns to login when the call fails (network error or 401). The 401 handler clears the local
+  session through `expireSession` without calling the logout endpoint again, preventing a loop, and
+  `ApiClient` now accepts `204 No Content` as an empty success response.
+
 ### Changed
 
+- **Dependency audit (DEP-2)**: `bun audit` still reports four moderate advisories in `glob` and
+  `minimatch` reached only through build and test tooling (`vite-plugin-pwa`/`workbox-build`,
+  `@vue/test-utils`/`js-beautify`, `@trivago/prettier-plugin-sort-imports`). `bun audit fix` fixed
+  none within ranges because the patched versions are outside the dependents' pinned majors; they
+  remain below the CI critical gate with no runtime impact.
 - **Dependabot noise**: `.github/dependabot.yml` now runs monthly for both ecosystems (`bun` and
   `github-actions`), ignores `version-update:semver-major` so majors are upgraded deliberately by
   hand, groups the `github-actions` bumps together with the `bun` minor and patch bumps in one PR

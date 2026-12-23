@@ -14,7 +14,7 @@ export function registerApiAuth(router: Router, authStore: AuthStore): void {
   ApiClient.configureAuth({
     getToken: () => authStore.accessToken,
     onUnauthorized: () => {
-      authStore.logout();
+      authStore.expireSession();
       // Public pages stay put; the route guard covers the initial navigation.
       if (router.currentRoute.value.meta.requiresAuth) {
         void router.push({ name: 'login' });
