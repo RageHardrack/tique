@@ -32,6 +32,14 @@ All notable changes to this project are documented in this file. The format foll
   `github-actions`), ignores `version-update:semver-major` so majors are upgraded deliberately by
   hand, groups the `github-actions` bumps together with the `bun` minor and patch bumps in one PR
   each, and caps `open-pull-requests-limit` at 3. `target-branch: dev` is unchanged.
+- **Exchange-rate sync restricted to administrators (AUTH-13)**: Guilliman now requires the ADMIN
+  role for `POST /api/v1/exchange-rates/sync`, since the server already syncs the official rates
+  daily by cron. The exchange-rates modal shows the "Sincronizar ahora" button only when
+  `authStore.isAdmin` is true (the same source the router's `requiresAdmin` guard uses); a USER
+  keeps reading the official rates and editing them manually. If a sync still answers 403 (for
+  example a stale role in the session), the modal shows the short Spanish message "Solo un
+  administrador puede sincronizar las tasas." instead of a generic error, without crashing and
+  with no automatic retry.
 
 ## [0.12.1] - 2026-12-23
 

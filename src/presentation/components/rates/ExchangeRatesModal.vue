@@ -36,6 +36,8 @@ function handleReset() {
   form.VES = rateStore.rates.VES;
 }
 
+const canSyncRates = computed(() => authStore.isAdmin);
+
 async function handleSyncOfficial() {
   await rateStore.syncRates(authStore.accessToken);
   form.PEN = rateStore.rates.PEN;
@@ -150,18 +152,31 @@ const formattedLastUpdate = computed(() => {
         </div>
 
         <!-- Sync metadata footer -->
-        <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400">
-          <span>Última sincronización: <strong class="text-slate-200">{{ formattedLastUpdate }}</strong></span>
-          <UButton
-            color="primary"
-            variant="soft"
-            size="xs"
-            icon="i-heroicons-arrow-path"
-            :loading="rateStore.isSyncing"
-            @click="handleSyncOfficial"
+        <div
+          class="space-y-1.5 p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span>Última sincronización: <strong class="text-slate-200">{{ formattedLastUpdate }}</strong></span>
+            <UButton
+              v-if="canSyncRates"
+              color="primary"
+              variant="soft"
+              size="xs"
+              icon="i-heroicons-arrow-path"
+              :loading="rateStore.isSyncing"
+              @click="handleSyncOfficial"
+            >
+              Sincronizar ahora
+            </UButton>
+          </div>
+          <p
+            v-if="rateStore.syncError"
+            data-testid="rates-sync-error"
+            role="alert"
+            class="text-amber-400"
           >
-            Sincronizar ahora
-          </UButton>
+            {{ rateStore.syncError }}
+          </p>
         </div>
       </div>
     </template>
