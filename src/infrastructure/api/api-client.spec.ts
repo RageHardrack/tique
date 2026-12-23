@@ -70,6 +70,14 @@ describe('ApiClient Header Contract & HTTP Methods', () => {
 
     await expect(ApiClient.delete('/transactions/unknown')).rejects.toThrow('Transacción no encontrada');
   });
+
+  it('resolves without parsing a body on 204 No Content (logout)', async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      new Response(null, { status: 204 }),
+    );
+
+    await expect(ApiClient.post('/auth/logout', {}, 'token-abc')).resolves.toBeUndefined();
+  });
 });
 
 describe('ApiClient session token', () => {

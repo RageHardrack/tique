@@ -65,6 +65,26 @@ describe('registerApiAuth', () => {
     expect(localStorage.getItem('tique_access_token')).toBeNull();
   });
 
+  it('does not call the logout endpoint again when a request gets a 401 (T6 no loop)', async () => {
+    const router = buildRouter();
+    await router.push('/dashboard');
+    const authStore = useAuthStore();
+    authStore.accessToken = 'expired-token';
+    localStorage.setItem('tique_access_token', 'expired-token');
+    registerApiAuth(router, authStore);
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ message: 'Unauthorized' }, 401),
+    );
+
+    await expect(ApiClient.get('/accounts')).rejects.toThrow('Unauthorized');
+
+    const calls = vi.mocked(globalThis.fetch).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(String(calls[0][0])).toContain('/accounts');
+    expect(calls.some(([url]) => String(url).includes('/auth/logout'))).toBe(false);
+    expect(authStore.accessToken).toBeNull();
+  });
+
   it('logs out without navigating when the current page is public', async () => {
     const router = buildRouter();
     await router.push('/about');

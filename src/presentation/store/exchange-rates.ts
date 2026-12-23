@@ -10,6 +10,10 @@ import {
 } from '../../core/services/CurrencyConverter';
 import { ApiClient } from '../../infrastructure/api/api-client';
 
+/** Shown when Guilliman rejects a manual sync with 403 (AUTH-13). */
+export const SYNC_FORBIDDEN_MESSAGE =
+  'Solo un administrador puede sincronizar las tasas.';
+
 const STORAGE_KEY_BASE = 'tique_base_currency';
 const LEGACY_STORAGE_KEY_BASE = 'financiapp_base_currency';
 const STORAGE_KEY_RATES = 'financiapp_exchange_rates';
@@ -23,6 +27,16 @@ const STORAGE_KEY_FETCHED_ON = 'financiapp_exchange_rates_fetched_on';
  */
 function currentUtcDay(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * `ApiClient` reports failures as an `Error` carrying the API message, falling
+ * back to "Error en la solicitud (Código 403)". A stale role session answers
+ * 403, which must read as a permission notice instead of a generic error.
+ */
+function isForbiddenError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return /403|forbidden|prohibid/i.test(message);
 }
 
 function loadStoredBase(): SupportedCurrency {
@@ -101,6 +115,7 @@ export const useExchangeRateStore = defineStore('exchangeRates', () => {
   );
   const isLoading = ref(false);
   const isSyncing = ref(false);
+  const syncError = ref<string | null>(null);
   const lastFetchedOn = ref<string | null>(loadFetchedOn());
   let inFlightFetch: Promise<void> | null = null;
 
@@ -212,9 +227,16 @@ export const useExchangeRateStore = defineStore('exchangeRates', () => {
 
   async function syncRates(token?: string | null) {
     isSyncing.value = true;
+    syncError.value = null;
     try {
       await ApiClient.post('/exchange-rates/sync', {}, token);
       await fetchRates();
+    } catch (error) {
+      if (isForbiddenError(error)) {
+        syncError.value = SYNC_FORBIDDEN_MESSAGE;
+        return;
+      }
+      throw error;
     } finally {
       isSyncing.value = false;
     }
@@ -243,6 +265,7 @@ export const useExchangeRateStore = defineStore('exchangeRates', () => {
     lastUpdated,
     isLoading,
     isSyncing,
+    syncError,
     setBaseCurrency,
     updateRate,
     resetRates,

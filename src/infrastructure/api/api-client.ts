@@ -72,6 +72,11 @@ export class ApiClient {
       throw new Error(errorMessage);
     }
 
+    // 204 No Content (for example POST /auth/logout) carries no JSON body.
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
     return response.json() as Promise<T>;
   }
 

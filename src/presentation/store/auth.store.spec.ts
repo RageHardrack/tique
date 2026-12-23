@@ -76,11 +76,11 @@ describe('useAuthStore', () => {
     );
   });
 
-  it('should logout cleanly and clear localStorage', () => {
+  it('should logout cleanly and clear localStorage', async () => {
     const store = useAuthStore();
     localStorage.setItem('tique_access_token', 'token-123');
 
-    store.logout();
+    await store.logout();
 
     expect(store.user).toBeNull();
     expect(store.accessToken).toBeNull();

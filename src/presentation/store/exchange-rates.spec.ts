@@ -122,6 +122,69 @@ describe('useExchangeRateStore', () => {
     expect(store.baseCurrency).toBe('USD');
   });
 
+  describe('syncRates (AUTH-13)', () => {
+    it('maps a 403 to a short Spanish permission message without retrying or refreshing rates', async () => {
+      const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: async () => ({ message: 'Forbidden resource', statusCode: 403 }),
+      } as Response);
+
+      const store = useExchangeRateStore();
+
+      await expect(store.syncRates('user-token')).resolves.toBeUndefined();
+
+      expect(store.syncError).toBe(
+        'Solo un administrador puede sincronizar las tasas.',
+      );
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(store.isSyncing).toBe(false);
+    });
+
+    it('maps a bodiless 403 to the same permission message', async () => {
+      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: async () => {
+          throw new Error('no body');
+        },
+      } as unknown as Response);
+
+      const store = useExchangeRateStore();
+
+      await store.syncRates('user-token');
+
+      expect(store.syncError).toBe(
+        'Solo un administrador puede sincronizar las tasas.',
+      );
+    });
+
+    it('posts the sync with the session token and refreshes the rates on success', async () => {
+      const fetchSpy = vi
+        .spyOn(global, 'fetch')
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({}),
+        } as Response)
+        .mockResolvedValueOnce(mockRatesResponse(900.5));
+
+      const store = useExchangeRateStore();
+
+      await store.syncRates('admin-token');
+
+      expect(store.syncError).toBeNull();
+      expect(store.rates.VES).toBe(900.5);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+      expect(url).toContain('/exchange-rates/sync');
+      expect(init.method).toBe('POST');
+      expect((init.headers as Record<string, string>).Authorization).toBe(
+        'Bearer admin-token',
+      );
+    });
+  });
+
   describe('ensureFreshRates', () => {
     it('fetches the official rates once per UTC day', async () => {
       vi.useFakeTimers();

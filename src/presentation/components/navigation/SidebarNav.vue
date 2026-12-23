@@ -130,8 +130,8 @@ const displayedNavItems = computed(() => {
 
 const currentPath = computed(() => route.path);
 
-function handleLogout() {
-  authStore.logout();
+async function handleLogout() {
+  await authStore.logout();
   router.push('/login');
 }
 </script>
