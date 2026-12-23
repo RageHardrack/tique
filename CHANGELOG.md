@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- **CI/CD supply chain**: every third-party action in `ci.yml`, `release.yml` and
+  `release-check.yml` is pinned to a full commit SHA with its release as a trailing comment, and
+  every workflow declares `permissions: contents: read` at the top level with the extra scopes
+  raised per job. Added a gitleaks secret scan job (pinned CLI release with SHA-256 checksum), a
+  `bun audit --audit-level=critical` gate, weekly Dependabot updates targeting `dev` for the `bun`
+  lockfile and `github-actions`, `provenance: mode=max` plus `sbom: true` on the image build, and a
+  keyless `actions/attest-build-provenance` attestation bound to the pushed image digest.
+  `.gitguardian.yaml` and `.github/gitleaks.toml` exclude the test fixtures.
+
 ## [0.12.0] - 2026-12-22
 
 ### Added

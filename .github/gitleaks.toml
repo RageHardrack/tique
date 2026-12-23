@@ -1,0 +1,15 @@
+# Gitleaks configuration for the CI secret scan (`.github/workflows/ci.yml`).
+# Extends the rules built into the pinned gitleaks binary.
+title = "Tique gitleaks config"
+
+[extend]
+useDefault = true
+
+# Unit specs and Playwright e2e fixtures carry fake credential-like literals
+# (stubbed tokens, throwaway passwords) against a mocked API.
+[[allowlists]]
+description = "Test fixtures with fake credential-like literals"
+paths = [
+  '''\.spec\.ts$''',
+  '''e2e/''',
+]

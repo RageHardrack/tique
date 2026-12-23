@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [ main, dev ]
 
+# Least privilege by default: every job starts with read-only repository access
+# and declares any extra scope it needs at job level.
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Test & Build Tique
@@ -13,24 +18,60 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js (Active LTS)
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           package-manager-cache: false
 
       - name: Setup Bun (v1.4)
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.0
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Gate at critical: the four known moderate advisories live in build/test
+      # tooling only and stay visible below the threshold (DEP-2).
+      - name: Audit dependencies (critical gate)
+        run: bun audit --audit-level=critical
+
       - name: Run unit tests
         run: bun run test
 
       - name: Build application & Typecheck
         run: bun run build
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks from a pinned release (checksum verified)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}"
+          curl -fsSL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          "${RUNNER_TEMP}/gitleaks" version
+
+      - name: Scan repository history for secrets
+        run: |
+          "${RUNNER_TEMP}/gitleaks" git . \
+            --config .github/gitleaks.toml \
+            --redact \
+            --verbose \
+            --exit-code 1
