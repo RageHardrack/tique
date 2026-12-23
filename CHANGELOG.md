@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-23
+
 ### Security
 
 - **HTTP security headers and CSP (AUTH-10)**: `nginx.conf` now adds
