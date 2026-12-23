@@ -8,6 +8,11 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+# Least privilege by default: only the release job escalates, and it declares
+# every scope it needs.
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ghcr.io/ragehardrack/tique
@@ -18,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Bun (v1.4)
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.0
 
@@ -42,10 +47,13 @@ jobs:
       contents: write
       packages: write
       pull-requests: read
+      # Keyless signing of the build provenance attestation (Sigstore OIDC).
+      id-token: write
+      attestations: write
 
     steps:
       - name: Checkout repository (with tags)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -74,20 +82,21 @@ jobs:
           echo "notes=${NOTES}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Build and Push Tique Image
-        uses: docker/build-push-action@v6
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: ./Dockerfile
@@ -98,8 +107,21 @@ jobs:
             ${{ env.IMAGE_NAME }}:latest
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:${{ steps.notes.outputs.tag }}
+          # Max-mode SLSA provenance and an SBOM attestation attached to the
+          # image manifest, keyed by digest.
+          provenance: mode=max
+          sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Keyless (OIDC) provenance attestation bound to the pushed image digest.
+      # Stored in GitHub's attestation store and verifiable with
+      # `gh attestation verify oci://<image>@<digest> --repo <owner>/<repo>`.
+      - name: Attest build provenance for the image digest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.build.outputs.digest }}
 
       # The GitHub release event is what triggers the Discord changelog, so it
       # is published only once the image is on GHCR.

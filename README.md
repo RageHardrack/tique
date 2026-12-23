@@ -244,4 +244,77 @@ Watchtower when a new image lands. See `docs/projects/infra.md` in the workspace
 topology.
 
 - **CI** (`.github/workflows/ci.yml`): on push and PR to `main` or `dev`, installs with Bun 1.4 and
-  runs `bun run test` and `bun run build`.
+  runs the dependency audit gate, the unit suite and the build; a second job scans the repository
+  history for secrets. See [CI/CD and supply chain](#cicd-and-supply-chain).
+
+---
+
+## CI/CD and supply chain
+
+| Workflow            | Trigger                              | What it does                                                                                            |
+| :------------------ | :----------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `ci.yml`            | push to `dev`, PR to `main` / `dev`  | `bun audit --audit-level=critical`, `bun run test`, `bun run build`, and a gitleaks secret scan         |
+| `release-check.yml` | PR to `main`                         | release gate: source branch `dev`/`hotfix/*`, new CHANGELOG version, non-empty `## Resumen (ES)`        |
+| `release.yml`       | push to `main`                       | tests, image push to GHCR, provenance/SBOM, build provenance attestation, GitHub Release               |
+
+### Pinned actions and least privilege
+
+Every workflow declares `permissions: contents: read` at the top level, and only the jobs that need
+more escalate at job level: the `release` job adds `contents: write`, `packages: write`,
+`pull-requests: read`, `id-token: write` and `attestations: write`, and `release-check` adds
+`pull-requests: read`.
+
+Every third-party action is pinned to a full 40-hex commit SHA with the release as a trailing
+comment, for example `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`, so a moved
+or hijacked tag never changes what the pipeline runs. `.github/dependabot.yml` opens weekly PRs
+against `dev` for two ecosystems:
+
+- `bun` (Dependabot reads the text-based `bun.lock`), minor and patch bumps grouped in one PR.
+- `github-actions`, which rewrites the pinned SHAs together with their version comments.
+
+### Secret scan (gitleaks)
+
+The `secrets` job installs the gitleaks CLI from a pinned release (`8.30.1`), verifies its SHA-256
+checksum, and runs `gitleaks git . --config .github/gitleaks.toml --redact --exit-code 1` over the
+full history. `.github/gitleaks.toml` extends the built-in rules and allowlists the test fixtures
+(`*.spec.ts` and `e2e/`), whose stubbed tokens and passwords are not credentials;
+`.gitguardian.yaml` mirrors that scope for the GitGuardian app.
+
+### Dependency audit gate
+
+`bun audit --audit-level=critical` fails the build on any critical advisory. The four known
+moderate advisories (DEP-2: `glob` and `minimatch`, reached only through build and test tooling)
+sit below the threshold: the command prints them as "below --audit-level=critical" and exits `0`.
+
+### Provenance, SBOM and signature
+
+The release job builds with `provenance: mode=max` and `sbom: true`, so max-mode SLSA provenance and
+an SBOM attestation travel with the image manifest, and then runs `actions/attest-build-provenance`
+(pinned by SHA) against the pushed image digest. The attestation is keyless — Sigstore OIDC through
+`id-token: write`, no signing secret stored — and is kept in GitHub's attestation store bound to
+this repository and to `release.yml`.
+
+`actions/attest-build-provenance` was chosen over a cosign installer: it is one GitHub-owned action
+(no cosign binary to install on the runner), needs no extra key management, and verifies with the
+`gh` CLI that is already on the runner and on the operator machine. The SBOM stays attached to the
+image manifest, so it is inspected with the same digest.
+
+### Verifying a published release
+
+```bash
+# Inspect the immutable digest plus the provenance and SBOM attestations
+# attached to the release tag
+DIGEST=$(docker buildx imagetools inspect ghcr.io/ragehardrack/tique:vX.Y.Z \
+  --format '{{json .Manifest}}' | jq -r .digest)
+docker buildx imagetools inspect "ghcr.io/ragehardrack/tique@${DIGEST}"
+
+# Verify the keyless build provenance attestation for that digest
+# (gh needs registry credentials to resolve oci:// references)
+gh auth token | docker login ghcr.io -u "$GITHUB_USER" --password-stdin
+gh attestation verify "oci://ghcr.io/ragehardrack/tique@${DIGEST}" \
+  --repo RageHardrack/tique \
+  --signer-workflow RageHardrack/tique/.github/workflows/release.yml
+```
+
+`gh attestation verify` exits `0` only when the attestation is signed by this repository's
+`release.yml` workflow and its subject digest matches the image being checked.

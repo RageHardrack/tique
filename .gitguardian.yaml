@@ -1,0 +1,8 @@
+version: 2
+
+secret:
+  # Test fixtures stub the API with fake credential-like literals: the unit
+  # specs (`*.spec.ts`) and the Playwright e2e suite under `e2e/`.
+  ignored-paths:
+    - "e2e/**"
+    - "**/*.spec.ts"
