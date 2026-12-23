@@ -3,3 +3,8 @@ dist
 .git
 .agents
 *.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
