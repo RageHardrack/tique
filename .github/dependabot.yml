@@ -2,13 +2,18 @@ version: 2
 
 updates:
   # Bun ecosystem: Dependabot reads the text-based bun.lock (supported since
-  # Bun 1.1.39). Minor and patch bumps land grouped in a single PR.
+  # Bun 1.1.39). Minor and patch bumps land grouped in a single PR; majors are
+  # ignored here and upgraded by hand.
   - package-ecosystem: "bun"
     directory: "/"
     target-branch: "dev"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
     groups:
       js-minor-and-patch:
         patterns:
@@ -18,13 +23,18 @@ updates:
           - "patch"
 
   # Keeps the SHA-pinned actions current: each bump rewrites the commit SHA and
-  # its trailing version comment.
+  # its trailing version comment. One grouped PR; majors are ignored here and
+  # upgraded by hand.
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "dev"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
     groups:
       actions-minor-and-patch:
         patterns:

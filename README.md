@@ -266,11 +266,16 @@ more escalate at job level: the `release` job adds `contents: write`, `packages:
 
 Every third-party action is pinned to a full 40-hex commit SHA with the release as a trailing
 comment, for example `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`, so a moved
-or hijacked tag never changes what the pipeline runs. `.github/dependabot.yml` opens weekly PRs
-against `dev` for two ecosystems:
+or hijacked tag never changes what the pipeline runs. `.github/dependabot.yml` opens monthly PRs
+against `dev` for two ecosystems, with at most three open pull requests at a time:
 
 - `bun` (Dependabot reads the text-based `bun.lock`), minor and patch bumps grouped in one PR.
-- `github-actions`, which rewrites the pinned SHAs together with their version comments.
+- `github-actions`, which rewrites the pinned SHAs together with their version comments, grouped
+  in one PR.
+
+Dependabot never proposes major bumps (`version-update:semver-major` is ignored for both
+ecosystems): majors are upgraded deliberately by hand, so an unexpected batch of breaking-change
+PRs and their mail never lands on their own.
 
 ### Secret scan (gitleaks)
 

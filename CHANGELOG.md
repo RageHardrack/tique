@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependabot noise**: `.github/dependabot.yml` now runs monthly for both ecosystems (`bun` and
+  `github-actions`), ignores `version-update:semver-major` so majors are upgraded deliberately by
+  hand, groups the `github-actions` bumps together with the `bun` minor and patch bumps in one PR
+  each, and caps `open-pull-requests-limit` at 3. `target-branch: dev` is unchanged.
+
 ## [0.12.1] - 2026-12-23
 
 ### Security
