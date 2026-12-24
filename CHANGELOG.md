@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+
 ### Fixed
 
 - **Icon bundling**: every `UIcon` icon was invisible in production because, with no
