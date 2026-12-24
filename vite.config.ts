@@ -16,6 +16,13 @@ export default defineConfig({
       components: {
         dirs: ['src/presentation/components/base'],
         dts: 'src/components.d.ts'
+      },
+      icon: {
+        clientBundle: {
+          scan: {
+            globInclude: ['**/*.{vue,ts,jsx,tsx,md,mdc,mdx,yml,yaml}']
+          }
+        }
       }
     }),
     tailwindcss(),
