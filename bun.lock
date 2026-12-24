@@ -5,6 +5,8 @@
     "": {
       "name": "lascar",
       "dependencies": {
+        "@iconify-json/heroicons": "^1.2.3",
+        "@iconify-json/lucide": "^1.2.169",
         "@nuxt/ui": "^4.13.3",
         "@vueuse/core": "^15.1.0",
         "dayjs": "^1.11.23",
@@ -256,6 +258,10 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
+
+    "@iconify-json/heroicons": ["@iconify-json/heroicons@1.2.3", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-n+vmCEgTesRsOpp5AB5ILB6srsgsYK+bieoQBNlafvoEhjVXLq8nIGN4B0v/s4DUfa0dOrjwE/cKJgIKdJXOEg=="],
+
+    "@iconify-json/lucide": ["@iconify-json/lucide@1.2.169", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-GnhLzCgHttslo1V6BpHHDVh12jlEoG0xkpSxrCjMU4k3iJBBeWrOudNNgc6xmfDZ3NDc8LSy2kOrsGmwNgI9TQ=="],
 
     "@iconify/collections": ["@iconify/collections@1.0.778", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-vBIqXs0n8tuxb3vDc6WkMb/VjocPpCuA7ClrZxzNHzCRLHBgT20RvCDalB8uKfIDGoGUxfCeq2wlviV9/Ikbwg=="],
 

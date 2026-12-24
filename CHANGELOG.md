@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+
+### Fixed
+
+- **Icon bundling**: every `UIcon` icon was invisible in production because, with no
+  `@iconify-json` collection installed, each `i-heroicons-*` icon was fetched at runtime from
+  `api.iconify.design`, a request the v0.13.0 CSP (`connect-src 'self'
+  https://api.dragon-azul.dev`) now blocks outright. The Heroicons and Lucide collections (the
+  latter also covering Nuxt UI's internal default icons, which are silently dropped when the
+  collection is missing) are now bundled at build time through the `@nuxt/ui` Vite plugin's
+  `icon.clientBundle` scan, which also reads `.ts` files (the default scanner glob skips them),
+  and a new regression spec pins that every icon referenced in the shipped source exists in the
+  built bundle. Icons now render with no network dependency.
+
 ## [0.13.0] - 2026-12-23
 
 ### Security
