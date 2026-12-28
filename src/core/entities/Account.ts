@@ -19,6 +19,8 @@ export interface Account {
   statementClosingDay?: number | null;
   paymentDueDay?: number | null;
   monthlyInterestRate?: number | null;
+  /** Custom order persisted by Guilliman (S3); always present in API responses. */
+  sortOrder?: number;
   createdAt: string;
   updatedAt: string;
 }

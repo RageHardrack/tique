@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 
 import { ApiClient } from '../../infrastructure/api/api-client';
 import type { Account, AccountType } from '../../core/entities/Account';
+import { AccountOrderService } from '../../core/services/AccountOrderService';
 
 export interface CreateAccountInput {
   userId: string;
@@ -61,7 +62,7 @@ export const useAccountStore = defineStore('accounts', () => {
     error.value = null;
     try {
       const newAcc = await ApiClient.post<Account>('/accounts', input);
-      accounts.value.unshift(newAcc);
+      accounts.value.push(newAcc);
       return newAcc;
     } catch (e) {
       error.value = (e as Error).message;
@@ -85,6 +86,26 @@ export const useAccountStore = defineStore('accounts', () => {
       }
       return updated;
     } catch (e) {
+      error.value = (e as Error).message;
+      throw e;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function reorderAccounts(accountIds: string[]) {
+    const previousOrder = [...accounts.value];
+    isLoading.value = true;
+    error.value = null;
+    try {
+      accounts.value = AccountOrderService.apply(accounts.value, accountIds);
+      const ordered = await ApiClient.put<Account[]>('/accounts/order', {
+        accountIds,
+      });
+      accounts.value = ordered;
+      return ordered;
+    } catch (e) {
+      accounts.value = previousOrder;
       error.value = (e as Error).message;
       throw e;
     } finally {
@@ -139,6 +160,7 @@ export const useAccountStore = defineStore('accounts', () => {
     balancesByCurrency,
     fetchAccounts,
     createAccount,
+    reorderAccounts,
     updateAccount,
     deleteAccount,
     reconcileAccount,
