@@ -186,4 +186,69 @@ describe('MonthlySpendingService', () => {
     expect(spent).toEqual({ 'category-1': 50 });
     expect(fallbackConvert).toHaveBeenCalledWith(25, 'USD', 'USD');
   });
+
+  describe('filterCurrentMonth', () => {
+    // Reference instant: September 2026 in both UTC and Lima.
+    const now = new Date('2026-09-15T12:00:00.000Z');
+    // 2026-09-01T03:00Z is September 1 in UTC but August 31 22:00 in Lima.
+    const utcSeptemberButLimaAugust = createTransaction({
+      id: 'utc-september-lima-august',
+      type: 'INCOME',
+      date: '2026-09-01T03:00:00.000Z',
+    });
+    // 2026-10-01T03:00Z is October 1 in UTC but September 30 22:00 in Lima.
+    const limaSeptemberButUtcOctober = createTransaction({
+      id: 'lima-september-utc-october',
+      type: 'EXPENSE',
+      date: '2026-10-01T03:00:00.000Z',
+    });
+    const septemberInBoth = createTransaction({
+      id: 'september',
+      type: 'INCOME',
+      date: '2026-09-10T12:00:00.000Z',
+    });
+    const august = createTransaction({
+      id: 'august',
+      type: 'EXPENSE',
+      date: '2026-08-20T12:00:00.000Z',
+    });
+    const transferInSeptember = createTransaction({
+      id: 'transfer',
+      type: 'TRANSFER',
+      date: '2026-09-12T12:00:00.000Z',
+    });
+    const transactions = [
+      septemberInBoth,
+      august,
+      transferInSeptember,
+      utcSeptemberButLimaAugust,
+      limaSeptemberButUtcOctober,
+    ];
+
+    it('keeps only current-month income and expenses, excluding August and transfers', () => {
+      expect(
+        MonthlySpendingService.filterCurrentMonth(transactions, 'UTC', now).map(
+          (tx) => tx.id,
+        ),
+      ).toEqual(['september', 'utc-september-lima-august']);
+    });
+
+    it('uses the user zone month boundaries at both ends of the month', () => {
+      expect(
+        MonthlySpendingService.filterCurrentMonth(
+          transactions,
+          'America/Lima',
+          now,
+        ).map((tx) => tx.id),
+      ).toEqual(['september', 'lima-september-utc-october']);
+    });
+
+    it('falls back to UTC when the user has no zone', () => {
+      expect(
+        MonthlySpendingService.filterCurrentMonth(transactions, null, now).map(
+          (tx) => tx.id,
+        ),
+      ).toEqual(['september', 'utc-september-lima-august']);
+    });
+  });
 });
