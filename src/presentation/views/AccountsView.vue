@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
@@ -9,6 +9,7 @@ import { useExchangeRateStore } from '../store/exchange-rates';
 import type { Account, AccountType } from '../../core/entities/Account';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
 import { useConfirm } from '../composables/useConfirm';
+import { useAccountReorder } from '../composables/useAccountReorder';
 import CreateAccountModal from '../components/accounts/CreateAccountModal.vue';
 import ReconcileAccountModal from '../components/accounts/ReconcileAccountModal.vue';
 
@@ -23,6 +24,35 @@ const editingAccount = ref<Account | null>(null);
 const isReconcileModalOpen = ref(false);
 const reconcilingAccount = ref<Account | null>(null);
 const selectedFilterType = ref<string>('ALL');
+
+const {
+  isReorderMode,
+  isSaving,
+  error: reorderError,
+  orderedAccounts,
+  canMoveUp,
+  canMoveDown,
+  start: startReorder,
+  cancel: cancelReorder,
+  save: saveReorder,
+  moveUp,
+  moveDown,
+  handleDragStart,
+  handleDragOver,
+  handleDrop,
+  handleDragEnd,
+} = useAccountReorder(accountStore);
+
+watch(selectedFilterType, (nextFilter) => {
+  if (nextFilter !== 'ALL' && isReorderMode.value) {
+    cancelReorder();
+  }
+});
+
+function handleStartReorder() {
+  if (selectedFilterType.value !== 'ALL') return;
+  startReorder();
+}
 
 onMounted(async () => {
   if (authStore.user?.id) {
@@ -47,12 +77,11 @@ const formattedTotalPatrimony = computed(() => {
 });
 
 const filteredAccounts = computed(() => {
+  const source = orderedAccounts.value;
   if (selectedFilterType.value === 'ALL') {
-    return accountStore.accounts;
+    return source;
   }
-  return accountStore.accounts.filter(
-    (a) => a.type === selectedFilterType.value,
-  );
+  return source.filter((a) => a.type === selectedFilterType.value);
 });
 
 // Transaction count and activity per account
@@ -177,6 +206,7 @@ async function handleReconciled(payload: { accountId: string; realBalance: numbe
             color="primary"
             icon="i-heroicons-plus-circle"
             size="lg"
+            :disabled="isReorderMode"
             @click="openCreateModal"
           >
             Nueva Cuenta
@@ -254,11 +284,67 @@ async function handleReconciled(payload: { accountId: string; realBalance: numbe
             Tarjetas
           </button>
         </div>
+
+        <div
+          v-if="selectedFilterType === 'ALL'"
+          class="flex items-center gap-2"
+        >
+          <template v-if="isReorderMode">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              icon="i-heroicons-x-mark"
+              class="min-h-11"
+              :disabled="isSaving"
+              @click="cancelReorder"
+            >
+              Cancelar
+            </UButton>
+            <UButton
+              color="primary"
+              icon="i-heroicons-check"
+              class="min-h-11"
+              :loading="isSaving"
+              :disabled="isSaving"
+              @click="saveReorder"
+            >
+              Guardar
+            </UButton>
+          </template>
+          <UButton
+            v-else
+            color="neutral"
+            variant="outline"
+            icon="i-heroicons-arrows-up-down"
+            class="min-h-11"
+            @click="handleStartReorder"
+          >
+            Reordenar
+          </UButton>
+        </div>
       </div>
+
+      <p
+        v-if="isReorderMode"
+        class="text-xs text-slate-500 dark:text-[#94a3b8]"
+      >
+        Arrastra las tarjetas o usa las flechas para cambiar el orden. Guarda
+        para aplicarlo.
+      </p>
+
+      <p
+        v-if="reorderError"
+        role="alert"
+        data-testid="account-reorder-error"
+        class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 font-medium"
+      >
+        {{ reorderError }}
+      </p>
 
       <!-- Accounts Grid -->
       <div
-        v-if="accountStore.isLoading"
+        v-if="accountStore.isLoading && !isReorderMode"
+        data-testid="accounts-skeleton"
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
         <div
@@ -300,7 +386,19 @@ async function handleReconciled(payload: { accountId: string; realBalance: numbe
         <div
           v-for="account in filteredAccounts"
           :key="account.id"
+          data-testid="account-card"
+          :data-account-id="account.id"
+          :draggable="isReorderMode"
           class="rounded-3xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#162032]/95 p-6 shadow-sm hover:shadow-lg dark:shadow-black/20 transition-all flex flex-col justify-between space-y-6"
+          :class="
+            isReorderMode
+              ? 'cursor-grab ring-2 ring-[#1B3E9B]/20 dark:ring-sky-400/30'
+              : ''
+          "
+          @dragstart="handleDragStart(account.id, $event)"
+          @dragover="handleDragOver"
+          @dragend="handleDragEnd"
+          @drop="handleDrop(account.id, $event)"
         >
           <div class="space-y-4">
             <div class="flex items-start justify-between">
@@ -324,12 +422,40 @@ async function handleReconciled(payload: { accountId: string; realBalance: numbe
                 </div>
               </div>
 
-              <div class="flex items-center gap-1">
+              <div v-if="isReorderMode" class="flex items-center gap-1">
+                <UIcon
+                  name="i-heroicons-bars-3"
+                  class="h-5 w-5 text-slate-400 dark:text-[#4D7EA8]"
+                  aria-hidden="true"
+                />
+                <UButton
+                  color="neutral"
+                  variant="subtle"
+                  size="md"
+                  icon="i-heroicons-arrow-up"
+                  class="min-h-11 min-w-11 justify-center"
+                  :aria-label="`Subir ${account.name}`"
+                  :disabled="!canMoveUp(account.id) || isSaving"
+                  @click="moveUp(account.id)"
+                />
+                <UButton
+                  color="neutral"
+                  variant="subtle"
+                  size="md"
+                  icon="i-heroicons-arrow-down"
+                  class="min-h-11 min-w-11 justify-center"
+                  :aria-label="`Bajar ${account.name}`"
+                  :disabled="!canMoveDown(account.id) || isSaving"
+                  @click="moveDown(account.id)"
+                />
+              </div>
+              <div v-else class="flex items-center gap-1">
                 <UButton
                   color="neutral"
                   variant="ghost"
                   size="xs"
                   icon="i-heroicons-pencil-square"
+                  aria-label="Editar cuenta"
                   class="text-slate-400 hover:text-primary-500"
                   @click="openEditModal(account)"
                 />
@@ -338,6 +464,7 @@ async function handleReconciled(payload: { accountId: string; realBalance: numbe
                   variant="ghost"
                   size="xs"
                   icon="i-heroicons-trash"
+                  aria-label="Eliminar cuenta"
                   class="text-slate-400 hover:text-rose-500"
                   @click="handleDelete(account.id)"
                 />
@@ -396,6 +523,7 @@ async function handleReconciled(payload: { accountId: string; realBalance: numbe
             </div>
 
             <UButton
+              v-if="!isReorderMode"
               color="neutral"
               variant="outline"
               size="xs"
