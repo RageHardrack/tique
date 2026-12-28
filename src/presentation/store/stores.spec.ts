@@ -45,7 +45,17 @@ describe('Pinia Stores for Financial Domain', () => {
       expect(store.isLoading).toBe(false);
     });
 
-    it('should create an account and prepend to state', async () => {
+    it('should create an account and append to state (S5)', async () => {
+      const existingAcc = {
+        id: 'acc-1',
+        userId: 'user-1',
+        name: 'Main Bank',
+        type: 'CHECKING' as const,
+        balance: 1000,
+        currency: 'USD',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
       const newAcc = {
         id: 'acc-2',
         userId: 'user-1',
@@ -59,6 +69,7 @@ describe('Pinia Stores for Financial Domain', () => {
       vi.mocked(ApiClient.post).mockResolvedValueOnce(newAcc);
 
       const store = useAccountStore();
+      store.accounts = [existingAcc];
       await store.createAccount({
         userId: 'user-1',
         name: 'Cash',
@@ -73,6 +84,7 @@ describe('Pinia Stores for Financial Domain', () => {
         balance: 200,
       });
       expect(store.accounts).toContainEqual(newAcc);
+      expect(store.accounts.map((acc) => acc.id)).toEqual(['acc-1', 'acc-2']);
     });
     it('sends and keeps paymentDueDay when creating a credit card (criterion 9)', async () => {
       const newCard = {

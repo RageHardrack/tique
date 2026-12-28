@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
+### Added
+
+- **Account order**: the Cuentas view gains a "Reordenar" mode, available only in the "Todas" tab; the other tabs hide the button, and switching to another tab while the mode is active discards the unsaved draft. In the mode, cards can be dragged with native HTML5 drag and drop or moved with accessible ↑/↓ buttons (`aria-label` `Subir <cuenta>` / `Bajar <cuenta>`; the first card cannot move up and the last cannot move down), card actions (edit, delete, reconcile) are hidden and "Nueva Cuenta" is disabled, and "Guardar" persists the order while "Cancelar" returns to the previous order without an API call; a failed save restores the previous order and shows the error. The order is stored in Guilliman (`Account.sortOrder`) and applies to every account list, including the "Cuenta" selector of the Registro Rápido, `CreateTransactionModal`, filters, the filtered tabs, the dashboard and the other selectors; no component reorders accounts on its own, and new accounts are appended at the end of the list. The move logic lives in the pure `AccountOrderService` (`src/core/services/AccountOrderService.ts`) with tests, the account store exposes `reorderAccounts(accountIds)` with an optimistic update and rollback on error, and the view only renders and emits events. Depends on Guilliman's `Account.sortOrder`, `GET /accounts` ordering (`sortOrder` asc, then `createdAt` desc) and `PUT /accounts/order`.
+
 ## [0.13.1] - 2026-12-24
 
 ### Fixed
