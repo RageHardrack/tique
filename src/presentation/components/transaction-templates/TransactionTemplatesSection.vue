@@ -5,7 +5,7 @@ import type { Account } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import TransactionTemplateModal from './TransactionTemplateModal.vue';
-import type { TransactionType } from '../../../core/entities/Transaction';
+import type { TransactionTemplateType } from '../../../core/entities/TransactionTemplate';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   TransactionTemplate,
@@ -27,7 +27,7 @@ const emit = defineEmits<{
   (e: 'delete', id: string): void;
 }>();
 
-const TYPE_LABELS: Record<TransactionType, string> = {
+const TYPE_LABELS: Record<TransactionTemplateType, string> = {
   EXPENSE: 'Gasto',
   INCOME: 'Ingreso',
   TRANSFER: 'Transferencia',

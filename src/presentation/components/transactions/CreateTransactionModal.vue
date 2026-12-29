@@ -1,3 +1,30 @@
+<script lang="ts">
+/** User-creatable transaction types; REIMBURSEMENT is system-only. */
+export const USER_TRANSACTION_TYPE_OPTIONS = [
+  {
+    value: 'EXPENSE',
+    label: 'Gasto',
+    icon: 'i-heroicons-arrow-down-left',
+    activeClass:
+      'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm',
+  },
+  {
+    value: 'INCOME',
+    label: 'Ingreso',
+    icon: 'i-heroicons-arrow-up-right',
+    activeClass:
+      'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm',
+  },
+  {
+    value: 'TRANSFER',
+    label: 'Transferencia',
+    icon: 'i-heroicons-arrows-right-left',
+    activeClass:
+      'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm',
+  },
+] as const;
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 
@@ -91,6 +118,7 @@ const emit = defineEmits<{
 }>();
 
 const today = DateFormatter.toInputDate();
+const typeOptions = USER_TRANSACTION_TYPE_OPTIONS;
 
 const form = reactive<{
   type: TransactionType;
@@ -464,7 +492,7 @@ watch(
 
 // Filter categories by transaction type
 const filteredCategories = computed(() => {
-  if (form.type === 'TRANSFER') return [];
+  if (form.type !== 'INCOME' && form.type !== 'EXPENSE') return [];
   return props.categories.filter((cat) => cat.type === form.type);
 });
 
@@ -760,43 +788,19 @@ async function handleSubmit() {
           class="grid grid-cols-3 gap-2 p-1 bg-slate-900/90 rounded-lg border border-slate-800"
         >
           <button
+            v-for="option in typeOptions"
+            :key="option.value"
             type="button"
             class="py-2 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1.5"
             :class="
-              form.type === 'EXPENSE'
-                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm'
+              form.type === option.value
+                ? option.activeClass
                 : 'text-slate-400 hover:text-white'
             "
-            @click="form.type = 'EXPENSE'"
+            @click="form.type = option.value"
           >
-            <UIcon name="i-heroicons-arrow-down-left" class="h-3.5 w-3.5" />
-            Gasto
-          </button>
-          <button
-            type="button"
-            class="py-2 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1.5"
-            :class="
-              form.type === 'INCOME'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            "
-            @click="form.type = 'INCOME'"
-          >
-            <UIcon name="i-heroicons-arrow-up-right" class="h-3.5 w-3.5" />
-            Ingreso
-          </button>
-          <button
-            type="button"
-            class="py-2 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1.5"
-            :class="
-              form.type === 'TRANSFER'
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            "
-            @click="form.type = 'TRANSFER'"
-          >
-            <UIcon name="i-heroicons-arrows-right-left" class="h-3.5 w-3.5" />
-            Transferencia
+            <UIcon :name="option.icon" class="h-3.5 w-3.5" />
+            {{ option.label }}
           </button>
         </div>
 

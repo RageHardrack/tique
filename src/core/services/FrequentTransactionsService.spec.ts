@@ -82,6 +82,46 @@ describe('FrequentTransactionsService', () => {
     expect(secondPattern.averageAmount).toBe(50);
   });
 
+  it('excludes REIMBURSEMENT from quick-add suggestions', () => {
+    const patterns = FrequentTransactionsService.getFrequentPatterns([
+      ...transactions,
+      {
+        id: 'tx-reimb',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-food',
+        amount: 40,
+        type: 'REIMBURSEMENT',
+        settlementId: 'st-1',
+        date: '2026-08-06',
+        note: 'Reembolso',
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'tx-reimb-same-note',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-food',
+        amount: 100,
+        type: 'REIMBURSEMENT',
+        settlementId: 'st-2',
+        date: '2026-08-07',
+        note: 'Almuerzo diario',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+
+    expect(patterns.map((pattern) => pattern.note)).not.toContain('Reembolso');
+    expect(patterns).toHaveLength(2);
+    const lunch = patterns.find(
+      (pattern) => pattern.note === 'Almuerzo diario',
+    );
+    expect(lunch?.count).toBe(3);
+    expect(lunch?.averageAmount).toBe(16);
+  });
+
   it('should return empty array when no transactions are provided', () => {
     expect(FrequentTransactionsService.getFrequentPatterns([])).toEqual([]);
   });

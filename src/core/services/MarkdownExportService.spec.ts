@@ -207,6 +207,33 @@ describe('MarkdownExportService', () => {
     expect(md).toContain('*No se registraron movimientos en este período.*');
   });
 
+  it('labels REIMBURSEMENT as Reembolso, never as Ingreso', () => {
+    const md = MarkdownExportService.generateMarkdown({
+      ...baseReportData,
+      transactions: [
+        {
+          id: 'tx-reimb',
+          userId: 'user-1',
+          accountId: 'acc-1',
+          categoryId: 'cat-1',
+          amount: 40,
+          type: 'REIMBURSEMENT',
+          settlementId: 'st-1',
+          date: '2026-08-25T12:00:00Z',
+          note: 'Reembolso alquiler',
+          createdAt: '2026-08-25',
+          updatedAt: '2026-08-25',
+        },
+      ],
+    });
+
+    const row = md
+      .split('\n')
+      .find((line) => line.includes('Reembolso alquiler'));
+    expect(row).toContain('| Reembolso |');
+    expect(row).not.toContain('Ingreso');
+  });
+
   it('should trigger browser download with correct blob and filename', () => {
     const clickMock = vi.fn();
     const appendChildMock = vi.spyOn(document.body, 'appendChild');

@@ -150,6 +150,25 @@ describe('MobileBottomNav.vue - Mobile First Navigation', () => {
     });
   });
 
+  describe('"Más" sheet Gastos compartidos entry (S4)', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('lists Gastos compartidos in the "Más" sheet of a regular USER', async () => {
+      const { wrapper, drawerPaths } = mountWithRole('USER');
+      const paths = await drawerPaths();
+
+      expect(paths).toContain('/compartidos');
+      expect(
+        wrapper
+          .findAllComponents(RouterLinkStub)
+          .find((link) => link.props('to') === '/compartidos')
+          ?.text(),
+      ).toContain('Gastos compartidos');
+    });
+  });
+
   describe('"Más" sheet admin sections (S15)', () => {
     beforeEach(() => {
       localStorage.clear();

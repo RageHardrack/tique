@@ -73,7 +73,9 @@ export class PdfExportService {
                   ? '<span style="color: #059669; font-weight: bold;">Ingreso</span>'
                   : tx.type === 'EXPENSE'
                     ? '<span style="color: #dc2626; font-weight: bold;">Gasto</span>'
-                    : '<span style="color: #2563eb; font-weight: bold;">Transferencia</span>';
+                    : tx.type === 'REIMBURSEMENT'
+                      ? '<span style="color: #0284c7; font-weight: bold;">Reembolso</span>'
+                      : '<span style="color: #2563eb; font-weight: bold;">Transferencia</span>';
               const catName = tx.categoryId
                 ? categoriesMap.get(tx.categoryId)?.name || 'General'
                 : 'General';

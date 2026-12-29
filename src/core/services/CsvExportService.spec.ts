@@ -90,6 +90,33 @@ describe('CsvExportService', () => {
     );
   });
 
+  it('labels REIMBURSEMENT as Reembolso, never as Ingreso', () => {
+    const csv = CsvExportService.generateCsv({
+      transactions: [
+        {
+          id: 'tx-reimb',
+          userId: 'user-1',
+          accountId: 'acc-2',
+          categoryId: 'cat-1',
+          amount: 40,
+          type: 'REIMBURSEMENT',
+          settlementId: 'st-1',
+          date: '2026-08-25T12:00:00Z',
+          note: 'Reembolso alquiler',
+          createdAt: '2026-08-25',
+          updatedAt: '2026-08-25',
+        },
+      ],
+      accounts,
+      categories,
+      baseCurrency: 'USD',
+    });
+
+    const row = csv.split('\n')[1];
+    expect(row).toContain('Reembolso');
+    expect(row).not.toContain('Ingreso');
+  });
+
   it('should properly escape values with special characters', () => {
     expect(CsvExportService.escapeCsvValue('Simple')).toBe('Simple');
     expect(CsvExportService.escapeCsvValue('With, comma')).toBe(

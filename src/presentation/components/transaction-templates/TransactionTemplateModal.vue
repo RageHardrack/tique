@@ -3,12 +3,12 @@ import { computed, reactive, ref, watch } from 'vue';
 
 import type { Account } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
-import type { TransactionType } from '../../../core/entities/Transaction';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { TransactionTemplateService } from '../../../core/services/TransactionTemplateService';
 import type {
   TransactionTemplate,
   TransactionTemplateInput,
+  TransactionTemplateType,
 } from '../../../core/entities/TransactionTemplate';
 
 interface Props {
@@ -26,7 +26,11 @@ const emit = defineEmits<{
   (e: 'update', id: string, payload: TransactionTemplateInput): void;
 }>();
 
-const TYPE_OPTIONS: { value: TransactionType; label: string; icon: string }[] =
+const TYPE_OPTIONS: {
+  value: TransactionTemplateType;
+  label: string;
+  icon: string;
+}[] =
   [
     { value: 'EXPENSE', label: 'Gasto', icon: 'i-heroicons-arrow-up-right' },
     { value: 'INCOME', label: 'Ingreso', icon: 'i-heroicons-arrow-down-left' },
@@ -39,7 +43,7 @@ const TYPE_OPTIONS: { value: TransactionType; label: string; icon: string }[] =
 
 const form = reactive<{
   name: string;
-  type: TransactionType;
+  type: TransactionTemplateType;
   accountId: string;
   destinationAccountId: string;
   categoryId: string;

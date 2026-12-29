@@ -171,6 +171,54 @@ describe('MonthlySpendingService', () => {
     expect(spent).toEqual({ 'category-1': 340 });
   });
 
+  it('nets REIMBURSEMENT into its category without ever counting it as income', () => {
+    const spent = MonthlySpendingService.sumExpensesByCategory({
+      transactions: [
+        createTransaction({ id: 'expense', amount: 100, type: 'EXPENSE' }),
+        createTransaction({
+          id: 'reimbursement',
+          amount: 40,
+          type: 'REIMBURSEMENT',
+          settlementId: 'st-1',
+        }),
+        createTransaction({ id: 'income', amount: 5000, type: 'INCOME' }),
+      ],
+      year: 2025,
+      month: 5,
+      timezone: 'UTC',
+      baseCurrency: 'USD',
+      accountsCurrencyMap: { 'account-1': 'USD' },
+      convertFn,
+    });
+
+    // convertFn doubles amounts: (100 - 40) * 2 = 120, never 100 + 40.
+    expect(spent).toEqual({ 'category-1': 120 });
+  });
+
+  it('keeps REIMBURSEMENT rows in filterCurrentMonth so dashboard expense totals can net them', () => {
+    const now = new Date('2026-09-15T12:00:00.000Z');
+    const transactions = [
+      createTransaction({
+        id: 'reimbursement',
+        type: 'REIMBURSEMENT',
+        date: '2026-09-10T12:00:00.000Z',
+      }),
+      createTransaction({
+        id: 'transfer',
+        type: 'TRANSFER',
+        date: '2026-09-10T12:00:00.000Z',
+      }),
+    ];
+
+    expect(
+      MonthlySpendingService.filterCurrentMonth(
+        transactions,
+        'UTC',
+        now,
+      ).map((tx) => tx.id),
+    ).toEqual(['reimbursement']);
+  });
+
   it('falls back to convertFn when there is no positive stored exchange rate', () => {
     const fallbackConvert = vi.fn(convertFn);
     const spent = MonthlySpendingService.sumExpensesByCategory({

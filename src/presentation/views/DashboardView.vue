@@ -208,18 +208,16 @@ const formattedTotalIncome = computed(() => {
 // Expenses Converted
 const totalExpensesConverted = computed(() => {
   return currentMonthTransactions.value
-    .filter((tx) => tx.type === 'EXPENSE')
+    .filter((tx) => tx.type === 'EXPENSE' || tx.type === 'REIMBURSEMENT')
     .reduce((sum, tx) => {
       const curr = accountsCurrencyMap.value[tx.accountId] || 'USD';
-      return (
-        sum +
-        rateStore.convert(
-          tx.amount,
-          curr,
-          rateStore.baseCurrency,
-          tx.exchangeRate,
-        )
+      const converted = rateStore.convert(
+        tx.amount,
+        curr,
+        rateStore.baseCurrency,
+        tx.exchangeRate,
       );
+      return sum + (tx.type === 'REIMBURSEMENT' ? -converted : converted);
     }, 0);
 });
 

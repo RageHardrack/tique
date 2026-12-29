@@ -426,6 +426,49 @@ describe('BudgetAlertService (Multi-Currency)', () => {
     expect(result?.level).toBe('WARNING_80');
   });
 
+  it('nets REIMBURSEMENT so budget alerts do not over-report spending', () => {
+    const monthlyTransactions: Transaction[] = [
+      {
+        id: 'tx-expense',
+        userId: 'u-1',
+        accountId: 'acc-usd',
+        categoryId: 'cat-mercado',
+        amount: 300,
+        type: 'EXPENSE',
+        date: '2026-09-01T00:00:00Z',
+        createdAt: '2026-09-01T00:00:00Z',
+        updatedAt: '2026-09-01T00:00:00Z',
+      },
+      {
+        id: 'tx-reimbursement',
+        userId: 'u-1',
+        accountId: 'acc-usd',
+        categoryId: 'cat-mercado',
+        amount: 100,
+        type: 'REIMBURSEMENT',
+        settlementId: 'st-1',
+        date: '2026-09-02T00:00:00Z',
+        createdAt: '2026-09-02T00:00:00Z',
+        updatedAt: '2026-09-02T00:00:00Z',
+      },
+    ];
+
+    const result = BudgetAlertService.checkBudgetThreshold({
+      categoryId: 'cat-mercado',
+      transactionAmount: 100,
+      budgets,
+      monthlyTransactions,
+      currentDate: new Date('2026-09-15T12:00:00Z'),
+      timezone: 'UTC',
+      accountsCurrencyMap: { 'acc-usd': 'USD' },
+      baseCurrency: 'USD',
+    });
+
+    expect(result?.currentSpent).toBe(200);
+    expect(result?.newSpent).toBe(300);
+    expect(result?.level).toBe('SAFE');
+  });
+
   it('falls back to the default rate table when no live table is passed', () => {
     // Preserves the previous behaviour for callers that omit exchangeRates:
     // 1,360 PEN at the hardcoded 3.75 default convert to 362.67 USD.

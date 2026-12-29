@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
 import type { SubscriptionReminder } from '../../../core/services/ReminderService';
+import type { SharedReminder } from '../../../core/services/SharedReminderService';
 
 interface Props {
-  reminders: SubscriptionReminder[];
+  reminders?: SubscriptionReminder[];
+  sharedReminders?: SharedReminder[];
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  reminders: () => [],
+  sharedReminders: () => [],
+});
 
 const emit = defineEmits<{
   (e: 'pay', subscriptionId: string): void;
@@ -23,7 +27,7 @@ const dueTodayCount = computed(
 
 <template>
   <div
-    v-if="reminders.length > 0"
+    v-if="reminders.length > 0 || sharedReminders.length > 0"
     class="rounded-3xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-950/20 p-5 shadow-sm space-y-4"
   >
     <!-- Header -->
@@ -56,12 +60,32 @@ const dueTodayCount = computed(
         </div>
       </div>
 
-      <RouterLink
-        to="/suscripciones"
+      <a
+        href="/suscripciones"
         class="text-xs font-bold text-[#1B3E9B] dark:text-sky-400 hover:underline hidden sm:inline-flex items-center gap-1"
       >
         Gestionar Suscripciones →
-      </RouterLink>
+      </a>
+    </div>
+
+    <div
+      v-if="sharedReminders.length > 0"
+      data-testid="shared-reminders"
+      class="space-y-2"
+    >
+      <div
+        v-for="reminder in sharedReminders"
+        :key="reminder.key"
+        class="rounded-2xl border border-sky-500/30 bg-white dark:bg-[#162032] p-3 text-sm font-semibold text-slate-800 dark:text-slate-100"
+      >
+        <span>{{ reminder.title }}</span>
+        <span
+          v-if="reminder.body"
+          class="block text-xs font-normal text-slate-500 dark:text-slate-400"
+        >
+          {{ reminder.body }}
+        </span>
+      </div>
     </div>
 
     <!-- Cards Grid -->

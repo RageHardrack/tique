@@ -58,6 +58,13 @@ const typeConfig: Record<
     prefix: '↔',
     icon: 'i-heroicons-arrows-right-left',
   },
+  REIMBURSEMENT: {
+    label: 'Reembolso',
+    badgeColor: 'info',
+    amountClass: 'text-sky-400',
+    prefix: '+',
+    icon: 'i-heroicons-arrow-path',
+  },
 };
 
 const currentConfig = computed(() => {

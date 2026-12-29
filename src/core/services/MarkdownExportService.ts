@@ -143,7 +143,9 @@ export class MarkdownExportService {
             ? 'Ingreso'
             : tx.type === 'EXPENSE'
               ? 'Gasto'
-              : 'Transferencia';
+              : tx.type === 'REIMBURSEMENT'
+                ? 'Reembolso'
+                : 'Transferencia';
 
         const category = tx.categoryId
           ? categoriesMap.get(tx.categoryId)?.name || 'Sin categoría'

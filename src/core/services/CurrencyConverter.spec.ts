@@ -117,6 +117,19 @@ describe('CurrencyConverter Domain Service', () => {
       ).toBe(474996);
     });
 
+    it('keeps REIMBURSEMENT out of the income-only SUNAT branch', () => {
+      expect(
+        CurrencyConverter.convertTransaction(
+          600,
+          'USD',
+          'VES',
+          3.398,
+          undefined,
+          'REIMBURSEMENT',
+        ),
+      ).toBeCloseTo(2038.8, 4);
+    });
+
     it('keeps using the stored rate of a VES row regardless of the transaction type', () => {
       expect(
         CurrencyConverter.convertTransaction(8137.4, 'VES', 'USD', 813.74, undefined, 'INCOME'),

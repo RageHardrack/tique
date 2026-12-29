@@ -85,6 +85,7 @@ const isCrossCurrency = computed(() =>
 // Categories are typed INCOME | EXPENSE only, so a transfer has none to show.
 const filteredCategories = computed(() => {
   if (isTransfer.value) return [];
+  if (txType.value !== 'INCOME' && txType.value !== 'EXPENSE') return [];
   return categoryStore.categories.filter((c) => c.type === txType.value);
 });
 

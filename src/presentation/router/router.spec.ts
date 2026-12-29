@@ -337,4 +337,11 @@ describe('Vue Router - Route Protection and Navigation Guards', () => {
     expect(resolved.name).toBe('recurring-incomes');
     expect(resolved.matched[0]?.meta.requiresAuth).toBe(true);
   });
+
+  it('registers the Gastos compartidos view on /compartidos behind the auth meta (S4)', () => {
+    const resolved = appRouter.resolve('/compartidos');
+
+    expect(resolved.name).toBe('shared-expenses');
+    expect(resolved.matched[0]?.meta.requiresAuth).toBe(true);
+  });
 });

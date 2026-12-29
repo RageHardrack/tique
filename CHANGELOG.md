@@ -2,7 +2,16 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.15.0] - 2026-12-29
+
+### Added
+
+- **Shared expenses ("Gastos compartidos")**: a new `/compartidos` surface (route `shared-expenses`, sidebar and mobile "Más" entries) with tabs `Resumen`, `Gastos`, `Plantillas` and `Invitaciones`: households with email invitations (identical `Invitación enviada` for any valid address), a household selector when the user belongs to more than one, split templates and bills over `EQUAL`/`PERCENT`/`FIXED`/`SHARES` with a preview `SplitCalculator` pinned by parity fixtures, the split editor, bill status badges (`Abierto`/`Parcial`/`Liquidado`/`Anulado`), confirm-period with the real amount, debtor/creditor settlement actions with an optional `Registrar en mis cuentas` ledger section scoped to the actor's own accounts and category, per-person balances (`SharedBalanceService`, `{Nombre} te debe {monto}`), client-side recurrence projection with `RecurrenceExpander` (`SharedExpenseProjectionService`, `Estimado` vs `Real`) and in-app reminders (`SharedReminderService`: `Tienes invitaciones pendientes`, `Tienes gastos compartidos por pagar`, `Pagos por confirmar`). New pure services `SharedExpenseService`, `SharedExpenseProjectionService`, `SharedBalanceService`, `SharedReminderService` and `SplitCalculator`, new entities in `core/entities/SharedExpense.ts`, and the `shared-expenses` Pinia store. Depends on Guilliman's households endpoints: deploy Tique after Guilliman.
+
+### Changed
+
+- **Reimbursements (never income)**: the new `TransactionType.REIMBURSEMENT` ledger entry nets the creditor's category spending and never counts as income. Tique nets it in `MonthlySpendingService`, `BudgetAlertService`, `AnalyticsService`, `MonthlyPlanService`, 50/30/20 and the transactions store, excludes it from quick-add suggestions and SUNAT income handling, and renders it as `Reembolso` (never `Ingreso`) in transaction rows and CSV/Markdown/PDF exports; the create/edit picker keeps `REIMBURSEMENT` out of user writes. `Transaction` gains nullable `settlementId`.
+- **Monthly Plan (D13)**: shared template shares join the per-category commitment as `planned = max(budget, subscriptions, shared share)`, so shared expenses are never double-counted against budgets or subscriptions; a confirmed bill replaces the planned share for the period, category actual is `Σ EXPENSE − Σ REIMBURSEMENT`, and the new `SHARED_SHARES_EXCEED_BUDGET` warning reuses the existing rendering. The Guilliman parity copy returns the same totals for the same fixture.
 
 ## [0.14.1] - 2026-12-28
 

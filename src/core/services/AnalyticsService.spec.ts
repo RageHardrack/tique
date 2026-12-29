@@ -269,6 +269,61 @@ describe('AnalyticsService', () => {
     });
   });
 
+  it('nets REIMBURSEMENT into the category expense breakdown and never counts it as income', () => {
+    const reimbursement: Transaction = {
+      id: 'tx-reimb',
+      userId: 'user-1',
+      accountId: 'acc-1',
+      categoryId: 'cat-1',
+      amount: 60,
+      type: 'REIMBURSEMENT',
+      settlementId: 'st-1',
+      date: '2026-08-23',
+      createdAt: '2026-08-23',
+      updatedAt: '2026-08-23',
+    };
+
+    const breakdown = AnalyticsService.calculateCategoryExpenses({
+      transactions: [mockTransactions[0], reimbursement, mockTransactions[2]],
+      categories: mockCategories,
+      accountsCurrencyMap,
+      convertFn: simpleConvertFn,
+      targetCurrency: 'USD',
+      formatFn: simpleFormatFn,
+    });
+
+    expect(breakdown).toHaveLength(1);
+    expect(breakdown[0].categoryName).toBe('Supermercado');
+    expect(breakdown[0].amount).toBe(90);
+    expect(breakdown[0].percentage).toBe(100);
+  });
+
+  it('nets REIMBURSEMENT from periodic trend expenses and leaves income untouched', () => {
+    const reimbursement: Transaction = {
+      id: 'tx-reimb',
+      userId: 'user-1',
+      accountId: 'acc-1',
+      amount: 20,
+      type: 'REIMBURSEMENT',
+      settlementId: 'st-1',
+      date: '2026-08-25',
+      createdAt: '2026-08-25',
+      updatedAt: '2026-08-25',
+    };
+
+    const trends = AnalyticsService.calculatePeriodicTrends({
+      transactions: [mockTransactions[0], reimbursement, mockTransactions[2]],
+      accountsCurrencyMap,
+      convertFn: simpleConvertFn,
+      targetCurrency: 'USD',
+      timezone: 'UTC',
+    });
+
+    expect(trends).toHaveLength(1);
+    expect(trends[0].income).toBe(1000);
+    expect(trends[0].expenses).toBe(130);
+  });
+
   it('should pass transaction exchangeRate to convertFn in periodic trends', () => {
     const historicalTxs: Transaction[] = [
       {
