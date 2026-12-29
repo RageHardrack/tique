@@ -48,6 +48,25 @@ export class MonthlySpendingService {
     });
   }
 
+  /**
+   * Income and expense movements of the current calendar month in the session
+   * user's zone (S1, S4): the month key of `now` in that zone, then
+   * `filterByMonth` over its half-open local-month window. Transfers are
+   * excluded because no dashboard card or chart counts them.
+   */
+  static filterCurrentMonth(
+    transactions: Transaction[],
+    timezone?: string | null,
+    now: Date = new Date(),
+  ): Transaction[] {
+    const { year, month } = ZonedCalendar.monthKey(now, timezone);
+
+    return this.filterByMonth(transactions, year, month, timezone).filter(
+      (transaction) =>
+        transaction.type === 'INCOME' || transaction.type === 'EXPENSE',
+    );
+  }
+
   static sumExpensesByCategory({
     transactions,
     year,

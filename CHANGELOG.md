@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-28
+
+### Fixed
+
+- **dashboard**: the monthly income and expense cards, the category donut and the cash-flow card now count only movements of the current calendar month in the user's time zone (`MonthlySpendingService.filterCurrentMonth`) instead of the whole history; transfers remain excluded, and net worth and recent transactions stay unchanged.
+
 ## [0.14.0] - 2026-12-28
 
 ### Added

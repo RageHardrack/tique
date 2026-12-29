@@ -17,6 +17,7 @@ import type { Subscription } from '../../core/entities/Subscription';
 import { ReminderService } from '../../core/services/ReminderService';
 import { AnalyticsService } from '../../core/services/AnalyticsService';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
+import { MonthlySpendingService } from '../../core/services/MonthlySpendingService';
 import TransactionItem from '../components/transactions/TransactionItem.vue';
 import CategoryDonutChart from '../components/analytics/CategoryDonutChart.vue';
 import CashflowSummaryCard from '../components/analytics/CashflowSummaryCard.vue';
@@ -170,9 +171,18 @@ const formattedTotalCreditCardAvailable = computed(() => {
   );
 });
 
+// Movements of the current calendar month in the session user's zone; feeds the
+// monthly income/expense cards, category donut and cash-flow metrics.
+const currentMonthTransactions = computed(() => {
+  return MonthlySpendingService.filterCurrentMonth(
+    transactionStore.transactions,
+    authStore.user?.timezone,
+  );
+});
+
 // Income Converted
 const totalIncomeConverted = computed(() => {
-  return transactionStore.transactions
+  return currentMonthTransactions.value
     .filter((tx) => tx.type === 'INCOME')
     .reduce((sum, tx) => {
       const curr = accountsCurrencyMap.value[tx.accountId] || 'USD';
@@ -197,7 +207,7 @@ const formattedTotalIncome = computed(() => {
 
 // Expenses Converted
 const totalExpensesConverted = computed(() => {
-  return transactionStore.transactions
+  return currentMonthTransactions.value
     .filter((tx) => tx.type === 'EXPENSE')
     .reduce((sum, tx) => {
       const curr = accountsCurrencyMap.value[tx.accountId] || 'USD';
@@ -223,7 +233,7 @@ const formattedTotalExpenses = computed(() => {
 // Analytics Breakdown & Cashflow
 const categoryBreakdown = computed(() => {
   return AnalyticsService.calculateCategoryExpenses({
-    transactions: transactionStore.transactions,
+    transactions: currentMonthTransactions.value,
     categories: categoryStore.categories,
     accountsCurrencyMap: accountsCurrencyMap.value,
     convertFn: (amount, from, to, rate) =>
