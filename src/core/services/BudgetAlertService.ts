@@ -107,7 +107,11 @@ export class BudgetAlertService {
       timezone,
     );
     const currentSpent = currentMonthTransactions
-      .filter((t) => t.type === 'EXPENSE' && t.categoryId === categoryId)
+      .filter(
+        (t) =>
+          (t.type === 'EXPENSE' || t.type === 'REIMBURSEMENT') &&
+          t.categoryId === categoryId,
+      )
       .reduce((sum, t) => {
         const sourceCurrency = accountsCurrencyMap[t.accountId] || targetBudgetCurrency;
         const converted = toTargetCurrency(
@@ -116,7 +120,7 @@ export class BudgetAlertService {
           t.exchangeRate,
           t.type,
         );
-        return sum + converted;
+        return sum + (t.type === 'REIMBURSEMENT' ? -converted : converted);
       }, 0);
 
     const convertedNewAmount = toTargetCurrency(

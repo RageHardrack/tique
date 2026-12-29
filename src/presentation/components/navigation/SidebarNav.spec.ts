@@ -117,4 +117,20 @@ describe('SidebarNav.vue - Integraciones entry (S10)', () => {
         ?.text(),
     ).toContain('Ingresos recurrentes');
   });
+
+  it('shows Gastos compartidos for every authenticated user with the users icon (S4)', () => {
+    for (const role of ['ADMIN', 'USER'] as const) {
+      const wrapper = mountSidebar(role);
+      const paths = navPaths(wrapper);
+      const link = wrapper
+        .findAllComponents(RouterLinkStub)
+        .find((item) => item.props('to') === '/compartidos');
+
+      expect(paths).toContain('/compartidos');
+      expect(link?.text()).toContain('Gastos compartidos');
+      expect(link?.find('[data-testid="icon"]').attributes('name')).toBe(
+        'i-heroicons-users',
+      );
+    }
+  });
 });

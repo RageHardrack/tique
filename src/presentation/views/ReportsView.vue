@@ -134,6 +134,8 @@ const metrics = computed(() => {
       income += converted;
     } else if (tx.type === 'EXPENSE') {
       expenses += converted;
+    } else if (tx.type === 'REIMBURSEMENT') {
+      expenses -= converted;
     }
   });
 
@@ -359,10 +361,20 @@ function handleExportMarkdown() {
                         ? 'text-emerald-600 dark:text-emerald-400'
                         : tx.type === 'EXPENSE'
                           ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-blue-600 dark:text-blue-400',
+                          : tx.type === 'REIMBURSEMENT'
+                            ? 'text-sky-600 dark:text-sky-400'
+                            : 'text-blue-600 dark:text-blue-400',
                     ]"
                   >
-                    {{ tx.type === 'INCOME' ? 'Ingreso' : tx.type === 'EXPENSE' ? 'Gasto' : 'Transferencia' }}
+                    {{
+                      tx.type === 'INCOME'
+                        ? 'Ingreso'
+                        : tx.type === 'EXPENSE'
+                          ? 'Gasto'
+                          : tx.type === 'REIMBURSEMENT'
+                            ? 'Reembolso'
+                            : 'Transferencia'
+                    }}
                   </span>
                 </td>
                 <td class="py-3 px-2 text-xs text-slate-700 dark:text-slate-300">

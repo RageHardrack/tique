@@ -5,7 +5,11 @@ import type { TransactionType } from './Transaction';
  * It only stores the shape of the movement (type, accounts, category, amount
  * and note); scheduling lives in `Subscription`, never here.
  */
-export type TransactionTemplateType = TransactionType;
+/** User templates never carry the system-only REIMBURSEMENT ledger type. */
+export type TransactionTemplateType = Exclude<
+  TransactionType,
+  'REIMBURSEMENT'
+>;
 
 export interface TransactionTemplate {
   id: string;

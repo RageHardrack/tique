@@ -69,9 +69,9 @@ export class AnalyticsService {
     const categoriesMap = new Map<string, Category>();
     categories.forEach((cat) => categoriesMap.set(cat.id, cat));
 
-    // Filter only expense transactions
+    // Net expense movements: expenses add and reimbursements subtract.
     const expenseTransactions = transactions.filter(
-      (tx) => tx.type === 'EXPENSE',
+      (tx) => tx.type === 'EXPENSE' || tx.type === 'REIMBURSEMENT',
     );
 
     if (expenseTransactions.length === 0) {
@@ -90,12 +90,14 @@ export class AnalyticsService {
         targetCurrency,
         tx.exchangeRate,
       );
+      const signedAmount =
+        tx.type === 'REIMBURSEMENT' ? -convertedAmount : convertedAmount;
 
       categoryTotals.set(
         catId,
-        (categoryTotals.get(catId) || 0) + convertedAmount,
+        (categoryTotals.get(catId) || 0) + signedAmount,
       );
-      totalExpenseConverted += convertedAmount;
+      totalExpenseConverted += signedAmount;
     });
 
     if (totalExpenseConverted <= 0) {
@@ -185,7 +187,13 @@ export class AnalyticsService {
     >();
 
     transactions.forEach((tx) => {
-      if (tx.type !== 'INCOME' && tx.type !== 'EXPENSE') return;
+      if (
+        tx.type !== 'INCOME' &&
+        tx.type !== 'EXPENSE' &&
+        tx.type !== 'REIMBURSEMENT'
+      ) {
+        return;
+      }
 
       // Key, label and order are the month of the instant in the session
       // user's zone (S1, S4), the same bucketing Guilliman applies, so the
@@ -212,6 +220,8 @@ export class AnalyticsService {
         entry.income += converted;
       } else if (tx.type === 'EXPENSE') {
         entry.expenses += converted;
+      } else if (tx.type === 'REIMBURSEMENT') {
+        entry.expenses -= converted;
       }
     });
 

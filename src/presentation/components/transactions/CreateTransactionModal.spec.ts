@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { mount } from '@vue/test-utils';
 
-import CreateTransactionModal from './CreateTransactionModal.vue';
+import CreateTransactionModal, {
+  USER_TRANSACTION_TYPE_OPTIONS,
+} from './CreateTransactionModal.vue';
 import type { Account } from '../../../core/entities/Account';
 import { useBudgetStore } from '../../store/budgets';
 import { useTransactionStore } from '../../store/transactions';
@@ -161,6 +163,23 @@ describe('CreateTransactionModal — automatic daily VES rate', () => {
     await wrapper.vm.$nextTick();
 
     expect(vm.form.exchangeRate).toBe(derivedRate);
+  });
+
+  it('keeps REIMBURSEMENT out of the user create picker', () => {
+    expect(USER_TRANSACTION_TYPE_OPTIONS.map((option) => option.value)).toEqual([
+      'EXPENSE',
+      'INCOME',
+      'TRANSFER',
+    ]);
+    expect(USER_TRANSACTION_TYPE_OPTIONS.map((option) => option.label)).toEqual([
+      'Gasto',
+      'Ingreso',
+      'Transferencia',
+    ]);
+
+    const wrapper = mountModal([vesAccount]);
+    const vm = wrapper.vm as unknown as { form: { type: string } };
+    expect(vm.form.type).toBe('EXPENSE');
   });
 
   it('evaluates the budget alert with the live exchange-rate table for stored-rate rows', () => {

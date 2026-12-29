@@ -84,6 +84,33 @@ describe('PdfExportService - Financial Report Generation', () => {
     expect(html).toContain('79.4%');
   });
 
+  it('labels REIMBURSEMENT as Reembolso, never as Ingreso', () => {
+    const html = PdfExportService.generateReportHtml({
+      ...mockData,
+      transactions: [
+        {
+          id: 'tx-reimb',
+          userId: 'u-1',
+          accountId: 'acc-1',
+          categoryId: 'cat-1',
+          amount: 40,
+          type: 'REIMBURSEMENT',
+          settlementId: 'st-1',
+          date: '2026-08-25T10:00:00Z',
+          note: 'Reembolso alquiler',
+          createdAt: '2026-08-25',
+          updatedAt: '2026-08-25',
+        },
+      ],
+    });
+
+    const row = html
+      .split('\n')
+      .find((line) => line.includes('Reembolso alquiler'));
+    expect(row).toContain('Reembolso');
+    expect(row).not.toContain('Ingreso');
+  });
+
   it('should include category breakdown and transaction list', () => {
     const html = PdfExportService.generateReportHtml(mockData);
 

@@ -45,6 +45,24 @@ describe('TransactionItem.vue', () => {
     expect(wrapper.text()).not.toContain('Tasa:');
   });
 
+  it('renders a REIMBURSEMENT with the Reembolso label and never as Ingreso', () => {
+    const wrapper = mount(TransactionItem, {
+      props: {
+        transaction: {
+          ...baseTx,
+          type: 'REIMBURSEMENT' as const,
+          settlementId: 'st-1',
+          exchangeRate: null,
+        },
+        accountName: 'Chase USD',
+        accountCurrency: 'USD',
+      },
+    });
+
+    expect(wrapper.text()).toContain('Reembolso');
+    expect(wrapper.text()).not.toContain('Ingreso');
+  });
+
   it('renders cross-currency expense reference when destinationAmount and exchangeRate are present', () => {
     const wrapper = mount(TransactionItem, {
       props: {

@@ -49,10 +49,11 @@ export class MonthlySpendingService {
   }
 
   /**
-   * Income and expense movements of the current calendar month in the session
-   * user's zone (S1, S4): the month key of `now` in that zone, then
-   * `filterByMonth` over its half-open local-month window. Transfers are
-   * excluded because no dashboard card or chart counts them.
+   * Income, expense and reimbursement movements of the current calendar month
+   * in the session user's zone (S1, S4): the month key of `now` in that zone,
+   * then `filterByMonth` over its half-open local-month window. Transfers are
+   * excluded because no dashboard card or chart counts them; reimbursements are
+   * kept so expense totals can net them.
    */
   static filterCurrentMonth(
     transactions: Transaction[],
@@ -63,7 +64,9 @@ export class MonthlySpendingService {
 
     return this.filterByMonth(transactions, year, month, timezone).filter(
       (transaction) =>
-        transaction.type === 'INCOME' || transaction.type === 'EXPENSE',
+        transaction.type === 'INCOME' ||
+        transaction.type === 'EXPENSE' ||
+        transaction.type === 'REIMBURSEMENT',
     );
   }
 
@@ -87,7 +90,8 @@ export class MonthlySpendingService {
 
     for (const transaction of monthTransactions) {
       if (
-        transaction.type !== 'EXPENSE' ||
+        (transaction.type !== 'EXPENSE' &&
+          transaction.type !== 'REIMBURSEMENT') ||
         transaction.categoryId === null ||
         transaction.categoryId === undefined
       ) {
@@ -110,8 +114,10 @@ export class MonthlySpendingService {
             )
           : convertFn(transaction.amount, sourceCurrency, baseCurrency);
 
+      const signed =
+        transaction.type === 'REIMBURSEMENT' ? -converted : converted;
       spentByCategory[transaction.categoryId] =
-        (spentByCategory[transaction.categoryId] || 0) + converted;
+        (spentByCategory[transaction.categoryId] || 0) + signed;
     }
 
     return spentByCategory;

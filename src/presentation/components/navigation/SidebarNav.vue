@@ -62,6 +62,12 @@ const navItems: NavItem[] = [
     icon: 'i-heroicons-arrow-trending-up',
   },
   {
+    name: 'shared-expenses',
+    label: 'Gastos compartidos',
+    path: '/compartidos',
+    icon: 'i-heroicons-users',
+  },
+  {
     name: 'transaction-templates',
     label: 'Plantillas',
     path: '/plantillas',

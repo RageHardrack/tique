@@ -5,7 +5,11 @@ import type {
   TaxPaymentConcept,
 } from './Tax';
 
-export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
+export type TransactionType =
+  | 'INCOME'
+  | 'EXPENSE'
+  | 'TRANSFER'
+  | 'REIMBURSEMENT';
 
 export interface Transaction {
   id: string;
@@ -14,6 +18,7 @@ export interface Transaction {
   destinationAccountId?: string | null;
   categoryId?: string | null;
   recurringIncomeId?: string | null;
+  settlementId?: string | null;
   amount: number;
   destinationAmount?: number | null;
   exchangeRate?: number | null;

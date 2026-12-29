@@ -47,8 +47,13 @@ export const useTransactionStore = defineStore('transactions', () => {
 
   const totalExpenses = computed(() => {
     return transactions.value
-      .filter((t) => t.type === 'EXPENSE')
-      .reduce((sum, t) => sum + (t.amount || 0), 0);
+      .filter((t) => t.type === 'EXPENSE' || t.type === 'REIMBURSEMENT')
+      .reduce(
+        (sum, t) =>
+          sum +
+          (t.type === 'REIMBURSEMENT' ? -(t.amount || 0) : t.amount || 0),
+        0,
+      );
   });
 
   async function fetchTransactions(userId: string) {

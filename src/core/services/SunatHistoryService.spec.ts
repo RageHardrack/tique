@@ -151,6 +151,30 @@ describe('SunatHistoryService', () => {
     ).toBe(1);
   });
 
+  it('ignores REIMBURSEMENT rows when counting linked receipts', () => {
+    const transactions = [
+      tx({
+        id: 'tx-income',
+        type: 'INCOME',
+        recurringIncomeId: 'ri-1',
+      }),
+      tx({
+        id: 'tx-reimb',
+        type: 'REIMBURSEMENT',
+        recurringIncomeId: 'ri-1',
+        settlementId: 'st-1',
+      }),
+    ];
+
+    expect(
+      SunatHistoryService.countLinkedReceiptsInYear({
+        transactions,
+        recurringIncomeId: 'ri-1',
+        year: 2026,
+      }),
+    ).toBe(1);
+  });
+
   it('checks a category subtree recursively with a cycle guard', () => {
     const categories: Category[] = [
       category({ id: 'root' }),
