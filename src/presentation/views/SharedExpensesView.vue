@@ -8,6 +8,8 @@ import { useAccountStore } from '../store/accounts';
 import { useCategoryStore } from '../store/categories';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import { ZonedCalendar } from '../../core/services/ZonedCalendar';
+import { SharedExpenseProjectionService } from '../../core/services/SharedExpenseProjectionService';
+import UrgentRemindersBanner from '../components/dashboard/UrgentRemindersBanner.vue';
 import { useSharedExpensesStore } from '../store/shared-expenses';
 import SharedExpensesBillsTab from '../components/shared-expenses/SharedExpensesBillsTab.vue';
 import SharedExpensesSummaryTab from '../components/shared-expenses/SharedExpensesSummaryTab.vue';
@@ -64,6 +66,19 @@ function convertFn(
 ): number {
   return rateStore.convert(amount, fromCurrency, toCurrency);
 }
+
+const projection = computed(() =>
+  SharedExpenseProjectionService.project({
+    year: Number(periodKey.value.slice(0, 4)),
+    month: Number(periodKey.value.slice(5, 7)),
+    timezone: authStore.user?.timezone ?? null,
+    baseCurrency: rateStore.baseCurrency,
+    convertFn,
+    templates: sharedStore.templates,
+    bills: sharedStore.bills,
+    userId: currentUserId.value,
+  }),
+);
 
 const householdModalOpen = ref(false);
 const householdError = ref<string | null>(null);
@@ -447,6 +462,11 @@ async function handleRejectSettlement(settlementId: string) {
         </label>
       </header>
 
+      <UrgentRemindersBanner
+        :reminders="[]"
+        :shared-reminders="sharedStore.sharedReminders"
+      />
+
       <div class="flex flex-wrap gap-2" role="tablist">
         <button
           v-for="tab in tabs"
@@ -494,9 +514,10 @@ async function handleRejectSettlement(settlementId: string) {
         <SharedExpensesSummaryTab
           v-if="activeTab === 'resumen'"
           :members="sharedStore.members"
-          :balances="sharedStore.balances"
+          :balances="sharedStore.computedBalances"
           :templates="sharedStore.templates"
           :bills="sharedStore.bills"
+          :projection="projection"
           :base-currency="rateStore.baseCurrency"
           :current-user-id="currentUserId"
           :convert-fn="convertFn"
@@ -512,6 +533,7 @@ async function handleRejectSettlement(settlementId: string) {
           :bills="sharedStore.bills"
           :templates="sharedStore.templates"
           :members="sharedStore.members"
+          :projection="projection"
           :current-user-id="currentUserId"
           :base-currency="rateStore.baseCurrency"
           :convert-fn="convertFn"

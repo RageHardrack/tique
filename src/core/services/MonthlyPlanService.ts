@@ -8,6 +8,11 @@ import type { Transaction } from '../entities/Transaction';
 import type { Subscription } from '../entities/Subscription';
 import { MonthlySpendingService } from './MonthlySpendingService';
 import type { RecurringIncome } from '../entities/RecurringIncome';
+import { SplitCalculator } from './SplitCalculator';
+import type {
+  SharedBill,
+  SharedBillTemplate,
+} from '../entities/SharedExpense';
 import type { Account, SupportedCurrency } from '../entities/Account';
 import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 
@@ -28,6 +33,9 @@ export interface MonthlyPlanParams {
   recurringIncomes: RecurringIncome[];
   goals: SavingsGoal[];
   loans: Loan[];
+  sharedTemplates?: SharedBillTemplate[];
+  sharedBills?: SharedBill[];
+  userId?: string;
 }
 
 export interface MonthlyPlanExpectedIncomeParams {
@@ -52,7 +60,9 @@ export interface PlanLine {
   actual: number | null;
   deviation: number | null;
   isEstimated?: boolean;
-  warning?: 'SUBSCRIPTIONS_EXCEED_BUDGET';
+  warning?:
+    | 'SUBSCRIPTIONS_EXCEED_BUDGET'
+    | 'SHARED_SHARES_EXCEED_BUDGET';
 }
 
 export interface PlanSection {
@@ -85,10 +95,12 @@ export interface MonthlyPlanReport {
 export interface MonthlyPlanCategorySources {
   budgetByCategory: Record<string, number>;
   subscriptionsByCategory: Record<string, number>;
+  sharedSharesByCategory: Record<string, number>;
 }
 
 interface CollectedCategorySources extends MonthlyPlanCategorySources {
   uncategorizedSubscriptions: number;
+  uncategorizedSharedShares: number;
   expenseCategories: Map<string, Category>;
   expenseCategoryOrder: string[];
 }
@@ -172,6 +184,7 @@ export class MonthlyPlanService {
     return {
       budgetByCategory: collected.budgetByCategory,
       subscriptionsByCategory: collected.subscriptionsByCategory,
+      sharedSharesByCategory: collected.sharedSharesByCategory,
     };
   }
 
@@ -290,6 +303,7 @@ export class MonthlyPlanService {
     const categoryIds = new Set([
       ...Object.keys(sources.budgetByCategory),
       ...Object.keys(sources.subscriptionsByCategory),
+      ...Object.keys(sources.sharedSharesByCategory),
     ]);
 
     const lines: PlanLine[] = sources.expenseCategoryOrder
@@ -298,7 +312,11 @@ export class MonthlyPlanService {
         const budget = sources.budgetByCategory[categoryId] ?? 0;
         const subscriptionsDue =
           sources.subscriptionsByCategory[categoryId] ?? 0;
-        const planned = round2(Math.max(budget, subscriptionsDue));
+        const sharedShareDue =
+          sources.sharedSharesByCategory[categoryId] ?? 0;
+        const planned = round2(
+          Math.max(budget, subscriptionsDue, sharedShareDue),
+        );
         const actual = round2(spentByCategory[categoryId] ?? 0);
         const line: PlanLine = {
           key: categoryId,
@@ -312,6 +330,8 @@ export class MonthlyPlanService {
 
         if (subscriptionsDue > budget) {
           line.warning = 'SUBSCRIPTIONS_EXCEED_BUDGET';
+        } else if (sharedShareDue > budget) {
+          line.warning = 'SHARED_SHARES_EXCEED_BUDGET';
         }
 
         return line;
@@ -319,7 +339,7 @@ export class MonthlyPlanService {
 
     const uncategorizedTransactions = transactions.filter(
       (tx) =>
-        tx.type === 'EXPENSE' &&
+        (tx.type === 'EXPENSE' || tx.type === 'REIMBURSEMENT') &&
         !tx.categoryId &&
         this.isInMonth(tx.date, prefix, timezone),
     );
@@ -327,19 +347,25 @@ export class MonthlyPlanService {
       uncategorizedTransactions.reduce(
         (sum, tx) =>
           sum +
-          this.actualTransactionAmount(
-            tx,
-            baseCurrency,
-            accountsCurrencyMap,
-            exchangeRates,
-          ),
+          (tx.type === 'REIMBURSEMENT' ? -1 : 1) *
+            this.actualTransactionAmount(
+              tx,
+              baseCurrency,
+              accountsCurrencyMap,
+              exchangeRates,
+            ),
         0,
       ),
     );
     const uncategorizedSubscriptions = sources.uncategorizedSubscriptions;
+    const uncategorizedShared = sources.uncategorizedSharedShares;
+    const uncategorizedPlanned = round2(
+      Math.max(uncategorizedSubscriptions, uncategorizedShared),
+    );
 
     if (
       uncategorizedSubscriptions > 0 ||
+      uncategorizedShared > 0 ||
       uncategorizedTransactions.length > 0
     ) {
       lines.push({
@@ -350,9 +376,9 @@ export class MonthlyPlanService {
             : 'Sin categoría',
         currency: baseCurrency,
         occurrences: 0,
-        planned: uncategorizedSubscriptions,
+        planned: uncategorizedPlanned,
         actual: uncategorizedActual,
-        deviation: round2(uncategorizedActual - uncategorizedSubscriptions),
+        deviation: round2(uncategorizedActual - uncategorizedPlanned),
       });
     }
 
@@ -688,10 +714,89 @@ export class MonthlyPlanService {
       }
     }
 
+    const sharedSharesByCategory: Record<string, number> = {};
+    let uncategorizedSharedShares = 0;
+    const sharedTemplates = params.sharedTemplates ?? [];
+    const sharedBills = (params.sharedBills ?? []).filter(
+      (bill) => bill.status !== 'VOID',
+    );
+    const userId = params.userId ?? '';
+    const selectedPeriodKey = this.monthPrefix(year, month);
+
+    for (const template of sharedTemplates) {
+      if (!template.isActive) continue;
+      const occurrences = RecurrenceExpander.expandInMonth(
+        template,
+        year,
+        month,
+        timezone,
+      ).length;
+      if (occurrences <= 0) continue;
+
+      const participant = (template.participants ?? []).find(
+        (row) => row.userId === userId,
+      );
+      if (!participant) continue;
+
+      const confirmedBill = sharedBills.find(
+        (bill) =>
+          bill.templateId === template.id &&
+          bill.periodKey === selectedPeriodKey,
+      );
+      let amountBase: number;
+      if (confirmedBill) {
+        const billShare = (confirmedBill.shares ?? []).find(
+          (share) => share.userId === userId,
+        );
+        if (!billShare) continue;
+        amountBase = round2(
+          convertFn(
+            billShare.amount,
+            confirmedBill.currency || template.currency || 'USD',
+            baseCurrency,
+          ),
+        );
+      } else {
+        const shares = SplitCalculator.calculate({
+          method: template.splitMethod,
+          total: template.estimatedAmount,
+          payerUserId: template.payerUserId,
+          participants: template.participants,
+        });
+        const ownShare =
+          shares.find((share) => share.userId === userId)?.amount ?? 0;
+        if (ownShare <= 0) continue;
+        amountBase = round2(
+          convertFn(
+            occurrences * ownShare,
+            template.currency || 'USD',
+            baseCurrency,
+          ),
+        );
+      }
+
+      const categoryId =
+        participant.categoryId &&
+        expenseCategories.has(participant.categoryId)
+          ? participant.categoryId
+          : null;
+      if (categoryId) {
+        sharedSharesByCategory[categoryId] = round2(
+          (sharedSharesByCategory[categoryId] ?? 0) + amountBase,
+        );
+      } else {
+        uncategorizedSharedShares = round2(
+          uncategorizedSharedShares + amountBase,
+        );
+      }
+    }
+
     return {
       budgetByCategory,
       subscriptionsByCategory,
+      sharedSharesByCategory,
       uncategorizedSubscriptions,
+      uncategorizedSharedShares,
       expenseCategories,
       expenseCategoryOrder,
     };

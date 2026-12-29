@@ -3,7 +3,16 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 
 import { useAuthStore } from './auth';
+import { useExchangeRateStore } from './exchange-rates';
 import { SharedExpenseService } from '../../core/services/SharedExpenseService';
+import {
+  SharedBalanceService,
+  type CounterpartyBalance,
+} from '../../core/services/SharedBalanceService';
+import {
+  SharedReminderService,
+  type SharedReminder,
+} from '../../core/services/SharedReminderService';
 import type {
   ConfirmSettlementInput,
   ConfirmSharedBillPeriodInput,
@@ -53,6 +62,75 @@ export const useSharedExpensesStore = defineStore('shared-expenses', () => {
   const pendingInvitationCount = computed(
     () => receivedInvitations.value.length,
   );
+
+  function round2(value: number): number {
+    return Math.round(value * 100) / 100;
+  }
+
+  const computedBalances = computed<CounterpartyBalance[]>(() => {
+    const auth = useAuthStore();
+    const rates = useExchangeRateStore();
+    const userId = auth.user?.id ?? '';
+    if (!userId) return [];
+    const convert = (
+      amount: number,
+      from: string,
+      to: typeof rates.baseCurrency,
+    ): number => rates.convert(amount, from, to);
+
+    const serverRows: CounterpartyBalance[] = balances.value.map((row) => ({
+      householdId: row.householdId,
+      counterpartyUserId: row.counterpartyUserId,
+      counterpartyName: row.counterpartyName,
+      currency: row.currency,
+      theyOweYou: row.theyOwe,
+      youOweThem: row.youOwe,
+      theyOweYouBase: round2(
+        convert(row.theyOwe, row.currency, rates.baseCurrency),
+      ),
+      youOweThemBase: round2(
+        convert(row.youOwe, row.currency, rates.baseCurrency),
+      ),
+    }));
+
+    if (bills.value.length === 0) {
+      return serverRows;
+    }
+
+    const rows = SharedBalanceService.compute({
+      userId,
+      baseCurrency: rates.baseCurrency,
+      convertFn: convert,
+      households: households.value,
+      bills: bills.value,
+      shares: shares.value,
+      settlements: settlements.value,
+      members: members.value,
+    });
+    const memberIds = new Set(members.value.map((member) => member.id));
+    if (
+      rows.some((row) => !memberIds.has(row.counterpartyUserId)) ||
+      (rows.length === 0 && serverRows.length > 0)
+    ) {
+      return serverRows;
+    }
+    return rows;
+  });
+
+  const sharedReminders = computed<SharedReminder[]>(() => {
+    const auth = useAuthStore();
+    const userId = auth.user?.id ?? '';
+    if (!userId) return [];
+    return SharedReminderService.build({
+      receivedInvitations: receivedInvitations.value,
+      bills: bills.value,
+      shares: shares.value,
+      settlements: settlements.value,
+      templates: templates.value,
+      userId,
+      timezone: auth.user?.timezone ?? null,
+    });
+  });
 
   function token(): string | null {
     return useAuthStore().accessToken;
@@ -554,6 +632,8 @@ export const useSharedExpensesStore = defineStore('shared-expenses', () => {
     shares,
     settlements,
     balances,
+    computedBalances,
+    sharedReminders,
     pendingInvitationCount,
     isLoading,
     error,

@@ -3,15 +3,10 @@ import { computed } from 'vue';
 
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { SETTLEMENT_STATUS_LABELS } from './labels';
-import {
-  buildBalanceLines,
-  computeEstimatedTotal,
-  computeRealTotal,
-  memberName,
-  type ConvertFn,
-} from './compute';
+import { buildBalanceLines, memberName } from './compute';
+import type { CounterpartyBalance } from '../../../core/services/SharedBalanceService';
+import type { SharedProjectionResult } from '../../../core/services/SharedExpenseProjectionService';
 import type {
-  HouseholdBalance,
   HouseholdMember,
   SharedBill,
   SharedBillTemplate,
@@ -19,12 +14,13 @@ import type {
 
 interface Props {
   members: HouseholdMember[];
-  balances: HouseholdBalance[];
+  balances: CounterpartyBalance[];
   templates: SharedBillTemplate[];
   bills: SharedBill[];
+  projection: SharedProjectionResult;
   baseCurrency: string;
   currentUserId: string;
-  convertFn: ConvertFn;
+  convertFn?: (amount: number, fromCurrency: string, toCurrency: string) => number;
 }
 
 const props = defineProps<Props>();
@@ -38,16 +34,12 @@ const emit = defineEmits<{
 }>();
 
 const balanceLines = computed(() =>
-  buildBalanceLines(props.balances, props.baseCurrency, props.convertFn),
+  buildBalanceLines(props.balances, props.baseCurrency),
 );
 
-const estimatedTotal = computed(() =>
-  computeEstimatedTotal(props.templates, props.baseCurrency, props.convertFn),
-);
+const estimatedTotal = computed(() => props.projection.estimatedTotalBase);
 
-const realTotal = computed(() =>
-  computeRealTotal(props.bills, props.baseCurrency, props.convertFn),
-);
+const realTotal = computed(() => props.projection.realTotalBase);
 
 const difference = computed(() => realTotal.value - estimatedTotal.value);
 

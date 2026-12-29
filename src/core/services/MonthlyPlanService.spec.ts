@@ -7,6 +7,10 @@ import { CurrencyConverter } from './CurrencyConverter';
 import type { Transaction } from '../entities/Transaction';
 import type { Category, CategoryType } from '../entities/Category';
 import type { RecurringIncome } from '../entities/RecurringIncome';
+import type {
+  SharedBill,
+  SharedBillTemplate,
+} from '../entities/SharedExpense';
 import type { Account, SupportedCurrency } from '../entities/Account';
 import type {
   RecurrenceFrequency,
@@ -1240,5 +1244,364 @@ describe('MonthlyPlanService — live exchange rates', () => {
     expect(line.planned).toBe(400);
     expect(line.actual).toBe(340);
     expect(report.summary.fixedAndBudgeted).toBe(400);
+  });
+});
+
+
+describe('MonthlyPlanService — shared template share (D13, AC45–AC49)', () => {
+  function sharedTemplate(
+    overrides: Partial<SharedBillTemplate> = {},
+  ): SharedBillTemplate {
+    return {
+      id: 't-rent',
+      householdId: 'h-1',
+      createdById: 'u1',
+      name: 'Alquiler',
+      estimatedAmount: 900,
+      currency: 'USD',
+      frequency: 'MONTHLY',
+      customIntervalDays: null,
+      nextDueDate: '2026-01-05',
+      isActive: true,
+      splitMethod: 'EQUAL',
+      payerUserId: 'u1',
+      createdAt: '',
+      updatedAt: '',
+      participants: [
+        { userId: 'u1', splitValue: null, categoryId: 'cat-rent' },
+        { userId: 'u2', splitValue: null, categoryId: null },
+        { userId: 'u3', splitValue: null, categoryId: null },
+      ],
+      ...overrides,
+    };
+  }
+
+  function sharedBill(overrides: Partial<SharedBill> = {}): SharedBill {
+    return {
+      id: 'b-rent',
+      householdId: 'h-1',
+      templateId: 't-rent',
+      createdById: 'u1',
+      payerUserId: 'u1',
+      name: 'Alquiler',
+      amount: 1200,
+      currency: 'USD',
+      splitMethod: 'EQUAL',
+      periodKey: '2026-01',
+      status: 'OPEN',
+      createdAt: '',
+      updatedAt: '',
+      shares: [
+        {
+          id: 'sh-u1',
+          billId: 'b-rent',
+          userId: 'u1',
+          amount: 400,
+          amountSettled: 400,
+          createdAt: '',
+          updatedAt: '',
+        },
+        {
+          id: 'sh-u2',
+          billId: 'b-rent',
+          userId: 'u2',
+          amount: 400,
+          amountSettled: 0,
+          createdAt: '',
+          updatedAt: '',
+        },
+        {
+          id: 'sh-u3',
+          billId: 'b-rent',
+          userId: 'u3',
+          amount: 400,
+          amountSettled: 0,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ],
+      settlements: [],
+      ...overrides,
+    };
+  }
+
+  it('lands the session user planned share in their own participant category (AC45, D21)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        categories: [category('cat-rent', 'Alquiler')],
+        sharedTemplates: [sharedTemplate()],
+        userId: 'u1',
+      }),
+    );
+
+    const line = report.categoryCommitments.lines[0];
+    expect(line.key).toBe('cat-rent');
+    expect(line.label).toBe('Alquiler');
+    expect(line.planned).toBe(300);
+    expect(report.summary.fixedAndBudgeted).toBe(300);
+  });
+
+  it('falls into Sin categoría when the participant categoryId is null (AC45)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        categories: [category('cat-rent', 'Alquiler')],
+        sharedTemplates: [
+          sharedTemplate({
+            participants: [
+              { userId: 'u1', splitValue: null, categoryId: null },
+              { userId: 'u2', splitValue: null, categoryId: null },
+              { userId: 'u3', splitValue: null, categoryId: null },
+            ],
+          }),
+        ],
+        userId: 'u1',
+      }),
+    );
+
+    const line = report.categoryCommitments.lines.find(
+      (row) => row.key === '__uncategorized__',
+    );
+    expect(line?.label).toBe('Sin categoría');
+    expect(line?.planned).toBe(300);
+  });
+
+  it('uses planned = max(budget, subscriptions due, shared share due) exactly once (AC46, AC49)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        categories: [category('cat-rent', 'Alquiler')],
+        budgets: [budget({ categoryId: 'cat-rent', amount: 800 })],
+        subscriptions: [
+          subscription({
+            categoryId: 'cat-rent',
+            amount: 700,
+            frequency: 'MONTHLY',
+            nextDueDate: '2026-01-05',
+          }),
+        ],
+        recurringIncomes: [
+          recurringIncome({
+            amount: 2000,
+            frequency: 'MONTHLY',
+            nextDueDate: '2026-01-01',
+          }),
+        ],
+        sharedTemplates: [
+          sharedTemplate({ estimatedAmount: 2700 }),
+        ],
+        userId: 'u1',
+      }),
+    );
+
+    const line = report.categoryCommitments.lines[0];
+    expect(line.key).toBe('cat-rent');
+    expect(line.planned).toBe(900);
+    expect(line.warning).toBe('SHARED_SHARES_EXCEED_BUDGET');
+    expect(report.categoryCommitments.lines).toHaveLength(1);
+    expect(report.summary.fixedAndBudgeted).toBe(900);
+    expect(report.summary.freeForUnforeseen).toBe(1100);
+    expectFreeFormula(report);
+  });
+
+  it('keeps the bigger budget or subscription floor when shared shares are lower (AC49)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        categories: [category('cat-rent', 'Alquiler')],
+        budgets: [budget({ categoryId: 'cat-rent', amount: 800 })],
+        subscriptions: [
+          subscription({
+            categoryId: 'cat-rent',
+            amount: 700,
+            frequency: 'MONTHLY',
+            nextDueDate: '2026-01-05',
+          }),
+        ],
+        sharedTemplates: [sharedTemplate({ estimatedAmount: 900 })],
+        userId: 'u1',
+      }),
+    );
+    expect(report.categoryCommitments.lines[0].planned).toBe(800);
+    expect(report.summary.fixedAndBudgeted).toBe(800);
+  });
+
+  it('replaces a template estimate with the confirmed bill share when it exists (D13)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        categories: [category('cat-rent', 'Alquiler')],
+        sharedTemplates: [sharedTemplate({ estimatedAmount: 2700 })],
+        sharedBills: [sharedBill()],
+        userId: 'u1',
+      }),
+    );
+    // Confirmed bill share 400 replaces the 900 template estimate in the plan.
+    expect(report.categoryCommitments.lines[0].planned).toBe(400);
+  });
+
+  it('nets category actual as EXPENSE minus REIMBURSEMENT and counts debtor settlement expenses (AC47)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        categories: [
+          category('cat-rent', 'Alquiler'),
+          category('cat-food', 'Comida'),
+        ],
+        budgets: [
+          budget({ categoryId: 'cat-rent', amount: 500 }),
+          budget({ categoryId: 'cat-food', amount: 100 }),
+        ],
+        transactions: [
+          transaction({
+            id: 'tx-exp',
+            categoryId: 'cat-rent',
+            type: 'EXPENSE',
+            amount: 1000,
+            date: '2026-01-10T12:00:00.000Z',
+          }),
+          transaction({
+            id: 'tx-reimb',
+            categoryId: 'cat-rent',
+            type: 'REIMBURSEMENT',
+            amount: 250,
+            date: '2026-01-11T12:00:00.000Z',
+          }),
+          transaction({
+            id: 'tx-debtor',
+            categoryId: 'cat-food',
+            type: 'EXPENSE',
+            amount: 200,
+            date: '2026-01-12T12:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+
+    const rent = report.categoryCommitments.lines.find(
+      (line) => line.key === 'cat-rent',
+    );
+    const food = report.categoryCommitments.lines.find(
+      (line) => line.key === 'cat-food',
+    );
+    expect(rent?.actual).toBe(750);
+    expect(rent?.deviation).toBe(250);
+    expect(food?.actual).toBe(200);
+    expect(report.categoryCommitments.totalActual).toBe(950);
+  });
+
+  it('nets an uncategorized reimbursement and never counts it as income (AC47)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        transactions: [
+          transaction({
+            id: 'tx-exp-uncat',
+            categoryId: null,
+            type: 'EXPENSE',
+            amount: 100,
+            date: '2026-01-10T12:00:00.000Z',
+          }),
+          transaction({
+            id: 'tx-reimb-uncat',
+            categoryId: null,
+            type: 'REIMBURSEMENT',
+            amount: 40,
+            date: '2026-01-11T12:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+    const uncategorized = report.categoryCommitments.lines.find(
+      (line) => line.key === '__uncategorized__',
+    );
+    expect(uncategorized?.actual).toBe(60);
+    expect(report.summary.actualIncome).toBe(0);
+  });
+
+  it('converts a USD shared share to a PEN base through CurrencyConverter (AC48)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        baseCurrency: 'PEN',
+        categories: [category('cat-rent', 'Alquiler')],
+        sharedTemplates: [sharedTemplate()],
+        userId: 'u1',
+      }),
+    );
+    // 300 USD * 3.75 = 1125 PEN.
+    expect(report.categoryCommitments.lines[0].planned).toBe(1125);
+  });
+
+  it('matches the transcribed parity fixture values shared with Guilliman (AC46–AC49)', () => {
+    const report = MonthlyPlanService.calculate(
+      params({
+        year: 2026,
+        month: 1,
+        timezone: 'UTC',
+        baseCurrency: 'USD',
+        categories: [category('cat-rent', 'Alquiler')],
+        budgets: [budget({ categoryId: 'cat-rent', amount: 800 })],
+        subscriptions: [
+          subscription({
+            categoryId: 'cat-rent',
+            amount: 700,
+            frequency: 'MONTHLY',
+            nextDueDate: '2026-01-05',
+          }),
+        ],
+        recurringIncomes: [
+          recurringIncome({
+            amount: 2000,
+            frequency: 'MONTHLY',
+            nextDueDate: '2026-01-01',
+          }),
+        ],
+        sharedTemplates: [sharedTemplate({ estimatedAmount: 2700 })],
+        transactions: [
+          transaction({
+            categoryId: 'cat-rent',
+            type: 'EXPENSE',
+            amount: 1000,
+            date: '2026-01-10T12:00:00.000Z',
+          }),
+          transaction({
+            categoryId: 'cat-rent',
+            type: 'REIMBURSEMENT',
+            amount: 250,
+            date: '2026-01-11T12:00:00.000Z',
+          }),
+        ],
+        userId: 'u1',
+      }),
+    );
+
+    expect(report.summary).toEqual({
+      expectedIncome: 2000,
+      actualIncome: 0,
+      fixedAndBudgeted: 900,
+      loanInstallments: 0,
+      plannedSavings: 0,
+      freeForUnforeseen: 1100,
+      isDeficit: false,
+    });
+    expect(report.categoryCommitments.lines[0]).toMatchObject({
+      key: 'cat-rent',
+      label: 'Alquiler',
+      planned: 900,
+      actual: 750,
+      deviation: -150,
+      warning: 'SHARED_SHARES_EXCEED_BUDGET',
+    });
+
+    const split = MonthlyPlanService.calculate(
+      params({
+        year: 2026,
+        month: 1,
+        timezone: 'UTC',
+        baseCurrency: 'USD',
+        categories: [category('cat-rent', 'Alquiler')],
+        sharedTemplates: [sharedTemplate()],
+        userId: 'u1',
+      }),
+    );
+    expect(split.categoryCommitments.lines[0]).toMatchObject({
+      key: 'cat-rent',
+      planned: 300,
+      actual: 0,
+    });
   });
 });

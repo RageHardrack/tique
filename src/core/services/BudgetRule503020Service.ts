@@ -134,6 +134,15 @@ export class BudgetRule503020Service {
             (spentByCategory.get(tx.categoryId) || 0) + amount,
           );
         }
+      } else if (tx.type === 'REIMBURSEMENT') {
+        const amount = convertTransactionAmount(tx);
+        totalExpense -= amount;
+        if (tx.categoryId) {
+          spentByCategory.set(
+            tx.categoryId,
+            (spentByCategory.get(tx.categoryId) || 0) - amount,
+          );
+        }
       }
     }
 

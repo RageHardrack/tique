@@ -592,3 +592,121 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
     expect(report.needs.targetAmount).toBe(50);
   });
 });
+
+
+describe('BudgetRule503020Service — REIMBURSEMENT netting (D2, AC47)', () => {
+  const categories: Category[] = [
+    {
+      id: 'cat-rent',
+      userId: 'u1',
+      name: 'Alquiler',
+      type: 'EXPENSE',
+      budgetGroup: 'NEEDS',
+      createdAt: '',
+      updatedAt: '',
+    },
+    {
+      id: 'cat-dining',
+      userId: 'u1',
+      name: 'Salidas',
+      type: 'EXPENSE',
+      budgetGroup: 'WANTS',
+      createdAt: '',
+      updatedAt: '',
+    },
+  ];
+
+  it('excludes REIMBURSEMENT from the income base and nets it in the expense pillar', () => {
+    const transactions: Transaction[] = [
+      {
+        id: 'tx-income',
+        userId: 'u1',
+        accountId: 'acc-1',
+        amount: 1000,
+        type: 'INCOME',
+        date: '2026-01-05T12:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'tx-expense',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-rent',
+        amount: 600,
+        type: 'EXPENSE',
+        date: '2026-01-06T12:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'tx-reimbursement',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-rent',
+        amount: 200,
+        type: 'REIMBURSEMENT',
+        date: '2026-01-07T12:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+      {
+        id: 'tx-dining',
+        userId: 'u1',
+        accountId: 'acc-1',
+        categoryId: 'cat-dining',
+        amount: 100,
+        type: 'EXPENSE',
+        date: '2026-01-08T12:00:00.000Z',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+
+    const report = BudgetRule503020Service.calculate({
+      transactions,
+      categories,
+      budgets: [],
+      year: 2026,
+      month: 1,
+      timezone: 'UTC',
+    });
+
+    expect(report.totalIncome).toBe(1000);
+    expect(report.incomeBasis).toBe('ACTUAL');
+    expect(report.needs.targetAmount).toBe(500);
+    expect(report.needs.actualSpent).toBe(400);
+    expect(report.needs.actualPercentage).toBeCloseTo(40);
+    expect(report.wants.actualSpent).toBe(100);
+    expect(report.totalExpense).toBe(500);
+  });
+
+  it('never counts a REIMBURSEMENT row as income even with no INCOME rows', () => {
+    const report = BudgetRule503020Service.calculate({
+      transactions: [
+        {
+          id: 'tx-reimbursement',
+          userId: 'u1',
+          accountId: 'acc-1',
+          categoryId: 'cat-rent',
+          amount: 200,
+          type: 'REIMBURSEMENT',
+          date: '2026-01-07T12:00:00.000Z',
+          createdAt: '',
+          updatedAt: '',
+        },
+      ],
+      categories,
+      budgets: [],
+      year: 2026,
+      month: 1,
+      timezone: 'UTC',
+      expectedIncome: 800,
+    });
+
+    expect(report.totalIncome).toBe(0);
+    expect(report.incomeBasis).toBe('EXPECTED');
+    expect(report.needs.targetAmount).toBe(400);
+    expect(report.needs.actualSpent).toBe(-200);
+  });
+});

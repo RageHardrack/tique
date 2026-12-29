@@ -7,12 +7,9 @@ import {
   BILL_STATUS_LABELS,
   SETTLEMENT_STATUS_LABELS,
 } from './labels';
-import {
-  computeEstimatedTotal,
-  computeRealTotal,
-  memberName,
-  type ConvertFn,
-} from './compute';
+import { memberName } from './compute';
+import type { SharedProjectionLine } from '../../../core/services/SharedExpenseProjectionService';
+import type { SharedProjectionResult } from '../../../core/services/SharedExpenseProjectionService';
 import type {
   HouseholdMember,
   SharedBill,
@@ -23,9 +20,10 @@ interface Props {
   bills: SharedBill[];
   templates: SharedBillTemplate[];
   members: HouseholdMember[];
+  projection: SharedProjectionResult;
   currentUserId: string;
   baseCurrency: string;
-  convertFn: ConvertFn;
+  convertFn?: (amount: number, fromCurrency: string, toCurrency: string) => number;
 }
 
 const props = defineProps<Props>();
@@ -40,12 +38,12 @@ const emit = defineEmits<{
   (e: 'reject-settlement', settlementId: string): void;
 }>();
 
-const estimatedTotal = computed(() =>
-  computeEstimatedTotal(props.templates, props.baseCurrency, props.convertFn),
-);
+const estimatedTotal = computed(() => props.projection.estimatedTotalBase);
 
-const realTotal = computed(() =>
-  computeRealTotal(props.bills, props.baseCurrency, props.convertFn),
+const realTotal = computed(() => props.projection.realTotalBase);
+
+const unconfirmedEstimates = computed<SharedProjectionLine[]>(() =>
+  props.projection.lines.filter((line) => !line.confirmed),
 );
 
 const difference = computed(() => realTotal.value - estimatedTotal.value);
@@ -114,6 +112,25 @@ function periodLabel(bill: SharedBill): string {
       >
         Registrar gasto
       </button>
+    </div>
+
+    <div
+      v-if="unconfirmedEstimates.length > 0"
+      data-testid="estimated-lines"
+      class="space-y-1.5"
+    >
+      <div
+        v-for="line in unconfirmedEstimates"
+        :key="`${line.templateId}-${line.dayKey}`"
+        class="flex items-center justify-between gap-2 rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-xs"
+      >
+        <span class="font-semibold text-amber-700 dark:text-amber-400">
+          Estimado · {{ line.label }} · {{ line.dayKey }}
+        </span>
+        <span class="font-bold text-slate-900 dark:text-white">
+          {{ format(line.estimatedTotal, line.currency) }}
+        </span>
+      </div>
     </div>
 
     <div

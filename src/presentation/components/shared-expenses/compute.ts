@@ -1,12 +1,11 @@
 import type {
-  HouseholdBalance,
   HouseholdMember,
-  SharedBill,
   SharedBillTemplate,
   SplitFormState,
   SplitMethod,
 } from '../../../core/entities/SharedExpense';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import { SharedBalanceService } from '../../../core/services/SharedBalanceService';
+import type { CounterpartyBalance } from '../../../core/services/SharedBalanceService';
 
 export type ConvertFn = (
   amount: number,
@@ -19,60 +18,39 @@ export interface BalanceLine {
   text: string;
 }
 
-/** Display rows for the API per-currency balances, converted to the viewer base. */
+/** Display rows for the client-mirrored balances, labelled in the viewer base. */
 export function buildBalanceLines(
-  balances: HouseholdBalance[],
+  balances: CounterpartyBalance[],
   baseCurrency: string,
-  convertFn: ConvertFn,
 ): BalanceLine[] {
   const lines: BalanceLine[] = [];
 
   for (const row of balances) {
-    const name = row.counterpartyName || row.counterpartyUserId;
-    if (row.theyOwe > 0) {
-      const converted = convertFn(row.theyOwe, row.currency, baseCurrency);
+    if (row.theyOweYouBase > 0) {
       lines.push({
-        key: `${row.currency}-${row.counterpartyUserId}-they`,
-        text: `${name} te debe ${CurrencyFormatter.format(converted, baseCurrency)}`,
+        key: `${row.householdId}-${row.currency}-${row.counterpartyUserId}-they`,
+        text: SharedBalanceService.label({
+          ...row,
+          currency: baseCurrency,
+          theyOweYou: row.theyOweYouBase,
+          youOweThem: 0,
+        }),
       });
     }
-    if (row.youOwe > 0) {
-      const converted = convertFn(row.youOwe, row.currency, baseCurrency);
+    if (row.youOweThemBase > 0) {
       lines.push({
-        key: `${row.currency}-${row.counterpartyUserId}-you`,
-        text: `Le debes ${CurrencyFormatter.format(converted, baseCurrency)} a ${name}`,
+        key: `${row.householdId}-${row.currency}-${row.counterpartyUserId}-you`,
+        text: SharedBalanceService.label({
+          ...row,
+          currency: baseCurrency,
+          theyOweYou: 0,
+          youOweThem: row.youOweThemBase,
+        }),
       });
     }
   }
 
   return lines;
-}
-
-export function computeEstimatedTotal(
-  templates: SharedBillTemplate[],
-  baseCurrency: string,
-  convertFn: ConvertFn,
-): number {
-  return templates
-    .filter((template) => template.isActive)
-    .reduce(
-      (sum, template) =>
-        sum + convertFn(template.estimatedAmount, template.currency, baseCurrency),
-      0,
-    );
-}
-
-export function computeRealTotal(
-  bills: SharedBill[],
-  baseCurrency: string,
-  convertFn: ConvertFn,
-): number {
-  return bills
-    .filter((bill) => bill.status !== 'VOID')
-    .reduce(
-      (sum, bill) => sum + convertFn(bill.amount, bill.currency, baseCurrency),
-      0,
-    );
 }
 
 export function memberName(
