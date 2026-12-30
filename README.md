@@ -52,6 +52,9 @@ bun run format       # bun fmt over src/ (reads .prettierrc)
 bun run format:check # bun fmt --check over src/, the CI gate
 ```
 
+`bun fmt` is the source of truth for formatting; the editor's Prettier extension may print four Vue
+files slightly differently, and the unplugin-generated `*.d.ts` files are never formatted.
+
 ---
 
 ## Modules and capabilities
