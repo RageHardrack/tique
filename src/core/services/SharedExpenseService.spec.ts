@@ -131,12 +131,7 @@ describe('SharedExpenseService', () => {
       'tok',
     );
     await SharedExpenseService.getBill('h1', 'b1', 'tok');
-    await SharedExpenseService.updateBill(
-      'h1',
-      'b1',
-      { amount: 130 },
-      'tok',
-    );
+    await SharedExpenseService.updateBill('h1', 'b1', { amount: 130 }, 'tok');
     await SharedExpenseService.updateBillPayerCategory(
       'h1',
       'b1',
@@ -168,7 +163,10 @@ describe('SharedExpenseService', () => {
     );
     await SharedExpenseService.rejectSettlement('st1', { reason: 'no' }, 'tok');
 
-    expect(ApiClient.get).toHaveBeenCalledWith('/households/h1/templates', 'tok');
+    expect(ApiClient.get).toHaveBeenCalledWith(
+      '/households/h1/templates',
+      'tok',
+    );
     expect(ApiClient.post).toHaveBeenCalledWith(
       '/households/h1/templates',
       templatePayload,
@@ -198,7 +196,10 @@ describe('SharedExpenseService', () => {
       { periodKey: '2026-12', amount: 120 },
       'tok',
     );
-    expect(ApiClient.get).toHaveBeenCalledWith('/households/h1/bills/b1', 'tok');
+    expect(ApiClient.get).toHaveBeenCalledWith(
+      '/households/h1/bills/b1',
+      'tok',
+    );
     expect(ApiClient.patch).toHaveBeenCalledWith(
       '/households/h1/bills/b1',
       { amount: 130 },
@@ -223,7 +224,10 @@ describe('SharedExpenseService', () => {
       '/households/h1/bills/b1/link-payer-transaction',
       'tok',
     );
-    expect(ApiClient.get).toHaveBeenCalledWith('/households/h1/balances', 'tok');
+    expect(ApiClient.get).toHaveBeenCalledWith(
+      '/households/h1/balances',
+      'tok',
+    );
     expect(ApiClient.post).toHaveBeenCalledWith(
       '/households/h1/bills/b1/shares/s1/settlements',
       { amount: 30 },

@@ -3,17 +3,20 @@ import { onMounted, ref } from 'vue';
 
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
+import { useLoanStore } from '../store/loan.store';
 import { useAccountStore } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
 import { useSubscriptionStore } from '../store/subscriptions';
-import { useLoanStore } from '../store/loan.store';
 import { useExchangeRateStore } from '../store/exchange-rates';
-import type { RecurrenceFrequency, Subscription } from '../../core/entities/Subscription';
-import { useConfirm } from '../composables/useConfirm';
-import SubscriptionsSection from '../components/subscriptions/SubscriptionsSection.vue';
 import FinancialCalendar from '../components/calendar/FinancialCalendar.vue';
 import PaySubscriptionModal from '../components/subscriptions/PaySubscriptionModal.vue';
+import SubscriptionsSection from '../components/subscriptions/SubscriptionsSection.vue';
+import type {
+  RecurrenceFrequency,
+  Subscription,
+} from '../../core/entities/Subscription';
 
 const authStore = useAuthStore();
 const accountStore = useAccountStore();
@@ -108,7 +111,8 @@ async function handleConfirmPay(payload: {
 async function handleDelete(id: string) {
   const confirmed = await confirmDialog({
     title: 'Eliminar suscripción',
-    message: '¿Estás seguro de que deseas eliminar esta suscripción recurrente?',
+    message:
+      '¿Estás seguro de que deseas eliminar esta suscripción recurrente?',
     confirmText: 'Eliminar',
     variant: 'danger',
   });
@@ -126,7 +130,9 @@ async function handleDelete(id: string) {
   >
     <div class="space-y-6">
       <!-- Tabs Switcher -->
-      <div class="flex items-center gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-[#162032] border border-slate-200 dark:border-[#283a59] w-fit">
+      <div
+        class="flex items-center gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-[#162032] border border-slate-200 dark:border-[#283a59] w-fit"
+      >
         <button
           type="button"
           class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"

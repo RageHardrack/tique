@@ -31,7 +31,9 @@ export class ReminderService {
    * row keeps its stored calendar day, which is what a due date is.
    */
   static parseLocalDate(dateString: string): Date {
-    const [year, month, day] = this.parseDayKey(dateString).split('-').map(Number);
+    const [year, month, day] = this.parseDayKey(dateString)
+      .split('-')
+      .map(Number);
     return new Date(year, month - 1, day, 0, 0, 0, 0);
   }
 
@@ -46,7 +48,10 @@ export class ReminderService {
     timezone?: string | null,
   ): number {
     const today = ZonedCalendar.dayNumber(currentDate, timezone);
-    const due = ZonedCalendar.dayNumber(this.parseDayKey(dueDateString), timezone);
+    const due = ZonedCalendar.dayNumber(
+      this.parseDayKey(dueDateString),
+      timezone,
+    );
 
     return due - today;
   }
@@ -79,7 +84,10 @@ export class ReminderService {
   /**
    * Generates localized neutral Spanish badge text for the urgency status.
    */
-  static getUrgencyBadgeText(daysRemaining: number, urgency: ReminderUrgency): string {
+  static getUrgencyBadgeText(
+    daysRemaining: number,
+    urgency: ReminderUrgency,
+  ): string {
     switch (urgency) {
       case 'OVERDUE': {
         const abs = Math.abs(daysRemaining);
@@ -88,7 +96,9 @@ export class ReminderService {
       case 'DUE_TODAY':
         return 'Vence hoy';
       case 'DUE_SOON':
-        return daysRemaining === 1 ? 'Vence mañana' : `Vence en ${daysRemaining} días`;
+        return daysRemaining === 1
+          ? 'Vence mañana'
+          : `Vence en ${daysRemaining} días`;
       case 'NORMAL':
       default:
         return `Vence en ${daysRemaining} días`;
@@ -101,7 +111,10 @@ export class ReminderService {
   static getUrgentReminders(params: {
     subscriptions: Subscription[];
     accountsMap: Record<string, string>;
-    categoriesMap?: Record<string, { name: string; icon?: string; color?: string }>;
+    categoriesMap?: Record<
+      string,
+      { name: string; icon?: string; color?: string }
+    >;
     formatFn: (amount: number, currency: string) => string;
     thresholdDays?: number;
     currentDate?: Date;
@@ -132,7 +145,9 @@ export class ReminderService {
 
       // Only include overdue or due within the threshold window
       if (daysRemaining <= thresholdDays) {
-        const category = sub.categoryId ? categoriesMap[sub.categoryId] : undefined;
+        const category = sub.categoryId
+          ? categoriesMap[sub.categoryId]
+          : undefined;
         const formattedDueDate = DateFormatter.format(sub.nextDueDate, 'D MMM');
 
         reminders.push({
@@ -158,7 +173,9 @@ export class ReminderService {
   /**
    * Builds browser Notification payload for high-priority reminders.
    */
-  static buildNotificationPayload(reminder: SubscriptionReminder): ReminderNotificationPayload {
+  static buildNotificationPayload(
+    reminder: SubscriptionReminder,
+  ): ReminderNotificationPayload {
     let title = `Recordatorio: ${reminder.subscription.name}`;
     if (reminder.urgency === 'DUE_TODAY') {
       title = `¡Vence hoy! ${reminder.subscription.name}`;
@@ -176,7 +193,9 @@ export class ReminderService {
   /**
    * Requests web notification permission if supported.
    */
-  static async requestNotificationPermission(): Promise<NotificationPermission | 'unsupported'> {
+  static async requestNotificationPermission(): Promise<
+    NotificationPermission | 'unsupported'
+  > {
     if (typeof window === 'undefined' || !('Notification' in window)) {
       return 'unsupported';
     }
@@ -187,7 +206,8 @@ export class ReminderService {
    * Dispatches web notification if permission is granted.
    */
   static sendWebNotification(payload: ReminderNotificationPayload): boolean {
-    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    if (typeof window === 'undefined' || !('Notification' in window))
+      return false;
     if (Notification.permission !== 'granted') return false;
 
     try {

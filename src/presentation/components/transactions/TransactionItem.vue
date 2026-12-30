@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { DateFormatter } from '../../../core/services/DateFormatter';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   Transaction,
   TransactionType,
@@ -186,7 +186,8 @@ function handleDelete() {
           v-else-if="isCrossCurrencyExpense"
           class="text-[11px] font-semibold text-sky-600 dark:text-sky-400"
         >
-          Ref: {{ transaction.destinationAmount }} (TC: {{ transaction.exchangeRate }})
+          Ref: {{ transaction.destinationAmount }} (TC:
+          {{ transaction.exchangeRate }})
         </span>
         <span
           v-else-if="transaction.exchangeRate"

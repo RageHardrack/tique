@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { ApiClient } from './api-client';
 
 describe('ApiClient Header Contract & HTTP Methods', () => {
@@ -15,7 +16,10 @@ describe('ApiClient Header Contract & HTTP Methods', () => {
 
   it('DELETE does NOT send Content-Type: application/json to avoid Fastify 400 Bad Request', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
 
     const result = await ApiClient.delete('/transactions/tx-123', 'token-abc');
@@ -33,7 +37,10 @@ describe('ApiClient Header Contract & HTTP Methods', () => {
 
   it('GET does NOT send Content-Type: application/json', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify([{ id: '1' }]), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      new Response(JSON.stringify([{ id: '1' }]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
 
     const result = await ApiClient.get('/accounts', 'token-abc');
@@ -47,10 +54,17 @@ describe('ApiClient Header Contract & HTTP Methods', () => {
 
   it('POST includes Content-Type: application/json and request body', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify({ id: 'new-1' }), { status: 201, headers: { 'Content-Type': 'application/json' } }),
+      new Response(JSON.stringify({ id: 'new-1' }), {
+        status: 201,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
 
-    const result = await ApiClient.post('/transactions', { amount: 100 }, 'token-abc');
+    const result = await ApiClient.post(
+      '/transactions',
+      { amount: 100 },
+      'token-abc',
+    );
 
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     const [, options] = vi.mocked(globalThis.fetch).mock.calls[0];
@@ -65,10 +79,14 @@ describe('ApiClient Header Contract & HTTP Methods', () => {
 
   it('throws extracted error message when response is not ok', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      new Response(JSON.stringify({ message: 'Transacción no encontrada' }), { status: 404 }),
+      new Response(JSON.stringify({ message: 'Transacción no encontrada' }), {
+        status: 404,
+      }),
     );
 
-    await expect(ApiClient.delete('/transactions/unknown')).rejects.toThrow('Transacción no encontrada');
+    await expect(ApiClient.delete('/transactions/unknown')).rejects.toThrow(
+      'Transacción no encontrada',
+    );
   });
 
   it('resolves without parsing a body on 204 No Content (logout)', async () => {
@@ -76,7 +94,9 @@ describe('ApiClient Header Contract & HTTP Methods', () => {
       new Response(null, { status: 204 }),
     );
 
-    await expect(ApiClient.post('/auth/logout', {}, 'token-abc')).resolves.toBeUndefined();
+    await expect(
+      ApiClient.post('/auth/logout', {}, 'token-abc'),
+    ).resolves.toBeUndefined();
   });
 });
 
@@ -84,7 +104,10 @@ describe('ApiClient session token', () => {
   const originalFetch = globalThis.fetch;
 
   const jsonResponse = (body: unknown, status = 200): Response =>
-    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
 
   const sentHeaders = (): Record<string, string> => {
     const [, options] = vi.mocked(globalThis.fetch).mock.calls[0];
@@ -111,7 +134,9 @@ describe('ApiClient session token', () => {
 
   it('sends the provider token on POST, PUT, PATCH and DELETE too', async () => {
     ApiClient.configureAuth({ getToken: () => 'session-token' });
-    vi.mocked(globalThis.fetch).mockImplementation(() => Promise.resolve(jsonResponse({})));
+    vi.mocked(globalThis.fetch).mockImplementation(() =>
+      Promise.resolve(jsonResponse({})),
+    );
 
     await ApiClient.post('/transactions', { amount: 1 });
     await ApiClient.put('/transactions/t1', { amount: 2 });
@@ -120,7 +145,10 @@ describe('ApiClient session token', () => {
 
     const authHeaders = vi
       .mocked(globalThis.fetch)
-      .mock.calls.map(([, options]) => (options?.headers as Record<string, string>).Authorization);
+      .mock.calls.map(
+        ([, options]) =>
+          (options?.headers as Record<string, string>).Authorization,
+      );
     expect(authHeaders).toEqual([
       'Bearer session-token',
       'Bearer session-token',
@@ -140,7 +168,9 @@ describe('ApiClient session token', () => {
 
   it('sends no Authorization header when there is no token at all', async () => {
     ApiClient.configureAuth({ getToken: () => null });
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(jsonResponse({ accessToken: 't' }));
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ accessToken: 't' }),
+    );
 
     await ApiClient.post('/auth/login', { email: 'a@b.c', password: 'p' });
 
@@ -149,8 +179,13 @@ describe('ApiClient session token', () => {
 
   it('calls the unauthorized handler once and still throws on a 401 for a request that carried a token', async () => {
     const onUnauthorized = vi.fn();
-    ApiClient.configureAuth({ getToken: () => 'expired-token', onUnauthorized });
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(jsonResponse({ message: 'Unauthorized' }, 401));
+    ApiClient.configureAuth({
+      getToken: () => 'expired-token',
+      onUnauthorized,
+    });
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ message: 'Unauthorized' }, 401),
+    );
 
     await expect(ApiClient.get('/accounts')).rejects.toThrow('Unauthorized');
 
@@ -160,21 +195,30 @@ describe('ApiClient session token', () => {
   it('does not call the unauthorized handler when a request without a token gets a 401 (wrong password)', async () => {
     const onUnauthorized = vi.fn();
     ApiClient.configureAuth({ getToken: () => null, onUnauthorized });
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(jsonResponse({ message: 'Credenciales inválidas' }, 401));
-
-    await expect(ApiClient.post('/auth/login', { email: 'a@b.c', password: 'bad' })).rejects.toThrow(
-      'Credenciales inválidas',
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ message: 'Credenciales inválidas' }, 401),
     );
+
+    await expect(
+      ApiClient.post('/auth/login', { email: 'a@b.c', password: 'bad' }),
+    ).rejects.toThrow('Credenciales inválidas');
 
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('does not call the unauthorized handler on other errors', async () => {
     const onUnauthorized = vi.fn();
-    ApiClient.configureAuth({ getToken: () => 'session-token', onUnauthorized });
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(jsonResponse({ message: 'Prohibido' }, 403));
+    ApiClient.configureAuth({
+      getToken: () => 'session-token',
+      onUnauthorized,
+    });
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ message: 'Prohibido' }, 403),
+    );
 
-    await expect(ApiClient.get('/tax/profile/other')).rejects.toThrow('Prohibido');
+    await expect(ApiClient.get('/tax/profile/other')).rejects.toThrow(
+      'Prohibido',
+    );
 
     expect(onUnauthorized).not.toHaveBeenCalled();
   });

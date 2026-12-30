@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { SETTLEMENT_STATUS_LABELS } from './labels';
 import { buildBalanceLines, memberName } from './compute';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { CounterpartyBalance } from '../../../core/services/SharedBalanceService';
 import type { SharedProjectionResult } from '../../../core/services/SharedExpenseProjectionService';
 import type {
@@ -20,7 +20,11 @@ interface Props {
   projection: SharedProjectionResult;
   baseCurrency: string;
   currentUserId: string;
-  convertFn?: (amount: number, fromCurrency: string, toCurrency: string) => number;
+  convertFn?: (
+    amount: number,
+    fromCurrency: string,
+    toCurrency: string,
+  ) => number;
 }
 
 const props = defineProps<Props>();
@@ -63,7 +67,8 @@ const openShares = computed(() => {
   for (const bill of props.bills) {
     if (bill.status === 'VOID') continue;
     for (const share of bill.shares ?? []) {
-      const remaining = Math.round((share.amount - share.amountSettled) * 100) / 100;
+      const remaining =
+        Math.round((share.amount - share.amountSettled) * 100) / 100;
       if (remaining <= 0) continue;
 
       if (share.userId === props.currentUserId) {
@@ -220,9 +225,7 @@ function format(amount: number, currency: string): string {
       v-if="openShares.length > 0 || pendingSettlements.length > 0"
       class="rounded-2xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#162032]/95 p-5 space-y-3"
     >
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">
-        Pagos
-      </h3>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Pagos</h3>
 
       <div
         v-for="row in openShares"

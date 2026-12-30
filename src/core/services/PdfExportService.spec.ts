@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { PdfExportService, type PdfReportData } from './PdfExportService';
 
 describe('PdfExportService - Financial Report Generation', () => {

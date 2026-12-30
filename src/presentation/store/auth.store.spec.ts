@@ -71,9 +71,7 @@ describe('useAuthStore', () => {
     expect(store.user).toEqual(mockAuthRes.user);
     expect(store.isAuthenticated).toBe(true);
     expect(store.isAdmin).toBe(true);
-    expect(localStorage.getItem('tique_access_token')).toBe(
-      'jwt-token-xyz',
-    );
+    expect(localStorage.getItem('tique_access_token')).toBe('jwt-token-xyz');
   });
 
   it('should logout cleanly and clear localStorage', async () => {

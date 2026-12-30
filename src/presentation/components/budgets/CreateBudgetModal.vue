@@ -2,10 +2,10 @@
 import { computed, ref, watch } from 'vue';
 
 import type { Budget } from '../../../core/entities/Budget';
+import SearchableSelect from '../base/SearchableSelect.vue';
 import type { Category } from '../../../core/entities/Category';
 import type { SupportedCurrency } from '../../../core/entities/Account';
 import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
-import SearchableSelect from '../base/SearchableSelect.vue';
 
 interface Props {
   open: boolean;
@@ -77,7 +77,8 @@ watch(
       if (props.budget) {
         categoryId.value = props.budget.categoryId;
         amount.value = props.budget.amount;
-        currency.value = (props.budget.currency as SupportedCurrency) || props.baseCurrency;
+        currency.value =
+          (props.budget.currency as SupportedCurrency) || props.baseCurrency;
         period.value = props.budget.period || 'MONTHLY';
       } else {
         categoryId.value = expenseCategories.value[0]?.id || '';
@@ -221,10 +222,20 @@ function handleSubmit() {
           <div
             class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#283a59]/60"
           >
-            <UButton color="neutral" variant="ghost" :disabled="isSubmitting" @click="isOpen = false">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="isSubmitting"
+              @click="isOpen = false"
+            >
               Cancelar
             </UButton>
-            <UButton type="submit" color="primary" icon="i-heroicons-check" :loading="isSubmitting">
+            <UButton
+              type="submit"
+              color="primary"
+              icon="i-heroicons-check"
+              :loading="isSubmitting"
+            >
               Guardar Presupuesto
             </UButton>
           </div>

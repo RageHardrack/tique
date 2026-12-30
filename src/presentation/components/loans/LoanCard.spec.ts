@@ -1,9 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
+
 import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+
 import LoanCard from './LoanCard.vue';
-import { useExchangeRateStore } from '../../store/exchange-rates';
 import type { Loan } from '../../../core/entities/Loan';
+import { useExchangeRateStore } from '../../store/exchange-rates';
 
 describe('LoanCard Component & Multi-Currency', () => {
   beforeEach(() => {

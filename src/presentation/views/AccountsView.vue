@@ -3,13 +3,13 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
-import { useAccountStore, type AccountFormPayload } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
+import { useAccountReorder } from '../composables/useAccountReorder';
 import type { Account, AccountType } from '../../core/entities/Account';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
-import { useConfirm } from '../composables/useConfirm';
-import { useAccountReorder } from '../composables/useAccountReorder';
+import { useAccountStore, type AccountFormPayload } from '../store/accounts';
 import CreateAccountModal from '../components/accounts/CreateAccountModal.vue';
 import ReconcileAccountModal from '../components/accounts/ReconcileAccountModal.vue';
 
@@ -145,7 +145,8 @@ async function handleUpdate(id: string, payload: AccountFormPayload) {
 async function handleDelete(id: string) {
   const confirmed = await confirmDialog({
     title: 'Eliminar cuenta',
-    message: '¿Estás seguro de que deseas eliminar esta cuenta? Se desvincularán los movimientos asociados.',
+    message:
+      '¿Estás seguro de que deseas eliminar esta cuenta? Se desvincularán los movimientos asociados.',
     confirmText: 'Eliminar',
     variant: 'danger',
   });
@@ -160,8 +161,16 @@ function openReconcileModal(account: Account) {
   isReconcileModalOpen.value = true;
 }
 
-async function handleReconciled(payload: { accountId: string; realBalance: number; note?: string }) {
-  await accountStore.reconcileAccount(payload.accountId, payload.realBalance, payload.note);
+async function handleReconciled(payload: {
+  accountId: string;
+  realBalance: number;
+  note?: string;
+}) {
+  await accountStore.reconcileAccount(
+    payload.accountId,
+    payload.realBalance,
+    payload.note,
+  );
   if (authStore.user?.id) {
     await transactionStore.fetchTransactions(authStore.user.id);
   }

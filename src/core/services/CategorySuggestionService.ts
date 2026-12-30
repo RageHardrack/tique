@@ -1,5 +1,5 @@
-import type { Transaction } from '../entities/Transaction';
 import type { Category } from '../entities/Category';
+import type { Transaction } from '../entities/Transaction';
 
 export interface SuggestionResult {
   categoryId: string;
@@ -143,8 +143,13 @@ export class CategorySuggestionService {
     for (const tx of recentTransactions) {
       if (!tx.categoryId || !tx.note) continue;
       const txDesc = tx.note.trim().toLowerCase();
-      if (txDesc === cleanDesc || txDesc.includes(cleanDesc) || cleanDesc.includes(txDesc)) {
-        categoryUsageCount[tx.categoryId] = (categoryUsageCount[tx.categoryId] || 0) + 1;
+      if (
+        txDesc === cleanDesc ||
+        txDesc.includes(cleanDesc) ||
+        cleanDesc.includes(txDesc)
+      ) {
+        categoryUsageCount[tx.categoryId] =
+          (categoryUsageCount[tx.categoryId] || 0) + 1;
       }
     }
 

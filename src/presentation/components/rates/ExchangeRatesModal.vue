@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 
-import { useExchangeRateStore } from '../../store/exchange-rates';
 import { useAuthStore } from '../../store/auth';
+import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -63,12 +63,18 @@ const formattedLastUpdate = computed(() => {
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Tasas de Cambio Oficiales" :dismissible="false">
+  <UModal
+    v-model:open="open"
+    title="Tasas de Cambio Oficiales"
+    :dismissible="false"
+  >
     <template #body>
       <div class="space-y-4">
         <div class="flex items-center justify-between text-xs text-slate-400">
           <p>
-            Actualización automática todos los días a las <strong class="text-white">8:00 PM (hora Caracas)</strong> desde fuentes oficiales.
+            Actualización automática todos los días a las
+            <strong class="text-white">8:00 PM (hora Caracas)</strong> desde
+            fuentes oficiales.
           </p>
         </div>
 
@@ -100,7 +106,11 @@ const formattedLastUpdate = computed(() => {
                       : 'bg-slate-800 text-slate-400'
                   "
                 >
-                  {{ rateStore.sources.PEN === 'SUNAT' ? 'Oficial SUNAT' : rateStore.sources.PEN }}
+                  {{
+                    rateStore.sources.PEN === 'SUNAT'
+                      ? 'Oficial SUNAT'
+                      : rateStore.sources.PEN
+                  }}
                 </span>
               </div>
               <span class="text-xs text-[#4D7EA8]">1 USD equivale a:</span>
@@ -124,7 +134,9 @@ const formattedLastUpdate = computed(() => {
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-sm font-bold text-white">VES</span>
-                <span class="text-xs text-[#94a3b8]">Bolívar venezolano (Bs.)</span>
+                <span class="text-xs text-[#94a3b8]"
+                  >Bolívar venezolano (Bs.)</span
+                >
                 <span
                   class="px-1.5 py-0.5 text-[10px] font-bold rounded"
                   :class="
@@ -133,7 +145,11 @@ const formattedLastUpdate = computed(() => {
                       : 'bg-slate-800 text-slate-400'
                   "
                 >
-                  {{ rateStore.sources.VES === 'BCV' ? 'Oficial BCV' : rateStore.sources.VES }}
+                  {{
+                    rateStore.sources.VES === 'BCV'
+                      ? 'Oficial BCV'
+                      : rateStore.sources.VES
+                  }}
                 </span>
               </div>
               <span class="text-xs text-[#4D7EA8]">1 USD equivale a:</span>
@@ -156,7 +172,12 @@ const formattedLastUpdate = computed(() => {
           class="space-y-1.5 p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400"
         >
           <div class="flex items-center justify-between gap-2">
-            <span>Última sincronización: <strong class="text-slate-200">{{ formattedLastUpdate }}</strong></span>
+            <span
+              >Última sincronización:
+              <strong class="text-slate-200">{{
+                formattedLastUpdate
+              }}</strong></span
+            >
             <UButton
               v-if="canSyncRates"
               color="primary"

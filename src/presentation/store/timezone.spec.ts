@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from './auth';
 import type { User } from '../../core/entities/User';
-import { TimezoneService } from '../../core/services/TimezoneService';
 import { ApiClient } from '../../infrastructure/api/api-client';
+import { TimezoneService } from '../../core/services/TimezoneService';
 
 vi.mock('../../infrastructure/api/api-client', () => ({
   ApiClient: {
@@ -43,7 +43,9 @@ describe('auth store - timezone autodetect (S3)', () => {
       'America/Caracas',
     );
     vi.mocked(ApiClient.post).mockResolvedValueOnce(authResponse(null));
-    vi.mocked(ApiClient.patch).mockResolvedValueOnce(profile('America/Caracas'));
+    vi.mocked(ApiClient.patch).mockResolvedValueOnce(
+      profile('America/Caracas'),
+    );
 
     const store = useAuthStore();
     await store.login('mama@lascar.dev', 'secret');
@@ -67,7 +69,9 @@ describe('auth store - timezone autodetect (S3)', () => {
     vi.spyOn(TimezoneService, 'detectBrowserTimezone').mockReturnValue(
       'America/Caracas',
     );
-    vi.mocked(ApiClient.post).mockResolvedValueOnce(authResponse('America/Lima'));
+    vi.mocked(ApiClient.post).mockResolvedValueOnce(
+      authResponse('America/Lima'),
+    );
 
     const store = useAuthStore();
     await store.login('mama@lascar.dev', 'secret');
@@ -78,7 +82,9 @@ describe('auth store - timezone autodetect (S3)', () => {
   });
 
   it('does not save anything when the browser reports no valid zone', async () => {
-    vi.spyOn(TimezoneService, 'detectBrowserTimezone').mockReturnValue('+05:00');
+    vi.spyOn(TimezoneService, 'detectBrowserTimezone').mockReturnValue(
+      '+05:00',
+    );
     vi.mocked(ApiClient.post).mockResolvedValueOnce(authResponse(null));
 
     const store = useAuthStore();
@@ -108,7 +114,9 @@ describe('auth store - timezone autodetect (S3)', () => {
     expect(store.timezoneError).toContain('No se pudo guardar la zona horaria');
 
     // The next login finds the user still without a zone, so it tries again.
-    vi.mocked(ApiClient.patch).mockResolvedValueOnce(profile('America/Caracas'));
+    vi.mocked(ApiClient.patch).mockResolvedValueOnce(
+      profile('America/Caracas'),
+    );
     await store.login('mama@lascar.dev', 'secret');
 
     expect(ApiClient.patch).toHaveBeenCalledTimes(2);
@@ -122,7 +130,9 @@ describe('auth store - timezone autodetect (S3)', () => {
       'America/Caracas',
     );
     vi.mocked(ApiClient.get).mockResolvedValueOnce(profile(null));
-    vi.mocked(ApiClient.patch).mockResolvedValueOnce(profile('America/Caracas'));
+    vi.mocked(ApiClient.patch).mockResolvedValueOnce(
+      profile('America/Caracas'),
+    );
 
     const store = useAuthStore();
     await store.fetchMe();

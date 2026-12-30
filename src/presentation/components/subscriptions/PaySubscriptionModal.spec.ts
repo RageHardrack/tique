@@ -1,11 +1,12 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
 
-import PaySubscriptionModal from './PaySubscriptionModal.vue';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+
 import type { Account } from '../../../core/entities/Account';
-import type { Subscription } from '../../../core/entities/Subscription';
+import PaySubscriptionModal from './PaySubscriptionModal.vue';
 import { useExchangeRateStore } from '../../store/exchange-rates';
+import type { Subscription } from '../../../core/entities/Subscription';
 
 describe('PaySubscriptionModal.vue', () => {
   const mockAccounts: Account[] = [

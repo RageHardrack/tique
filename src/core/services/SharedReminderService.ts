@@ -1,6 +1,6 @@
+import { ZonedCalendar } from './ZonedCalendar';
 import { CurrencyFormatter } from './CurrencyFormatter';
 import { ReminderService, type ReminderUrgency } from './ReminderService';
-import { ZonedCalendar } from './ZonedCalendar';
 import type {
   HouseholdInvitation,
   SharedBill,
@@ -10,9 +10,7 @@ import type {
 } from '../entities/SharedExpense';
 
 export type SharedReminderKind =
-  | 'INVITATION'
-  | 'SHARE_DUE'
-  | 'SETTLEMENT_PENDING';
+  'INVITATION' | 'SHARE_DUE' | 'SETTLEMENT_PENDING';
 
 export interface SharedReminder {
   key: string;
@@ -92,7 +90,7 @@ export class SharedReminderService {
       if (remaining <= 0) continue;
 
       const template = bill.templateId
-        ? templates.find((row) => row.id === bill.templateId) ?? null
+        ? (templates.find((row) => row.id === bill.templateId) ?? null)
         : null;
 
       let due = false;

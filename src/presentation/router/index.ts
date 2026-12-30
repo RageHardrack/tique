@@ -15,8 +15,8 @@ import CategoriesView from '../views/CategoriesView.vue';
 import IntegrationsView from '../views/IntegrationsView.vue';
 import TransactionsView from '../views/TransactionsView.vue';
 import SubscriptionsView from '../views/SubscriptionsView.vue';
-import RecurringIncomesView from '../views/RecurringIncomesView.vue';
 import SharedExpensesView from '../views/SharedExpensesView.vue';
+import RecurringIncomesView from '../views/RecurringIncomesView.vue';
 import TransactionTemplatesView from '../views/TransactionTemplatesView.vue';
 
 const routes = [

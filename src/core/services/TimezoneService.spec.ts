@@ -86,7 +86,10 @@ describe('TimezoneService.shouldAdoptDeviceTimezone (S3)', () => {
 
   it('never overwrites a zone the user already chose', () => {
     expect(
-      TimezoneService.shouldAdoptDeviceTimezone('America/Lima', 'America/Caracas'),
+      TimezoneService.shouldAdoptDeviceTimezone(
+        'America/Lima',
+        'America/Caracas',
+      ),
     ).toBe(false);
     expect(
       TimezoneService.shouldAdoptDeviceTimezone('America/Lima', 'America/Lima'),
@@ -96,7 +99,9 @@ describe('TimezoneService.shouldAdoptDeviceTimezone (S3)', () => {
   it('never saves without a valid detected zone', () => {
     expect(TimezoneService.shouldAdoptDeviceTimezone(null, null)).toBe(false);
     expect(TimezoneService.shouldAdoptDeviceTimezone(null, '')).toBe(false);
-    expect(TimezoneService.shouldAdoptDeviceTimezone(null, '+05:00')).toBe(false);
+    expect(TimezoneService.shouldAdoptDeviceTimezone(null, '+05:00')).toBe(
+      false,
+    );
   });
 });
 
@@ -110,7 +115,9 @@ describe('TimezoneService.listZones (S3)', () => {
     expect(zones).toContain('Europe/Madrid');
     expect(zones).toHaveLength(reported.length);
     expect(new Set(zones).size).toBe(zones.length);
-    expect(zones.every((zone) => TimezoneService.isIanaTimezone(zone))).toBe(true);
+    expect(zones.every((zone) => TimezoneService.isIanaTimezone(zone))).toBe(
+      true,
+    );
   });
 
   it('falls back to a small curated list when Intl cannot enumerate zones', () => {
@@ -207,6 +214,10 @@ describe('TimezoneService.save (S3)', () => {
 
     await TimezoneService.save(null, 'jwt-1');
 
-    expect(patch).toHaveBeenCalledWith('/users/me', { timezone: null }, 'jwt-1');
+    expect(patch).toHaveBeenCalledWith(
+      '/users/me',
+      { timezone: null },
+      'jwt-1',
+    );
   });
 });

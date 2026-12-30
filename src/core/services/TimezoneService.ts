@@ -1,5 +1,5 @@
-import { ApiClient } from '../../infrastructure/api/api-client';
 import type { User } from '../entities/User';
+import { ApiClient } from '../../infrastructure/api/api-client';
 
 /**
  * Zones offered when `Intl.supportedValuesOf` is unavailable (older Safari).
@@ -111,7 +111,10 @@ export class TimezoneService {
    * `America/Argentina/Buenos_Aires`.
    */
   static filterZones(zones: string[], query: string): string[] {
-    const words = query.toLowerCase().split(/[\s_/]+/).filter(Boolean);
+    const words = query
+      .toLowerCase()
+      .split(/[\s_/]+/)
+      .filter(Boolean);
     if (words.length === 0) return zones;
 
     return zones.filter((zone) => {

@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { useAuthStore } from './auth';
 import { ApiClient } from '../../infrastructure/api/api-client';
 
@@ -32,17 +34,19 @@ describe('useAuthStore - Authentication & Logout Safety', () => {
       expect(authStore.isAuthenticated).toBe(true);
       expect(authStore.isAdmin).toBe(true);
       expect(authStore.accessToken).toBe('jwt-token-12345');
-      expect(localStorage.getItem('tique_access_token')).toBe('jwt-token-12345');
+      expect(localStorage.getItem('tique_access_token')).toBe(
+        'jwt-token-12345',
+      );
     });
 
     it('should handle invalid credentials error and keep state unauthenticated', async () => {
       const authStore = useAuthStore();
       vi.spyOn(ApiClient, 'post').mockRejectedValueOnce(
-        new Error('Credenciales inválidas.')
+        new Error('Credenciales inválidas.'),
       );
 
       await expect(
-        authStore.login('wrong@lascar.dev', 'wrongpass')
+        authStore.login('wrong@lascar.dev', 'wrongpass'),
       ).rejects.toThrow('Credenciales inválidas.');
 
       expect(authStore.isAuthenticated).toBe(false);
@@ -55,7 +59,7 @@ describe('useAuthStore - Authentication & Logout Safety', () => {
   describe('logout flow', () => {
     it('should completely clear user state and purge token from localStorage', async () => {
       const authStore = useAuthStore();
-      
+
       // Simulate active session
       localStorage.setItem('tique_access_token', 'jwt-token-active');
       authStore.accessToken = 'jwt-token-active';
@@ -167,7 +171,7 @@ describe('useAuthStore - Authentication & Logout Safety', () => {
       authStore.accessToken = 'expired-token';
 
       vi.spyOn(ApiClient, 'get').mockRejectedValueOnce(
-        new Error('API GET request failed with status 401')
+        new Error('API GET request failed with status 401'),
       );
       const post = vi.spyOn(ApiClient, 'post');
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
-import type { Loan, LoanType } from '../../../core/entities/Loan';
+
 import type { Account } from '../../../core/entities/Account';
+import type { Loan, LoanType } from '../../../core/entities/Loan';
 import {
   SUPPORTED_CURRENCIES,
   type SupportedCurrency,
 } from '../../../core/services/CurrencyFormatter';
-
 import {
   InstallmentCalculatorService,
   type InstallmentFrequency,
@@ -92,13 +92,17 @@ const accountOptions = computed(() =>
 );
 
 const frequencyOptions = [
-  { label: 'Cada 14 días (Esquema Cashea / Quincenal)', value: 'BIWEEKLY_14_DAYS' },
+  {
+    label: 'Cada 14 días (Esquema Cashea / Quincenal)',
+    value: 'BIWEEKLY_14_DAYS',
+  },
   { label: 'Cada 7 días (Semanal)', value: 'WEEKLY_7_DAYS' },
   { label: 'Mensual (Cada 30 días)', value: 'MONTHLY' },
 ];
 
 const calculatedPlan = computed(() => {
-  if (!form.isInstallmentPlan || !form.amount || Number(form.amount) <= 0) return null;
+  if (!form.isInstallmentPlan || !form.amount || Number(form.amount) <= 0)
+    return null;
   return InstallmentCalculatorService.generateSchedule({
     totalAmount: Number(form.amount),
     installmentsCount: form.installmentsCount || 3,
@@ -133,13 +137,18 @@ watch(
         form.type = props.loan.type;
         form.amount = props.loan.amount;
         form.currency = (props.loan.currency as SupportedCurrency) || 'USD';
-        form.dueDate = props.loan.dueDate ? props.loan.dueDate.split('T')[0] : '';
+        form.dueDate = props.loan.dueDate
+          ? props.loan.dueDate.split('T')[0]
+          : '';
         form.notes = props.loan.notes || '';
         form.initialAccountId = '';
         form.isInstallmentPlan = !!props.loan.installmentsCount;
         form.installmentsCount = props.loan.installmentsCount || 3;
-        form.installmentFrequency = (props.loan.installmentFrequency as InstallmentFrequency) || 'BIWEEKLY_14_DAYS';
-        form.interestRateMonthlyPercent = props.loan.interestRateMonthlyPercent || 0;
+        form.installmentFrequency =
+          (props.loan.installmentFrequency as InstallmentFrequency) ||
+          'BIWEEKLY_14_DAYS';
+        form.interestRateMonthlyPercent =
+          props.loan.interestRateMonthlyPercent || 0;
       } else {
         resetForm();
       }
@@ -172,18 +181,27 @@ function handleSubmit() {
       ? `(${form.installmentsCount} cuotas ${form.installmentFrequency === 'BIWEEKLY_14_DAYS' ? 'Cashea 14d' : 'Mensual'})`
       : '';
     const finalNotes =
-      [form.notes.trim(), notePlanSuffix].filter(Boolean).join(' - ') || undefined;
+      [form.notes.trim(), notePlanSuffix].filter(Boolean).join(' - ') ||
+      undefined;
 
     if (props.loan) {
       emit('updated', props.loan.id, {
         personName: form.personName.trim(),
         amount: numericAmount,
         currency: form.currency,
-        dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : undefined,
+        dueDate: form.dueDate
+          ? new Date(form.dueDate).toISOString()
+          : undefined,
         notes: finalNotes,
-        installmentsCount: form.isInstallmentPlan ? form.installmentsCount : undefined,
-        installmentFrequency: form.isInstallmentPlan ? form.installmentFrequency : undefined,
-        interestRateMonthlyPercent: form.isInstallmentPlan ? form.interestRateMonthlyPercent : undefined,
+        installmentsCount: form.isInstallmentPlan
+          ? form.installmentsCount
+          : undefined,
+        installmentFrequency: form.isInstallmentPlan
+          ? form.installmentFrequency
+          : undefined,
+        interestRateMonthlyPercent: form.isInstallmentPlan
+          ? form.interestRateMonthlyPercent
+          : undefined,
       });
     } else {
       emit('created', {
@@ -191,12 +209,20 @@ function handleSubmit() {
         type: form.type,
         amount: numericAmount,
         currency: form.currency,
-        dueDate: form.dueDate ? new Date(form.dueDate).toISOString() : undefined,
+        dueDate: form.dueDate
+          ? new Date(form.dueDate).toISOString()
+          : undefined,
         notes: finalNotes,
         initialAccountId: form.initialAccountId || undefined,
-        installmentsCount: form.isInstallmentPlan ? form.installmentsCount : undefined,
-        installmentFrequency: form.isInstallmentPlan ? form.installmentFrequency : undefined,
-        interestRateMonthlyPercent: form.isInstallmentPlan ? form.interestRateMonthlyPercent : undefined,
+        installmentsCount: form.isInstallmentPlan
+          ? form.installmentsCount
+          : undefined,
+        installmentFrequency: form.isInstallmentPlan
+          ? form.installmentFrequency
+          : undefined,
+        interestRateMonthlyPercent: form.isInstallmentPlan
+          ? form.interestRateMonthlyPercent
+          : undefined,
         installments: plan ? plan.schedule : undefined,
       });
     }
@@ -226,7 +252,9 @@ function handleSubmit() {
 
         <!-- Tipo de Préstamo (Lent vs Borrowed) -->
         <div v-if="!loan" class="space-y-1.5">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             ¿De qué tipo de préstamo se trata?
           </label>
           <div class="grid grid-cols-2 gap-2">
@@ -262,7 +290,9 @@ function handleSubmit() {
 
         <!-- Nombre de la Persona / Contacto -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             Persona, Amigo o Entidad <span class="text-rose-500">*</span>
           </label>
           <UInput
@@ -276,7 +306,9 @@ function handleSubmit() {
         <!-- Monto y Moneda -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label
+              class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+            >
               Monto Total <span class="text-rose-500">*</span>
             </label>
             <UInput
@@ -290,7 +322,9 @@ function handleSubmit() {
           </div>
 
           <div class="space-y-1">
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            <label
+              class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+            >
               Moneda
             </label>
             <USelect
@@ -304,19 +338,19 @@ function handleSubmit() {
 
         <!-- Fecha Límite / Vencimiento -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             Fecha Pactada de Pago (Opcional)
           </label>
-          <UInput
-            v-model="form.dueDate"
-            type="date"
-            class="w-full"
-          />
+          <UInput v-model="form.dueDate" type="date" class="w-full" />
         </div>
 
         <!-- Cuenta Bancaria Inicial (Opcional al crear) -->
         <div v-if="!loan && accounts && accounts.length > 0" class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             Impactar en Cuenta Bancaria (Opcional)
           </label>
           <USelect
@@ -327,16 +361,28 @@ function handleSubmit() {
             class="w-full"
           />
           <p class="text-[11px] text-slate-400">
-            {{ form.type === 'LENT' ? 'Descontará el monto del saldo de la cuenta elegida.' : 'Sumará el monto al saldo de la cuenta elegida.' }}
+            {{
+              form.type === 'LENT'
+                ? 'Descontará el monto del saldo de la cuenta elegida.'
+                : 'Sumará el monto al saldo de la cuenta elegida.'
+            }}
           </p>
         </div>
 
         <!-- Esquema a Cuotas / Financiado (Cashea / Créditos) -->
-        <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-3">
+        <div
+          class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-3"
+        >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-calendar-days" class="w-4 h-4 text-blue-500" />
-              <label class="text-xs font-bold text-blue-500 uppercase tracking-wider cursor-pointer" for="installmentToggle">
+              <UIcon
+                name="i-heroicons-calendar-days"
+                class="w-4 h-4 text-blue-500"
+              />
+              <label
+                class="text-xs font-bold text-blue-500 uppercase tracking-wider cursor-pointer"
+                for="installmentToggle"
+              >
                 Plan a Cuotas / Crédito Flex (Cashea)
               </label>
             </div>
@@ -351,7 +397,9 @@ function handleSubmit() {
           <div v-if="form.isInstallmentPlan" class="space-y-3 pt-1">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label class="text-xs font-medium text-slate-300">Número de Cuotas</label>
+                <label class="text-xs font-medium text-slate-300"
+                  >Número de Cuotas</label
+                >
                 <UInput
                   v-model.number="form.installmentsCount"
                   type="number"
@@ -363,7 +411,9 @@ function handleSubmit() {
               </div>
 
               <div class="space-y-1">
-                <label class="text-xs font-medium text-slate-300">Frecuencia de Pago</label>
+                <label class="text-xs font-medium text-slate-300"
+                  >Frecuencia de Pago</label
+                >
                 <USelect
                   v-model="form.installmentFrequency"
                   :items="frequencyOptions"
@@ -373,7 +423,9 @@ function handleSubmit() {
               </div>
 
               <div class="space-y-1">
-                <label class="text-xs font-medium text-slate-300">Inicial Pagada Hoy (Opcional)</label>
+                <label class="text-xs font-medium text-slate-300"
+                  >Inicial Pagada Hoy (Opcional)</label
+                >
                 <UInput
                   v-model.number="form.initialDownPayment"
                   type="number"
@@ -385,7 +437,9 @@ function handleSubmit() {
               </div>
 
               <div class="space-y-1">
-                <label class="text-xs font-medium text-slate-300">Tasa Interés Mensual (%)</label>
+                <label class="text-xs font-medium text-slate-300"
+                  >Tasa Interés Mensual (%)</label
+                >
                 <UInput
                   v-model.number="form.interestRateMonthlyPercent"
                   type="number"
@@ -398,10 +452,23 @@ function handleSubmit() {
             </div>
 
             <!-- Schedule Preview -->
-            <div v-if="calculatedPlan" class="p-2.5 rounded-lg bg-slate-900/60 border border-blue-500/20 space-y-2">
-              <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
-                <span>Cronograma Estimado ({{ calculatedPlan.schedule.length }} cuotas)</span>
-                <span class="text-blue-400">Total a pagar: {{ form.currency }} {{ calculatedPlan.totalToPay }}</span>
+            <div
+              v-if="calculatedPlan"
+              class="p-2.5 rounded-lg bg-slate-900/60 border border-blue-500/20 space-y-2"
+            >
+              <div
+                class="flex items-center justify-between text-[11px] font-bold text-slate-300"
+              >
+                <span
+                  >Cronograma Estimado ({{
+                    calculatedPlan.schedule.length
+                  }}
+                  cuotas)</span
+                >
+                <span class="text-blue-400"
+                  >Total a pagar: {{ form.currency }}
+                  {{ calculatedPlan.totalToPay }}</span
+                >
               </div>
               <div class="max-h-36 overflow-y-auto space-y-1 text-[11px]">
                 <div
@@ -409,8 +476,14 @@ function handleSubmit() {
                   :key="item.installmentNumber"
                   class="flex items-center justify-between p-1.5 rounded bg-slate-800/40 text-slate-300"
                 >
-                  <span class="font-medium">Cuota #{{ item.installmentNumber }} ({{ item.dueDate }})</span>
-                  <span class="font-bold text-white">{{ form.currency }} {{ item.amount }}</span>
+                  <span class="font-medium"
+                    >Cuota #{{ item.installmentNumber }} ({{
+                      item.dueDate
+                    }})</span
+                  >
+                  <span class="font-bold text-white"
+                    >{{ form.currency }} {{ item.amount }}</span
+                  >
                 </div>
               </div>
             </div>
@@ -419,7 +492,9 @@ function handleSubmit() {
 
         <!-- Notas / Comentarios -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             Notas o Motivo (Opcional)
           </label>
           <UInput

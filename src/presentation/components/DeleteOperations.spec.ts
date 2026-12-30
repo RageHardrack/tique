@@ -1,14 +1,15 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
 
-import AccountCard from './accounts/AccountCard.vue';
-import BudgetsSection from './budgets/BudgetsSection.vue';
-import CategoryItem from './categories/CategoryItem.vue';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+
 import GoalCard from './goals/GoalCard.vue';
 import LoanCard from './loans/LoanCard.vue';
-import SubscriptionsSection from './subscriptions/SubscriptionsSection.vue';
+import AccountCard from './accounts/AccountCard.vue';
+import CategoryItem from './categories/CategoryItem.vue';
+import BudgetsSection from './budgets/BudgetsSection.vue';
 import TransactionItem from './transactions/TransactionItem.vue';
+import SubscriptionsSection from './subscriptions/SubscriptionsSection.vue';
 
 describe('Exhaustive DELETE Operations Suite - UI Components', () => {
   beforeEach(() => {
@@ -35,7 +36,9 @@ describe('Exhaustive DELETE Operations Suite - UI Components', () => {
         },
       });
 
-      const deleteBtn = wrapper.find('button[aria-label="Eliminar movimiento"]');
+      const deleteBtn = wrapper.find(
+        'button[aria-label="Eliminar movimiento"]',
+      );
       expect(deleteBtn.exists()).toBe(true);
 
       await deleteBtn.trigger('click');
@@ -63,7 +66,9 @@ describe('Exhaustive DELETE Operations Suite - UI Components', () => {
         },
       });
 
-      const deleteBtn = wrapper.find('button[aria-label="Eliminar movimiento"]');
+      const deleteBtn = wrapper.find(
+        'button[aria-label="Eliminar movimiento"]',
+      );
       expect(deleteBtn.exists()).toBe(false);
     });
   });
@@ -138,7 +143,16 @@ describe('Exhaustive DELETE Operations Suite - UI Components', () => {
               updatedAt: '',
             },
           ],
-          categories: [{ id: 'cat-1', userId: 'u1', name: 'Super', type: 'EXPENSE' as const, createdAt: '', updatedAt: '' }],
+          categories: [
+            {
+              id: 'cat-1',
+              userId: 'u1',
+              name: 'Super',
+              type: 'EXPENSE' as const,
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
           transactions: [],
           accountsCurrencyMap: {},
           baseCurrency: 'USD',
@@ -174,7 +188,18 @@ describe('Exhaustive DELETE Operations Suite - UI Components', () => {
               updatedAt: '',
             },
           ],
-          accounts: [{ id: 'acc-1', userId: 'u1', name: 'Main', type: 'CHECKING' as const, balance: 1000, currency: 'USD', createdAt: '', updatedAt: '' }],
+          accounts: [
+            {
+              id: 'acc-1',
+              userId: 'u1',
+              name: 'Main',
+              type: 'CHECKING' as const,
+              balance: 1000,
+              currency: 'USD',
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
           categories: [],
           baseCurrency: 'USD',
           isLoading: false,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { SupportedCurrency } from '../entities/Account';
 import type { Transaction } from '../entities/Transaction';
+import type { SupportedCurrency } from '../entities/Account';
 import { MonthlySpendingService } from './MonthlySpendingService';
 
 const createTransaction = (overrides: Partial<Transaction>): Transaction => ({
@@ -27,7 +27,10 @@ describe('MonthlySpendingService', () => {
   it('filters transactions by the UTC year and month and excludes invalid dates', () => {
     const transactions = [
       createTransaction({ id: 'utc-match', date: '2025-05-31T23:59:59-04:00' }),
-      createTransaction({ id: 'prior-month', date: '2025-04-30T23:59:59.000Z' }),
+      createTransaction({
+        id: 'prior-month',
+        date: '2025-04-30T23:59:59.000Z',
+      }),
       createTransaction({ id: 'invalid-date', date: 'not-a-date' }),
       createTransaction({ id: 'missing-date', date: '' }),
     ];
@@ -59,10 +62,20 @@ describe('MonthlySpendingService', () => {
 
     it('keeps the boundary instant in October for a Lima user', () => {
       expect(
-        MonthlySpendingService.filterByMonth(transactions, 2026, 10, 'America/Lima'),
+        MonthlySpendingService.filterByMonth(
+          transactions,
+          2026,
+          10,
+          'America/Lima',
+        ),
       ).toEqual([boundary, caracasOctoberEnd]);
       expect(
-        MonthlySpendingService.filterByMonth(transactions, 2026, 11, 'America/Lima'),
+        MonthlySpendingService.filterByMonth(
+          transactions,
+          2026,
+          11,
+          'America/Lima',
+        ),
       ).toEqual([limaNovemberStart]);
     });
 
@@ -102,12 +115,12 @@ describe('MonthlySpendingService', () => {
       ];
 
       for (const zone of ['America/Lima', 'America/Caracas', 'UTC'] as const) {
-        expect(MonthlySpendingService.filterByMonth(rows, 2026, 10, zone)).toEqual([
-          rows[0],
-        ]);
-        expect(MonthlySpendingService.filterByMonth(rows, 2026, 11, zone)).toEqual([
-          rows[1],
-        ]);
+        expect(
+          MonthlySpendingService.filterByMonth(rows, 2026, 10, zone),
+        ).toEqual([rows[0]]);
+        expect(
+          MonthlySpendingService.filterByMonth(rows, 2026, 11, zone),
+        ).toEqual([rows[1]]);
       }
     });
   });
@@ -139,8 +152,16 @@ describe('MonthlySpendingService', () => {
   it('sums the month in the session user zone', () => {
     const spent = MonthlySpendingService.sumExpensesByCategory({
       transactions: [
-        createTransaction({ id: 'boundary', amount: 40, date: '2026-11-01T04:30:00.000Z' }),
-        createTransaction({ id: 'lima-nov', amount: 10, date: '2026-11-01T05:00:00.000Z' }),
+        createTransaction({
+          id: 'boundary',
+          amount: 40,
+          date: '2026-11-01T04:30:00.000Z',
+        }),
+        createTransaction({
+          id: 'lima-nov',
+          amount: 10,
+          date: '2026-11-01T05:00:00.000Z',
+        }),
       ],
       year: 2026,
       month: 10,
@@ -211,11 +232,9 @@ describe('MonthlySpendingService', () => {
     ];
 
     expect(
-      MonthlySpendingService.filterCurrentMonth(
-        transactions,
-        'UTC',
-        now,
-      ).map((tx) => tx.id),
+      MonthlySpendingService.filterCurrentMonth(transactions, 'UTC', now).map(
+        (tx) => tx.id,
+      ),
     ).toEqual(['reimbursement']);
   });
 

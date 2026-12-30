@@ -1,11 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia';
 
-import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { flushPromises, mount } from '@vue/test-utils';
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import AccountsView from './AccountsView.vue';
 import { useAuthStore } from '../store/auth';
+import AccountsView from './AccountsView.vue';
 import { useAccountStore } from '../store/accounts';
 import { ApiClient } from '../../infrastructure/api/api-client';
 import type { Account, AccountType } from '../../core/entities/Account';
@@ -104,10 +104,7 @@ function hasButton(wrapper: VueWrapper, text: string): boolean {
   return Boolean(findButtonByText(wrapper, text));
 }
 
-function getTabButton(
-  wrapper: VueWrapper,
-  label: string,
-): FoundButton {
+function getTabButton(wrapper: VueWrapper, label: string): FoundButton {
   const found = findTabButton(wrapper, label);
   if (!found) throw new Error(`Tab "${label}" not found`);
   return found;
@@ -306,9 +303,9 @@ describe('AccountsView.vue account reorder (S1, S2)', () => {
       true,
     );
     expect(
-      wrapper.findAll('button').some((button) =>
-        button.text().includes('Conciliar'),
-      ),
+      wrapper
+        .findAll('button')
+        .some((button) => button.text().includes('Conciliar')),
     ).toBe(true);
 
     await getButton(wrapper, 'Reordenar').trigger('click');
@@ -320,9 +317,9 @@ describe('AccountsView.vue account reorder (S1, S2)', () => {
       false,
     );
     expect(
-      wrapper.findAll('button').some((button) =>
-        button.text().includes('Conciliar'),
-      ),
+      wrapper
+        .findAll('button')
+        .some((button) => button.text().includes('Conciliar')),
     ).toBe(false);
 
     await getButton(wrapper, 'Cancelar').trigger('click');

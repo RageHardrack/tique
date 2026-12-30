@@ -3,12 +3,12 @@ import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuthStore } from '../store/auth';
-import { ApiClient } from '../../infrastructure/api/api-client';
-import { useExchangeRateStore } from '../store/exchange-rates';
 import ReportsView from './ReportsView.vue';
+import { useAuthStore } from '../store/auth';
 import type { Account } from '../../core/entities/Account';
 import type { Category } from '../../core/entities/Category';
+import { useExchangeRateStore } from '../store/exchange-rates';
+import { ApiClient } from '../../infrastructure/api/api-client';
 import type { Transaction } from '../../core/entities/Transaction';
 
 vi.mock('../../infrastructure/api/api-client', () => ({

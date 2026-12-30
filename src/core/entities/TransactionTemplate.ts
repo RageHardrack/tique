@@ -6,10 +6,7 @@ import type { TransactionType } from './Transaction';
  * and note); scheduling lives in `Subscription`, never here.
  */
 /** User templates never carry the system-only REIMBURSEMENT ledger type. */
-export type TransactionTemplateType = Exclude<
-  TransactionType,
-  'REIMBURSEMENT'
->;
+export type TransactionTemplateType = Exclude<TransactionType, 'REIMBURSEMENT'>;
 
 export interface TransactionTemplate {
   id: string;

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
+
 import TopNav from '../components/navigation/TopNav.vue';
-import SidebarNav from '../components/navigation/SidebarNav.vue';
-import MobileBottomNav from '../components/navigation/MobileBottomNav.vue';
-import QuickAddFab from '../components/quick-add/QuickAddFab.vue';
 import { useExchangeRateStore } from '../store/exchange-rates';
+import SidebarNav from '../components/navigation/SidebarNav.vue';
+import QuickAddFab from '../components/quick-add/QuickAddFab.vue';
+import MobileBottomNav from '../components/navigation/MobileBottomNav.vue';
 
 interface Props {
   title?: string;

@@ -3,8 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from './auth';
-import { ApiClient } from '../../infrastructure/api/api-client';
 import { useSharedExpensesStore } from './shared-expenses';
+import { ApiClient } from '../../infrastructure/api/api-client';
 import type {
   Household,
   HouseholdBalance,
@@ -143,8 +143,10 @@ describe('useSharedExpensesStore', () => {
         return [bill('b1', 'h1', 'Supermercado')] as never;
       if (endpoint === '/households/h2/bills')
         return [bill('b2', 'h2', 'Internet')] as never;
-      if (endpoint === '/households/h1/balances') return [balance('h1')] as never;
-      if (endpoint === '/households/h2/balances') return [balance('h2')] as never;
+      if (endpoint === '/households/h1/balances')
+        return [balance('h1')] as never;
+      if (endpoint === '/households/h2/balances')
+        return [balance('h2')] as never;
       return [] as never;
     });
   }
@@ -302,9 +304,9 @@ describe('useSharedExpensesStore', () => {
       { payerCategoryId: 'cat-own' },
       'token-1',
     );
-    expect(
-      store.bills.find((row) => row.id === 'b1')?.payerCategoryId,
-    ).toBe('cat-own');
+    expect(store.bills.find((row) => row.id === 'b1')?.payerCategoryId).toBe(
+      'cat-own',
+    );
   });
 
   it('accepts an invitation and refreshes the session invitations and households', async () => {
@@ -328,7 +330,9 @@ describe('useSharedExpensesStore', () => {
   });
 
   it('keeps the session error when loading a household fails', async () => {
-    vi.mocked(ApiClient.get).mockRejectedValueOnce(new Error('Guilliman caído'));
+    vi.mocked(ApiClient.get).mockRejectedValueOnce(
+      new Error('Guilliman caído'),
+    );
 
     const store = useSharedExpensesStore();
     await store.initialize();

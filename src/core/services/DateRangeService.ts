@@ -116,7 +116,10 @@ export class DateRangeService {
    * of UTC, the same edge Guilliman reports (L5.5).
    */
   static containsDate(
-    range: Pick<DateRangeResult, 'startDate' | 'endDate' | 'startDay' | 'endDay'>,
+    range: Pick<
+      DateRangeResult,
+      'startDate' | 'endDate' | 'startDay' | 'endDay'
+    >,
     date: string | Date,
     timezone?: string | null,
   ): boolean {
@@ -177,7 +180,10 @@ function monthRange(
   reference: { year: number; month: number },
   monthsBack: number,
 ): { startDay: string; endDay: string } {
-  const first = normalizeYearMonth(reference.year, reference.month - monthsBack);
+  const first = normalizeYearMonth(
+    reference.year,
+    reference.month - monthsBack,
+  );
 
   return {
     startDay: firstDayOfMonth(first.year, first.month),

@@ -1,10 +1,7 @@
-import { RecurrenceExpander } from './RecurrenceExpander';
 import { SplitCalculator } from './SplitCalculator';
+import { RecurrenceExpander } from './RecurrenceExpander';
 import type { SupportedCurrency } from '../entities/Account';
-import type {
-  SharedBill,
-  SharedBillTemplate,
-} from '../entities/SharedExpense';
+import type { SharedBill, SharedBillTemplate } from '../entities/SharedExpense';
 
 export interface SharedProjectionParams {
   year: number;

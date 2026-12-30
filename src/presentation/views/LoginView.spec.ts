@@ -1,6 +1,8 @@
-import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { setActivePinia, createPinia } from 'pinia';
+
+import { mount } from '@vue/test-utils';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+
 import LoginView from './LoginView.vue';
 import { useAuthStore } from '../store/auth';
 
@@ -61,7 +63,7 @@ describe('LoginView.vue - UX and Authentication Handling', () => {
     const authStore = useAuthStore();
 
     vi.spyOn(authStore, 'login').mockRejectedValueOnce(
-      new Error('Credenciales inválidas.')
+      new Error('Credenciales inválidas.'),
     );
 
     const emailInput = wrapper.find('input[type="email"]');
@@ -72,9 +74,14 @@ describe('LoginView.vue - UX and Authentication Handling', () => {
 
     await wrapper.find('form').trigger('submit.prevent');
 
-    expect(authStore.login).toHaveBeenCalledWith('wrong@lascar.dev', 'wrongpass');
+    expect(authStore.login).toHaveBeenCalledWith(
+      'wrong@lascar.dev',
+      'wrongpass',
+    );
     expect(wrapper.find('[role="alert"]').exists()).toBe(true);
-    expect(wrapper.find('[role="alert"]').text()).toContain('Credenciales inválidas.');
+    expect(wrapper.find('[role="alert"]').text()).toContain(
+      'Credenciales inválidas.',
+    );
     expect(pushMock).not.toHaveBeenCalled();
   });
 
@@ -98,7 +105,10 @@ describe('LoginView.vue - UX and Authentication Handling', () => {
 
     await wrapper.find('form').trigger('submit.prevent');
 
-    expect(authStore.login).toHaveBeenCalledWith('daniel@lascar.dev', 'admin123456');
+    expect(authStore.login).toHaveBeenCalledWith(
+      'daniel@lascar.dev',
+      'admin123456',
+    );
     expect(pushMock).toHaveBeenCalledWith('/dashboard');
   });
 });

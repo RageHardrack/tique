@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
+import SearchableSelect from '../base/SearchableSelect.vue';
 import type { Account } from '../../../core/entities/Account';
+import { useExchangeRateStore } from '../../store/exchange-rates';
+import { DateFormatter } from '../../../core/services/DateFormatter';
 import type { Subscription } from '../../../core/entities/Subscription';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
-import { useExchangeRateStore } from '../../store/exchange-rates';
-import SearchableSelect from '../base/SearchableSelect.vue';
 
 interface Props {
   open: boolean;
@@ -56,7 +56,9 @@ const isCrossCurrency = computed(() => {
   return props.subscription.currency !== selectedAccount.value.currency;
 });
 
-const accountCurrency = computed(() => selectedAccount.value?.currency || 'USD');
+const accountCurrency = computed(
+  () => selectedAccount.value?.currency || 'USD',
+);
 const subscriptionCurrency = computed(
   () => props.subscription?.currency || 'USD',
 );
@@ -177,7 +179,7 @@ async function handleSubmit() {
       id: props.subscription.id,
       debitedAmount: debitedAmount.value,
       exchangeRate: isCrossCurrency.value
-        ? calculatedExchangeRate.value ?? undefined
+        ? (calculatedExchangeRate.value ?? undefined)
         : undefined,
       destinationAmount: isCrossCurrency.value
         ? props.subscription.amount
@@ -316,24 +318,34 @@ async function handleSubmit() {
             v-if="isCrossCurrency"
             class="p-3 rounded-xl border border-sky-200 dark:border-sky-900/50 bg-sky-50/50 dark:bg-sky-950/20 text-xs space-y-1.5"
           >
-            <div class="flex items-center justify-between text-sky-800 dark:text-sky-300 font-semibold">
+            <div
+              class="flex items-center justify-between text-sky-800 dark:text-sky-300 font-semibold"
+            >
               <span class="flex items-center gap-1">
                 <UIcon name="i-heroicons-arrows-right-left" class="w-4 h-4" />
                 Conversión Multimoneda
               </span>
               <span v-if="calculatedExchangeRate" class="font-bold">
-                1 {{ subscriptionCurrency }} = {{ calculatedExchangeRate }} {{ accountCurrency }}
+                1 {{ subscriptionCurrency }} = {{ calculatedExchangeRate }}
+                {{ accountCurrency }}
               </span>
             </div>
             <p class="text-[11px] text-sky-700/80 dark:text-sky-400">
               Se debitarán exactamente
               <strong class="font-bold text-sky-900 dark:text-sky-200">
-                {{ CurrencyFormatter.format(debitedAmount || 0, accountCurrency) }}
+                {{
+                  CurrencyFormatter.format(debitedAmount || 0, accountCurrency)
+                }}
               </strong>
               de la cuenta, liquidando el compromiso nominal de
               <strong class="font-bold text-sky-900 dark:text-sky-200">
-                {{ CurrencyFormatter.format(subscription?.amount || 0, subscriptionCurrency) }}
-              </strong>.
+                {{
+                  CurrencyFormatter.format(
+                    subscription?.amount || 0,
+                    subscriptionCurrency,
+                  )
+                }} </strong
+              >.
             </p>
           </div>
 
@@ -357,12 +369,17 @@ async function handleSubmit() {
             v-if="errorMessage"
             class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs flex items-center gap-1.5"
           >
-            <UIcon name="i-heroicons-exclamation-circle" class="h-4 w-4 shrink-0" />
+            <UIcon
+              name="i-heroicons-exclamation-circle"
+              class="h-4 w-4 shrink-0"
+            />
             <span>{{ errorMessage }}</span>
           </div>
 
           <!-- Modal Actions -->
-          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-[#283a59]/60">
+          <div
+            class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-[#283a59]/60"
+          >
             <UButton
               color="neutral"
               variant="ghost"

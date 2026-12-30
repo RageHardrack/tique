@@ -1,15 +1,16 @@
 import { createPinia, setActivePinia } from 'pinia';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useGoalStore } from '../store/goals';
+import { useBudgetStore } from '../store/budgets';
+import { useLoanStore } from '../store/loan.store';
+import { useAccountStore } from '../store/accounts';
+import { useCategoryStore } from '../store/categories';
+import { useTransactionStore } from '../store/transactions';
+import { useSubscriptionStore } from '../store/subscriptions';
 import { ApiClient } from '../../infrastructure/api/api-client';
 import { LoanApiClient } from '../../infrastructure/api/LoanApiClient';
-import { useAccountStore } from '../store/accounts';
-import { useBudgetStore } from '../store/budgets';
-import { useCategoryStore } from '../store/categories';
-import { useGoalStore } from '../store/goals';
-import { useLoanStore } from '../store/loan.store';
-import { useSubscriptionStore } from '../store/subscriptions';
-import { useTransactionStore } from '../store/transactions';
 
 vi.mock('../../infrastructure/api/api-client');
 vi.mock('../../infrastructure/api/LoanApiClient');
@@ -57,7 +58,9 @@ describe('Exhaustive DELETE Operations Suite - Store & API Integration', () => {
     });
 
     it('sets error message when DELETE /transactions/:id fails', async () => {
-      vi.mocked(ApiClient.delete).mockRejectedValueOnce(new Error('Network error'));
+      vi.mocked(ApiClient.delete).mockRejectedValueOnce(
+        new Error('Network error'),
+      );
 
       const store = useTransactionStore();
       store.transactions = [
@@ -73,7 +76,9 @@ describe('Exhaustive DELETE Operations Suite - Store & API Integration', () => {
         },
       ];
 
-      await expect(store.deleteTransaction('tx-1')).rejects.toThrow('Network error');
+      await expect(store.deleteTransaction('tx-1')).rejects.toThrow(
+        'Network error',
+      );
       expect(store.error).toBe('Network error');
       expect(store.transactions).toHaveLength(1);
     });
@@ -221,14 +226,19 @@ describe('Exhaustive DELETE Operations Suite - Store & API Integration', () => {
       await store.deleteGoal('goal-1');
 
       expect(ApiClient.delete).toHaveBeenCalledTimes(1);
-      expect(ApiClient.delete).toHaveBeenCalledWith('/savings-goals/goal-1', null);
+      expect(ApiClient.delete).toHaveBeenCalledWith(
+        '/savings-goals/goal-1',
+        null,
+      );
       expect(store.goals).toHaveLength(0);
     });
   });
 
   describe('Loans DELETE flow', () => {
     it('successfully calls LoanApiClient.deleteLoan and removes loan from store', async () => {
-      vi.mocked(LoanApiClient.deleteLoan).mockResolvedValueOnce({ success: true });
+      vi.mocked(LoanApiClient.deleteLoan).mockResolvedValueOnce({
+        success: true,
+      });
 
       const store = useLoanStore();
       store.loans = [

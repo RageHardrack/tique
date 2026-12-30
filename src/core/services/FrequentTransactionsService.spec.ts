@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FrequentTransactionsService } from './FrequentTransactionsService';
+
 import type { Transaction } from '../entities/Transaction';
+import { FrequentTransactionsService } from './FrequentTransactionsService';
 
 describe('FrequentTransactionsService', () => {
   const transactions: Transaction[] = [
@@ -66,7 +67,10 @@ describe('FrequentTransactionsService', () => {
   ];
 
   it('should detect top frequent patterns with calculated average amounts and exclude transfers', () => {
-    const patterns = FrequentTransactionsService.getFrequentPatterns(transactions, 2);
+    const patterns = FrequentTransactionsService.getFrequentPatterns(
+      transactions,
+      2,
+    );
 
     expect(patterns.length).toBe(2);
 

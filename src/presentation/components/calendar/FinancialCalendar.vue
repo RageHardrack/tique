@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+
+import { useAuthStore } from '../../store/auth';
+import type { Loan } from '../../../core/entities/Loan';
+import { useExchangeRateStore } from '../../store/exchange-rates';
+import { ZonedCalendar } from '../../../core/services/ZonedCalendar';
+import type { Subscription } from '../../../core/entities/Subscription';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import type {
+  Account,
+  SupportedCurrency,
+} from '../../../core/entities/Account';
 import {
   FinancialCalendarService,
   type MonthCalendarData,
 } from '../../../core/services/FinancialCalendarService';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { ZonedCalendar } from '../../../core/services/ZonedCalendar';
-import type { Subscription } from '../../../core/entities/Subscription';
-import type { Loan } from '../../../core/entities/Loan';
-import type { Account, SupportedCurrency } from '../../../core/entities/Account';
-import { useAuthStore } from '../../store/auth';
-import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
@@ -68,7 +72,9 @@ const calendarData = computed<MonthCalendarData>(() => {
 
 const selectedDayData = computed(() => {
   if (!selectedDay.value) return null;
-  return calendarData.value.days.find((d) => d.date === selectedDay.value) || null;
+  return (
+    calendarData.value.days.find((d) => d.date === selectedDay.value) || null
+  );
 });
 
 function previousMonth() {
@@ -126,7 +132,9 @@ defineExpose({
             aria-label="Mes anterior"
             @click="previousMonth"
           />
-          <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white min-w-[160px] text-center">
+          <h2
+            class="text-base sm:text-lg font-black text-slate-900 dark:text-white min-w-[160px] text-center"
+          >
             {{ calendarData.monthName }} {{ calendarData.year }}
           </h2>
           <UButton
@@ -142,12 +150,18 @@ defineExpose({
 
       <!-- Projected Summary -->
       <div class="flex items-center gap-4 text-xs font-semibold">
-        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+        <div
+          class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300"
+        >
           <span class="w-2.5 h-2.5 rounded-full bg-blue-500" />
           <span>Compromisos del Mes:</span>
-          <span class="font-bold text-slate-900 dark:text-white">{{ format(calendarData.totalProjectedExpenses) }}</span>
+          <span class="font-bold text-slate-900 dark:text-white">{{
+            format(calendarData.totalProjectedExpenses)
+          }}</span>
         </div>
-        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+        <div
+          class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300"
+        >
           <span class="w-2.5 h-2.5 rounded-full bg-amber-500" />
           <span>{{ calendarData.totalPendingCount }} pendientes</span>
         </div>
@@ -192,17 +206,27 @@ defineExpose({
         <div class="flex items-center justify-between">
           <span
             class="text-xs sm:text-sm font-black"
-            :class="day.isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'"
+            :class="
+              day.isToday
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-700 dark:text-slate-300'
+            "
           >
             {{ day.dayNumber }}
           </span>
-          <span v-if="day.totalAmountDue > 0" class="hidden sm:inline text-[10px] font-bold text-rose-500 dark:text-rose-400 truncate">
+          <span
+            v-if="day.totalAmountDue > 0"
+            class="hidden sm:inline text-[10px] font-bold text-rose-500 dark:text-rose-400 truncate"
+          >
             {{ format(day.totalAmountDue) }}
           </span>
         </div>
 
         <!-- Mobile Event Indicator Dots (< sm) -->
-        <div v-if="day.events.length > 0" class="flex items-center justify-center gap-1 my-1 sm:hidden">
+        <div
+          v-if="day.events.length > 0"
+          class="flex items-center justify-center gap-1 my-1 sm:hidden"
+        >
           <span
             v-for="ev in day.events.slice(0, 3)"
             :key="ev.id"
@@ -218,7 +242,10 @@ defineExpose({
                     : 'bg-amber-500',
             ]"
           />
-          <span v-if="day.events.length > 3" class="text-[8px] font-bold text-slate-400">
+          <span
+            v-if="day.events.length > 3"
+            class="text-[8px] font-bold text-slate-400"
+          >
             +
           </span>
         </div>
@@ -238,11 +265,17 @@ defineExpose({
                     ? 'bg-slate-500/20 text-slate-700 dark:text-slate-300'
                     : 'bg-amber-500/20 text-amber-700 dark:text-amber-300',
             ]"
-            :title="ev.title + (ev.amount ? ' - ' + format(ev.amount, ev.currency) : '')"
+            :title="
+              ev.title +
+              (ev.amount ? ' - ' + format(ev.amount, ev.currency) : '')
+            "
           >
             <span class="truncate">{{ ev.title }}</span>
           </div>
-          <span v-if="day.events.length > 2" class="text-[9px] font-bold text-slate-400 pl-1">
+          <span
+            v-if="day.events.length > 2"
+            class="text-[9px] font-bold text-slate-400 pl-1"
+          >
             +{{ day.events.length - 2 }} más
           </span>
         </div>
@@ -257,8 +290,13 @@ defineExpose({
       class="hidden md:block p-4 rounded-2xl bg-white dark:bg-[#162032] border border-primary-500/30 shadow-md space-y-3"
     >
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-          <UIcon name="i-heroicons-calendar-days" class="w-4 h-4 text-primary-500" />
+        <h3
+          class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2"
+        >
+          <UIcon
+            name="i-heroicons-calendar-days"
+            class="w-4 h-4 text-primary-500"
+          />
           Compromisos para el {{ selectedDayData.date }}
         </h3>
         <span class="text-xs font-bold text-rose-500">
@@ -294,19 +332,44 @@ defineExpose({
                         : 'Pago TC'
                 }}
               </span>
-              <span v-if="event.status === 'OVERDUE'" class="text-[9px] font-bold text-rose-500">
+              <span
+                v-if="event.status === 'OVERDUE'"
+                class="text-[9px] font-bold text-rose-500"
+              >
                 (Vencido)
               </span>
             </div>
-            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ event.title }}</p>
-            <p v-if="event.subtitle" class="text-[10px] text-slate-400 truncate">{{ event.subtitle }}</p>
-            <p v-if="event.amount" class="text-xs font-black text-slate-900 dark:text-white">
+            <p
+              class="text-xs font-bold text-slate-900 dark:text-white truncate"
+            >
+              {{ event.title }}
+            </p>
+            <p
+              v-if="event.subtitle"
+              class="text-[10px] text-slate-400 truncate"
+            >
+              {{ event.subtitle }}
+            </p>
+            <p
+              v-if="event.amount"
+              class="text-xs font-black text-slate-900 dark:text-white"
+            >
               {{ format(event.amount, event.currency) }}
               <span
                 v-if="event.currency && event.currency !== baseCurrency"
                 class="text-[10px] font-medium text-slate-500 dark:text-slate-400 ml-1"
               >
-                (≈ {{ format(rateStore.convert(event.amount, event.currency, baseCurrency as SupportedCurrency), baseCurrency) }})
+                (≈
+                {{
+                  format(
+                    rateStore.convert(
+                      event.amount,
+                      event.currency,
+                      baseCurrency as SupportedCurrency,
+                    ),
+                    baseCurrency,
+                  )
+                }})
               </span>
             </p>
           </div>
@@ -331,15 +394,26 @@ defineExpose({
       v-model:open="isMobileDetailOpen"
       side="bottom"
       :ui="{
-        content: 'max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#0f1523] p-5 space-y-4 border-t border-slate-200 dark:border-[#283a59]',
+        content:
+          'max-h-[85vh] rounded-t-3xl bg-white dark:bg-[#0f1523] p-5 space-y-4 border-t border-slate-200 dark:border-[#283a59]',
       }"
     >
       <template #content>
-        <div v-if="selectedDayData" class="space-y-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#283a59]/60 pb-3">
+        <div
+          v-if="selectedDayData"
+          class="space-y-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        >
+          <div
+            class="flex items-center justify-between border-b border-slate-200 dark:border-[#283a59]/60 pb-3"
+          >
             <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <UIcon name="i-heroicons-calendar-days" class="w-4 h-4 text-primary-500" />
+              <h3
+                class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"
+              >
+                <UIcon
+                  name="i-heroicons-calendar-days"
+                  class="w-4 h-4 text-primary-500"
+                />
                 {{ selectedDayData.date }}
               </h3>
               <p class="text-xs font-semibold text-rose-500 mt-0.5">
@@ -357,7 +431,10 @@ defineExpose({
           </div>
 
           <!-- Commitments List -->
-          <div v-if="selectedDayData.events.length > 0" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
+          <div
+            v-if="selectedDayData.events.length > 0"
+            class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"
+          >
             <div
               v-for="event in selectedDayData.events"
               :key="event.id"
@@ -385,19 +462,44 @@ defineExpose({
                             : 'Pago TC'
                     }}
                   </span>
-                  <span v-if="event.status === 'OVERDUE'" class="text-[9px] font-bold text-rose-500">
+                  <span
+                    v-if="event.status === 'OVERDUE'"
+                    class="text-[9px] font-bold text-rose-500"
+                  >
                     (Vencido)
                   </span>
                 </div>
-                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ event.title }}</p>
-                <p v-if="event.subtitle" class="text-[10px] text-slate-400 truncate">{{ event.subtitle }}</p>
-                <p v-if="event.amount" class="text-xs font-black text-slate-900 dark:text-white">
+                <p
+                  class="text-xs font-bold text-slate-900 dark:text-white truncate"
+                >
+                  {{ event.title }}
+                </p>
+                <p
+                  v-if="event.subtitle"
+                  class="text-[10px] text-slate-400 truncate"
+                >
+                  {{ event.subtitle }}
+                </p>
+                <p
+                  v-if="event.amount"
+                  class="text-xs font-black text-slate-900 dark:text-white"
+                >
                   {{ format(event.amount, event.currency) }}
                   <span
                     v-if="event.currency && event.currency !== baseCurrency"
                     class="text-[10px] font-medium text-slate-500 dark:text-slate-400 ml-1"
                   >
-                    (≈ {{ format(rateStore.convert(event.amount, event.currency, baseCurrency as SupportedCurrency), baseCurrency) }})
+                    (≈
+                    {{
+                      format(
+                        rateStore.convert(
+                          event.amount,
+                          event.currency,
+                          baseCurrency as SupportedCurrency,
+                        ),
+                        baseCurrency,
+                      )
+                    }})
                   </span>
                 </p>
               </div>

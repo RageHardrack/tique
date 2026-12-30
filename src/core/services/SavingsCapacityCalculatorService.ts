@@ -1,8 +1,9 @@
 import dayjs from 'dayjs';
-import type { Subscription } from '../entities/Subscription';
-import type { Budget } from '../entities/Budget';
+
 import type { Loan } from '../entities/Loan';
+import type { Budget } from '../entities/Budget';
 import type { SupportedCurrency } from '../entities/Account';
+import type { Subscription } from '../entities/Subscription';
 
 export interface MonthlyCommitmentsSummary {
   totalSubscriptionsMonthly: number;
@@ -64,7 +65,10 @@ export class SavingsCapacityCalculatorService {
         monthly = sub.amount / 12;
         break;
       case 'CUSTOM': {
-        const days = sub.customIntervalDays && sub.customIntervalDays > 0 ? sub.customIntervalDays : 30;
+        const days =
+          sub.customIntervalDays && sub.customIntervalDays > 0
+            ? sub.customIntervalDays
+            : 30;
         monthly = (sub.amount * 30) / days;
         break;
       }
@@ -97,30 +101,52 @@ export class SavingsCapacityCalculatorService {
     // 1. Subscriptions
     const totalSubscriptions = subscriptions.reduce((sum, sub) => {
       const normalizedMonthly = this.normalizeSubscriptionMonthly(sub);
-      const converted = convertFn(normalizedMonthly, sub.currency || 'USD', targetCurrency);
+      const converted = convertFn(
+        normalizedMonthly,
+        sub.currency || 'USD',
+        targetCurrency,
+      );
       return sum + converted;
     }, 0);
 
     // 2. Budgets
     const totalBudgets = budgets.reduce((sum, b) => {
-      const converted = convertFn(b.amount || 0, b.currency || 'USD', targetCurrency);
+      const converted = convertFn(
+        b.amount || 0,
+        b.currency || 'USD',
+        targetCurrency,
+      );
       return sum + converted;
     }, 0);
 
     // 3. Loans: only borrowed loans with remaining balance
     const totalLoans = loans
-      .filter((l) => l.type === 'BORROWED' && l.status !== 'PAID' && (l.remainingAmount || 0) > 0)
+      .filter(
+        (l) =>
+          l.type === 'BORROWED' &&
+          l.status !== 'PAID' &&
+          (l.remainingAmount || 0) > 0,
+      )
       .reduce((sum, l) => {
-        const installments = l.installmentsCount && l.installmentsCount > 0 ? l.installmentsCount : 1;
+        const installments =
+          l.installmentsCount && l.installmentsCount > 0
+            ? l.installmentsCount
+            : 1;
         const monthlyInstallment = l.remainingAmount / installments;
-        const converted = convertFn(monthlyInstallment, l.currency || 'USD', targetCurrency);
+        const converted = convertFn(
+          monthlyInstallment,
+          l.currency || 'USD',
+          targetCurrency,
+        );
         return sum + converted;
       }, 0);
 
     const roundedSubscriptions = Math.round(totalSubscriptions * 100) / 100;
     const roundedBudgets = Math.round(totalBudgets * 100) / 100;
     const roundedLoans = Math.round(totalLoans * 100) / 100;
-    const totalCommitments = Math.round((roundedSubscriptions + roundedBudgets + roundedLoans) * 100) / 100;
+    const totalCommitments =
+      Math.round((roundedSubscriptions + roundedBudgets + roundedLoans) * 100) /
+      100;
 
     return {
       totalSubscriptionsMonthly: roundedSubscriptions,
@@ -143,7 +169,11 @@ export class SavingsCapacityCalculatorService {
     const freeMargin = Math.round((income - commitments) * 100) / 100;
 
     const marginPercentage =
-      income > 0 ? Math.round((freeMargin / income) * 1000) / 10 : freeMargin < 0 ? -100 : 0;
+      income > 0
+        ? Math.round((freeMargin / income) * 1000) / 10
+        : freeMargin < 0
+          ? -100
+          : 0;
 
     return {
       monthlyIncome: income,
@@ -173,7 +203,9 @@ export class SavingsCapacityCalculatorService {
         monthsNeeded: 0,
         weeksNeeded: 0,
         isAchievable: true,
-        estimatedCompletionDate: dayjs(params.startDate || new Date()).format('YYYY-MM-DD'),
+        estimatedCompletionDate: dayjs(params.startDate || new Date()).format(
+          'YYYY-MM-DD',
+        ),
       };
     }
 
@@ -190,12 +222,12 @@ export class SavingsCapacityCalculatorService {
 
     const monthsFloat = target / allocation;
     const monthsNeeded = Math.ceil(monthsFloat);
-    const weeksNeeded = Math.ceil((target / (allocation / 4.33)));
+    const weeksNeeded = Math.ceil(target / (allocation / 4.33));
 
-    const start = params.startDate
-      ? dayjs(params.startDate)
-      : dayjs();
-    const estimatedCompletionDate = start.add(monthsNeeded, 'month').format('YYYY-MM-DD');
+    const start = params.startDate ? dayjs(params.startDate) : dayjs();
+    const estimatedCompletionDate = start
+      .add(monthsNeeded, 'month')
+      .format('YYYY-MM-DD');
 
     return {
       targetAmount: target,

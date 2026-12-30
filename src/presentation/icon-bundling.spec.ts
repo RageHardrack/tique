@@ -1,7 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
 import { describe, expect, it } from 'vitest';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const PROJECT_ROOT = join(import.meta.dirname, '..', '..');
 const SRC_DIR = join(PROJECT_ROOT, 'src');
@@ -20,7 +19,10 @@ function collectSourceFiles(dir: string, files: string[] = []): string[] {
     const fullPath = join(dir, entry.name);
     if (entry.isDirectory()) {
       collectSourceFiles(fullPath, files);
-    } else if (/\.(vue|ts)$/.test(entry.name) && !entry.name.endsWith('.spec.ts')) {
+    } else if (
+      /\.(vue|ts)$/.test(entry.name) &&
+      !entry.name.endsWith('.spec.ts')
+    ) {
       files.push(fullPath);
     }
   }
@@ -89,7 +91,9 @@ function untemplateLiteral(raw: string): string {
 
 function parseBundledIcons(assetsDir: string): Set<string> {
   const bundled = new Set<string>();
-  const entryFile = readdirSync(assetsDir).find((name) => /^index-.*\.js$/.test(name));
+  const entryFile = readdirSync(assetsDir).find((name) =>
+    /^index-.*\.js$/.test(name),
+  );
   if (!entryFile) {
     return bundled;
   }
@@ -99,7 +103,9 @@ function parseBundledIcons(assetsDir: string): Set<string> {
     if (!rawPayload.includes('"prefix"')) {
       continue;
     }
-    const collections = JSON.parse(untemplateLiteral(rawPayload)) as IconCollection[];
+    const collections = JSON.parse(
+      untemplateLiteral(rawPayload),
+    ) as IconCollection[];
     for (const collection of collections) {
       for (const name of Object.keys(collection.icons ?? {})) {
         bundled.add(`${collection.prefix}:${name}`);

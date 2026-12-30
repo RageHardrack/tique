@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 
-export type InstallmentFrequency = 'WEEKLY_7_DAYS' | 'BIWEEKLY_14_DAYS' | 'MONTHLY' | 'CUSTOM';
+export type InstallmentFrequency =
+  'WEEKLY_7_DAYS' | 'BIWEEKLY_14_DAYS' | 'MONTHLY' | 'CUSTOM';
 
 export interface InstallmentScheduleItem {
   installmentNumber: number;
@@ -35,15 +36,26 @@ export class InstallmentCalculatorService {
     installmentAmount: number;
   } {
     const downPayment = Math.max(0, Number(params.initialDownPayment) || 0);
-    const financedAmount = Math.max(0, Math.round((params.totalAmount - downPayment) * 100) / 100);
+    const financedAmount = Math.max(
+      0,
+      Math.round((params.totalAmount - downPayment) * 100) / 100,
+    );
     const count = Math.max(1, Math.floor(params.installmentsCount));
-    const interestPercent = Math.max(0, Number(params.interestRateMonthlyPercent) || 0);
+    const interestPercent = Math.max(
+      0,
+      Number(params.interestRateMonthlyPercent) || 0,
+    );
 
     // Calculate total interest if interest rate is specified
     // Simple/standard installment interest approximation
     const totalInterest =
       interestPercent > 0
-        ? Math.round(financedAmount * (interestPercent / 100) * (count / (params.frequency === 'MONTHLY' ? 1 : 2)) * 100) / 100
+        ? Math.round(
+            financedAmount *
+              (interestPercent / 100) *
+              (count / (params.frequency === 'MONTHLY' ? 1 : 2)) *
+              100,
+          ) / 100
         : 0;
 
     const totalToPay = Math.round((financedAmount + totalInterest) * 100) / 100;
@@ -133,7 +145,10 @@ export class InstallmentCalculatorService {
     // Minimum payment: 5% of principal balance or full debt if less than $10/S/30
     const minPercent = (params.minPaymentPercent || 5) / 100;
     const minCapital = Math.round(debt * minPercent * 100) / 100;
-    const estimatedMinPayment = Math.min(debt, Math.max(minCapital + estimatedMonthlyInterest, Math.min(debt, 10)));
+    const estimatedMinPayment = Math.min(
+      debt,
+      Math.max(minCapital + estimatedMonthlyInterest, Math.min(debt, 10)),
+    );
 
     return {
       availableCredit,

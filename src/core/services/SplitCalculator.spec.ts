@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
+import type { SplitFormState } from '../entities/SharedExpense';
 import {
   SplitCalculator,
   localizeSplitError,
   previewSplit,
 } from './SplitCalculator';
-import type { SplitFormState } from '../entities/SharedExpense';
 
 function byUser(
   shares: Array<{ userId: string; amount: number }>,
 ): Record<string, number> {
-  return Object.fromEntries(shares.map((share) => [share.userId, share.amount]));
+  return Object.fromEntries(
+    shares.map((share) => [share.userId, share.amount]),
+  );
 }
 
 function sum(shares: Array<{ amount: number }>): number {

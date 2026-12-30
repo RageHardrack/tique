@@ -1,7 +1,7 @@
-import type { Subscription } from '../entities/Subscription';
 import type { Loan } from '../entities/Loan';
-import type { Account, SupportedCurrency } from '../entities/Account';
 import { ZonedCalendar } from './ZonedCalendar';
+import type { Subscription } from '../entities/Subscription';
+import type { Account, SupportedCurrency } from '../entities/Account';
 
 export type CalendarEventType =
   | 'SUBSCRIPTION'
@@ -135,7 +135,9 @@ export class FinancialCalendarService {
           id: `loan-${loan.id}`,
           type: 'LOAN_PAYMENT',
           title: `${isBorrowed ? 'Pagar a' : 'Cobrar a'} ${loan.personName}`,
-          subtitle: loan.notes || (isBorrowed ? 'Deuda por pagar' : 'Préstamo por cobrar'),
+          subtitle:
+            loan.notes ||
+            (isBorrowed ? 'Deuda por pagar' : 'Préstamo por cobrar'),
           amount: loan.remainingAmount,
           currency: loan.currency,
           date: loanDate,
@@ -153,7 +155,11 @@ export class FinancialCalendarService {
       if (acc.type !== 'CREDIT_CARD') continue;
 
       // Cutoff Day
-      if (acc.statementClosingDay && acc.statementClosingDay >= 1 && acc.statementClosingDay <= daysInMonth) {
+      if (
+        acc.statementClosingDay &&
+        acc.statementClosingDay >= 1 &&
+        acc.statementClosingDay <= daysInMonth
+      ) {
         const cutoffDate = `${year}-${String(month).padStart(2, '0')}-${String(acc.statementClosingDay).padStart(2, '0')}`;
         eventsByDate[cutoffDate] = eventsByDate[cutoffDate] || [];
         eventsByDate[cutoffDate].push({
@@ -169,7 +175,11 @@ export class FinancialCalendarService {
       }
 
       // Payment Due Day
-      if (acc.paymentDueDay && acc.paymentDueDay >= 1 && acc.paymentDueDay <= daysInMonth) {
+      if (
+        acc.paymentDueDay &&
+        acc.paymentDueDay >= 1 &&
+        acc.paymentDueDay <= daysInMonth
+      ) {
         const dueDate = `${year}-${String(month).padStart(2, '0')}-${String(acc.paymentDueDay).padStart(2, '0')}`;
         eventsByDate[dueDate] = eventsByDate[dueDate] || [];
         eventsByDate[dueDate].push({
@@ -180,7 +190,10 @@ export class FinancialCalendarService {
           amount: acc.balance > 0 ? acc.balance : undefined,
           currency: acc.currency,
           date: dueDate,
-          status: dueDate < todayStr && (acc.balance || 0) > 0 ? 'OVERDUE' : 'PENDING',
+          status:
+            dueDate < todayStr && (acc.balance || 0) > 0
+              ? 'OVERDUE'
+              : 'PENDING',
           isPayable: true,
           sourceId: acc.id,
         });

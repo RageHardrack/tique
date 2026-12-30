@@ -1,8 +1,14 @@
 import { computed, ref } from 'vue';
+
 import { defineStore } from 'pinia';
-import { ApiClient } from '../../infrastructure/api/api-client';
-import type { CreateGoalInput, SavingsGoal, UpdateGoalInput } from '../../core/entities/Goal';
+
 import { useAuthStore } from './auth';
+import { ApiClient } from '../../infrastructure/api/api-client';
+import type {
+  CreateGoalInput,
+  SavingsGoal,
+  UpdateGoalInput,
+} from '../../core/entities/Goal';
 
 export const useGoalStore = defineStore('goals', () => {
   const goals = ref<SavingsGoal[]>([]);
@@ -19,7 +25,11 @@ export const useGoalStore = defineStore('goals', () => {
 
   const overallProgressPercentage = computed(() => {
     if (totalTargetAmount.value <= 0) return 0;
-    return Math.min(100, Math.round((totalSavedAmount.value / totalTargetAmount.value) * 1000) / 10);
+    return Math.min(
+      100,
+      Math.round((totalSavedAmount.value / totalTargetAmount.value) * 1000) /
+        10,
+    );
   });
 
   async function fetchGoals(_userId?: string) {
@@ -27,7 +37,10 @@ export const useGoalStore = defineStore('goals', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      goals.value = await ApiClient.get<SavingsGoal[]>('/savings-goals', authStore.accessToken);
+      goals.value = await ApiClient.get<SavingsGoal[]>(
+        '/savings-goals',
+        authStore.accessToken,
+      );
     } catch (e) {
       error.value = (e as Error).message;
     } finally {
@@ -40,7 +53,11 @@ export const useGoalStore = defineStore('goals', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const created = await ApiClient.post<SavingsGoal>('/savings-goals', payload, authStore.accessToken);
+      const created = await ApiClient.post<SavingsGoal>(
+        '/savings-goals',
+        payload,
+        authStore.accessToken,
+      );
       goals.value.unshift(created);
       return created;
     } catch (e) {
@@ -51,12 +68,19 @@ export const useGoalStore = defineStore('goals', () => {
     }
   }
 
-  async function updateGoal(id: string, payload: UpdateGoalInput): Promise<SavingsGoal> {
+  async function updateGoal(
+    id: string,
+    payload: UpdateGoalInput,
+  ): Promise<SavingsGoal> {
     const authStore = useAuthStore();
     isLoading.value = true;
     error.value = null;
     try {
-      const updated = await ApiClient.put<SavingsGoal>(`/savings-goals/${id}`, payload, authStore.accessToken);
+      const updated = await ApiClient.put<SavingsGoal>(
+        `/savings-goals/${id}`,
+        payload,
+        authStore.accessToken,
+      );
       const index = goals.value.findIndex((g) => g.id === id);
       if (index !== -1) {
         goals.value[index] = updated;
@@ -85,7 +109,11 @@ export const useGoalStore = defineStore('goals', () => {
     }
   }
 
-  async function deposit(id: string, amount: number, accountId?: string): Promise<SavingsGoal> {
+  async function deposit(
+    id: string,
+    amount: number,
+    accountId?: string,
+  ): Promise<SavingsGoal> {
     const authStore = useAuthStore();
     isLoading.value = true;
     error.value = null;
@@ -108,7 +136,11 @@ export const useGoalStore = defineStore('goals', () => {
     }
   }
 
-  async function withdraw(id: string, amount: number, accountId?: string): Promise<SavingsGoal> {
+  async function withdraw(
+    id: string,
+    amount: number,
+    accountId?: string,
+  ): Promise<SavingsGoal> {
     const authStore = useAuthStore();
     isLoading.value = true;
     error.value = null;

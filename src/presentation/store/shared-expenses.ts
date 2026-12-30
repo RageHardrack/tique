@@ -6,13 +6,13 @@ import { useAuthStore } from './auth';
 import { useExchangeRateStore } from './exchange-rates';
 import { SharedExpenseService } from '../../core/services/SharedExpenseService';
 import {
-  SharedBalanceService,
-  type CounterpartyBalance,
-} from '../../core/services/SharedBalanceService';
-import {
   SharedReminderService,
   type SharedReminder,
 } from '../../core/services/SharedReminderService';
+import {
+  SharedBalanceService,
+  type CounterpartyBalance,
+} from '../../core/services/SharedBalanceService';
 import type {
   ConfirmSettlementInput,
   ConfirmSharedBillPeriodInput,
@@ -375,10 +375,7 @@ export const useSharedExpensesStore = defineStore('shared-expenses', () => {
         payload,
         token(),
       );
-      templates.value = [
-        ...templates.value,
-        created,
-      ];
+      templates.value = [...templates.value, created];
       return created;
     } catch (err: unknown) {
       recordError(err, 'Error al crear la plantilla');
@@ -417,7 +414,11 @@ export const useSharedExpensesStore = defineStore('shared-expenses', () => {
     if (!householdId) return;
     error.value = null;
     try {
-      await SharedExpenseService.deleteTemplate(householdId, templateId, token());
+      await SharedExpenseService.deleteTemplate(
+        householdId,
+        templateId,
+        token(),
+      );
       templates.value = templates.value.filter(
         (template) => template.id !== templateId,
       );

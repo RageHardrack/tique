@@ -45,4 +45,3 @@ export interface UpdateGoalInput {
   priority?: GoalPriority;
   isCompleted?: boolean;
 }
-

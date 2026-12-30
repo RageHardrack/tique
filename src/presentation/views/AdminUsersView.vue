@@ -55,7 +55,8 @@ const filteredUsers = computed(() => {
   return users.value.filter((u) => {
     const matchesSearch =
       u.email.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      (u.name && u.name.toLowerCase().includes(searchQuery.value.toLowerCase())) ||
+      (u.name &&
+        u.name.toLowerCase().includes(searchQuery.value.toLowerCase())) ||
       (u.taxRuc && u.taxRuc.includes(searchQuery.value));
 
     const matchesRole =
@@ -119,7 +120,8 @@ function openCreateModal() {
 async function handleCreateUser() {
   if (!authStore.accessToken) return;
   if (!createForm.value.email || !createForm.value.password) {
-    errorMessage.value = 'El correo electrónico y la contraseña son obligatorios.';
+    errorMessage.value =
+      'El correo electrónico y la contraseña son obligatorios.';
     return;
   }
 
@@ -171,7 +173,8 @@ async function handleUpdateUser() {
       successMessage.value = null;
     }, 4000);
   } catch (err) {
-    errorMessage.value = (err as Error).message || 'Error al actualizar usuario.';
+    errorMessage.value =
+      (err as Error).message || 'Error al actualizar usuario.';
   } finally {
     isLoading.value = false;
   }
@@ -180,7 +183,8 @@ async function handleUpdateUser() {
 async function handleToggleStatus(user: AdminUserSummary) {
   if (!authStore.accessToken) return;
   if (user.id === authStore.user?.id) {
-    errorMessage.value = 'No puedes desactivar tu propia cuenta de administrador.';
+    errorMessage.value =
+      'No puedes desactivar tu propia cuenta de administrador.';
     return;
   }
 
@@ -197,7 +201,8 @@ async function handleToggleStatus(user: AdminUserSummary) {
       successMessage.value = null;
     }, 4000);
   } catch (err) {
-    errorMessage.value = (err as Error).message || 'Error al cambiar estado del usuario.';
+    errorMessage.value =
+      (err as Error).message || 'Error al cambiar estado del usuario.';
   } finally {
     isLoading.value = false;
   }
@@ -291,7 +296,10 @@ onMounted(() => {
         v-if="errorMessage"
         class="flex items-center gap-3 p-4 bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 rounded-2xl text-sm font-semibold"
       >
-        <UIcon name="i-heroicons-exclamation-triangle" class="h-5 w-5 shrink-0" />
+        <UIcon
+          name="i-heroicons-exclamation-triangle"
+          class="h-5 w-5 shrink-0"
+        />
         <span>{{ errorMessage }}</span>
       </div>
 
@@ -332,7 +340,9 @@ onMounted(() => {
             <UIcon name="i-heroicons-users" class="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+            <p
+              class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate"
+            >
               Total Usuarios
             </p>
             <p
@@ -349,10 +359,15 @@ onMounted(() => {
           <div
             class="h-11 w-11 shrink-0 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold"
           >
-            <UIcon name="i-heroicons-check-circle" class="h-5 w-5 sm:h-6 sm:w-6" />
+            <UIcon
+              name="i-heroicons-check-circle"
+              class="h-5 w-5 sm:h-6 sm:w-6"
+            />
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+            <p
+              class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate"
+            >
               Cuentas Activas
             </p>
             <p
@@ -372,7 +387,9 @@ onMounted(() => {
             <UIcon name="i-heroicons-no-symbol" class="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+            <p
+              class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate"
+            >
               Inactivos / Pausados
             </p>
             <p
@@ -392,7 +409,9 @@ onMounted(() => {
             <UIcon name="i-heroicons-scale" class="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+            <p
+              class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate"
+            >
               Con SUNAT Perú
             </p>
             <p
@@ -419,11 +438,17 @@ onMounted(() => {
 
         <div class="flex items-center gap-2 w-full md:w-auto flex-wrap">
           <!-- Status filter -->
-          <div class="flex items-center bg-slate-100 dark:bg-[#0f1523] p-1 rounded-xl border border-slate-200 dark:border-[#283a59]">
+          <div
+            class="flex items-center bg-slate-100 dark:bg-[#0f1523] p-1 rounded-xl border border-slate-200 dark:border-[#283a59]"
+          >
             <button
               type="button"
               class="px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              :class="selectedStatusFilter === 'ALL' ? 'bg-[#1B3E9B] text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'"
+              :class="
+                selectedStatusFilter === 'ALL'
+                  ? 'bg-[#1B3E9B] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              "
               @click="selectedStatusFilter = 'ALL'"
             >
               Todos
@@ -431,7 +456,11 @@ onMounted(() => {
             <button
               type="button"
               class="px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              :class="selectedStatusFilter === 'ACTIVE' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'"
+              :class="
+                selectedStatusFilter === 'ACTIVE'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              "
               @click="selectedStatusFilter = 'ACTIVE'"
             >
               Activos ({{ stats.active }})
@@ -439,7 +468,11 @@ onMounted(() => {
             <button
               type="button"
               class="px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              :class="selectedStatusFilter === 'INACTIVE' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'"
+              :class="
+                selectedStatusFilter === 'INACTIVE'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              "
               @click="selectedStatusFilter = 'INACTIVE'"
             >
               Inactivos ({{ stats.inactive }})
@@ -447,11 +480,17 @@ onMounted(() => {
           </div>
 
           <!-- Role filter -->
-          <div class="flex items-center bg-slate-100 dark:bg-[#0f1523] p-1 rounded-xl border border-slate-200 dark:border-[#283a59]">
+          <div
+            class="flex items-center bg-slate-100 dark:bg-[#0f1523] p-1 rounded-xl border border-slate-200 dark:border-[#283a59]"
+          >
             <button
               type="button"
               class="px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              :class="selectedRoleFilter === 'ALL' ? 'bg-[#1B3E9B] text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'"
+              :class="
+                selectedRoleFilter === 'ALL'
+                  ? 'bg-[#1B3E9B] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              "
               @click="selectedRoleFilter = 'ALL'"
             >
               Roles
@@ -459,7 +498,11 @@ onMounted(() => {
             <button
               type="button"
               class="px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              :class="selectedRoleFilter === 'ADMIN' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'"
+              :class="
+                selectedRoleFilter === 'ADMIN'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              "
               @click="selectedRoleFilter = 'ADMIN'"
             >
               Admins
@@ -467,7 +510,11 @@ onMounted(() => {
             <button
               type="button"
               class="px-2.5 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              :class="selectedRoleFilter === 'USER' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'"
+              :class="
+                selectedRoleFilter === 'USER'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              "
               @click="selectedRoleFilter = 'USER'"
             >
               Usuarios
@@ -485,7 +532,9 @@ onMounted(() => {
             name="i-heroicons-arrow-path"
             class="h-8 w-8 animate-spin mx-auto text-primary-500 mb-2"
           />
-          <p class="text-sm font-semibold text-slate-500">Cargando usuarios...</p>
+          <p class="text-sm font-semibold text-slate-500">
+            Cargando usuarios...
+          </p>
         </div>
 
         <div
@@ -509,7 +558,11 @@ onMounted(() => {
             v-for="user in filteredUsers"
             :key="user.id"
             class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 dark:hover:bg-[#1b263b]/30 transition-colors"
-            :class="!user.isActive ? 'opacity-70 bg-slate-50/30 dark:bg-slate-900/40' : ''"
+            :class="
+              !user.isActive
+                ? 'opacity-70 bg-slate-50/30 dark:bg-slate-900/40'
+                : ''
+            "
           >
             <!-- User Info -->
             <div class="flex items-center gap-3.5 min-w-0">
@@ -519,8 +572,8 @@ onMounted(() => {
                   !user.isActive
                     ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 border border-slate-300 dark:border-slate-700'
                     : user.role === 'ADMIN'
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                    : 'bg-primary-500/15 text-primary-600 dark:text-primary-400 border border-primary-500/30'
+                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                      : 'bg-primary-500/15 text-primary-600 dark:text-primary-400 border border-primary-500/30'
                 "
               >
                 {{ user.name ? user.name.charAt(0).toUpperCase() : 'U' }}
@@ -562,7 +615,9 @@ onMounted(() => {
                   <span
                     v-if="user.taxProfileEnabled"
                     class="px-2 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-500/30 rounded-lg flex items-center gap-1"
-                    :title="user.taxRuc ? `RUC: ${user.taxRuc}` : 'SUNAT Activado'"
+                    :title="
+                      user.taxRuc ? `RUC: ${user.taxRuc}` : 'SUNAT Activado'
+                    "
                   >
                     <UIcon name="i-heroicons-scale" class="h-3 w-3" />
                     SUNAT {{ user.taxRuc ? `(${user.taxRuc})` : 'Perú' }}
@@ -600,15 +655,25 @@ onMounted(() => {
             </div>
 
             <!-- Actions -->
-            <div class="flex items-center gap-2 self-end sm:self-center shrink-0 flex-wrap">
+            <div
+              class="flex items-center gap-2 self-end sm:self-center shrink-0 flex-wrap"
+            >
               <!-- Quick Toggle Status -->
               <UButton
                 v-if="user.id !== authStore.user?.id"
                 color="neutral"
                 variant="ghost"
                 size="xs"
-                :icon="user.isActive ? 'i-heroicons-pause-circle' : 'i-heroicons-play-circle'"
-                :class="user.isActive ? 'text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30' : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'"
+                :icon="
+                  user.isActive
+                    ? 'i-heroicons-pause-circle'
+                    : 'i-heroicons-play-circle'
+                "
+                :class="
+                  user.isActive
+                    ? 'text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30'
+                    : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
+                "
                 :title="user.isActive ? 'Suspender acceso' : 'Habilitar acceso'"
                 @click="handleToggleStatus(user)"
               >
@@ -656,7 +721,9 @@ onMounted(() => {
     <UModal v-model:open="isCreateModalOpen">
       <template #content>
         <div class="p-6 space-y-5 bg-white dark:bg-[#162032]">
-          <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700">
+          <div
+            class="flex items-center justify-between border-b pb-3 dark:border-slate-700"
+          >
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">
               Crear Nuevo Usuario
             </h3>
@@ -671,7 +738,9 @@ onMounted(() => {
 
           <div class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Nombre Completo (Opcional)
               </label>
               <UInput
@@ -683,7 +752,9 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Correo Electrónico *
               </label>
               <UInput
@@ -695,7 +766,9 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Contraseña Inicial *
               </label>
               <UInput
@@ -708,7 +781,9 @@ onMounted(() => {
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Rol
                 </label>
                 <USelect
@@ -720,7 +795,9 @@ onMounted(() => {
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Estado
                 </label>
                 <USelect
@@ -733,14 +810,18 @@ onMounted(() => {
             </div>
 
             <!-- SUNAT Module Section -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f1523]/60 border border-slate-200 dark:border-[#283a59] space-y-3">
+            <div
+              class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f1523]/60 border border-slate-200 dark:border-[#283a59] space-y-3"
+            >
               <UCheckbox
                 v-model="createForm.taxProfileEnabled"
                 label="Habilitar Módulo Tributario SUNAT (Perú)"
               />
 
               <div v-if="createForm.taxProfileEnabled" class="pt-1">
-                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label
+                  class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
                   Número de RUC (Opcional)
                 </label>
                 <UInput
@@ -754,7 +835,9 @@ onMounted(() => {
             </div>
           </div>
 
-          <div class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700">
+          <div
+            class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700"
+          >
             <UButton
               color="neutral"
               variant="outline"
@@ -780,8 +863,12 @@ onMounted(() => {
     <UModal v-model:open="isEditModalOpen">
       <template #content>
         <div class="p-6 space-y-5 bg-white dark:bg-[#162032]">
-          <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white truncate">
+          <div
+            class="flex items-center justify-between border-b pb-3 dark:border-slate-700"
+          >
+            <h3
+              class="text-lg font-bold text-slate-900 dark:text-white truncate"
+            >
               Editar: {{ selectedUser?.email }}
             </h3>
             <UButton
@@ -795,19 +882,19 @@ onMounted(() => {
 
           <div class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Nombre Completo
               </label>
-              <UInput
-                v-model="editForm.name"
-                type="text"
-                class="w-full"
-              />
+              <UInput v-model="editForm.name" type="text" class="w-full" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Rol
                 </label>
                 <USelect
@@ -819,7 +906,9 @@ onMounted(() => {
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label
+                  class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+                >
                   Estado
                 </label>
                 <USelect
@@ -833,14 +922,18 @@ onMounted(() => {
             </div>
 
             <!-- SUNAT Module Section -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f1523]/60 border border-slate-200 dark:border-[#283a59] space-y-3">
+            <div
+              class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f1523]/60 border border-slate-200 dark:border-[#283a59] space-y-3"
+            >
               <UCheckbox
                 v-model="editForm.taxProfileEnabled"
                 label="Habilitar Módulo Tributario SUNAT (Perú)"
               />
 
               <div v-if="editForm.taxProfileEnabled" class="pt-1">
-                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label
+                  class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
                   Número de RUC (Opcional)
                 </label>
                 <UInput
@@ -854,7 +947,9 @@ onMounted(() => {
             </div>
           </div>
 
-          <div class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700">
+          <div
+            class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700"
+          >
             <UButton
               color="neutral"
               variant="outline"
@@ -880,7 +975,9 @@ onMounted(() => {
     <UModal v-model:open="isResetPasswordModalOpen">
       <template #content>
         <div class="p-6 space-y-5 bg-white dark:bg-[#162032]">
-          <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700">
+          <div
+            class="flex items-center justify-between border-b pb-3 dark:border-slate-700"
+          >
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">
               Restablecer Contraseña
             </h3>
@@ -895,11 +992,15 @@ onMounted(() => {
 
           <div class="space-y-4">
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Introduce una nueva contraseña para <strong>{{ selectedUser?.email }}</strong>.
+              Introduce una nueva contraseña para
+              <strong>{{ selectedUser?.email }}</strong
+              >.
             </p>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Nueva Contraseña *
               </label>
               <input
@@ -911,7 +1012,9 @@ onMounted(() => {
             </div>
           </div>
 
-          <div class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700">
+          <div
+            class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700"
+          >
             <UButton
               color="neutral"
               variant="outline"
@@ -946,10 +1049,14 @@ onMounted(() => {
 
           <p class="text-sm text-slate-600 dark:text-slate-300">
             ¿Estás seguro de que deseas eliminar permanentemente al usuario
-            <strong>{{ selectedUser?.email }}</strong>? Esta acción borrará todas sus cuentas, movimientos y configuraciones en cascada.
+            <strong>{{ selectedUser?.email }}</strong
+            >? Esta acción borrará todas sus cuentas, movimientos y
+            configuraciones en cascada.
           </p>
 
-          <div class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700">
+          <div
+            class="flex justify-end gap-3 pt-3 border-t dark:border-slate-700"
+          >
             <UButton
               color="neutral"
               variant="outline"

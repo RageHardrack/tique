@@ -71,9 +71,9 @@ describe('CurrencyConverter Domain Service', () => {
 
     it('should fall back to standard convert when transaction exchange rate is missing or <= 0', () => {
       // 3950 VES -> 100 USD (at default 39.5)
-      expect(CurrencyConverter.convertTransaction(3950, 'VES', 'USD', null)).toBe(
-        100,
-      );
+      expect(
+        CurrencyConverter.convertTransaction(3950, 'VES', 'USD', null),
+      ).toBe(100);
       expect(CurrencyConverter.convertTransaction(3950, 'VES', 'USD', 0)).toBe(
         100,
       );
@@ -89,31 +89,66 @@ describe('CurrencyConverter Domain Service', () => {
       // Guilliman stores SUNAT's buy rate (3.398 PEN per USD) on USD income rows.
       // Reading it as VES per USD would turn USD 600 into 2,038.80 VES instead of 23,700.
       expect(
-        CurrencyConverter.convertTransaction(600, 'USD', 'VES', 3.398, undefined, 'INCOME'),
+        CurrencyConverter.convertTransaction(
+          600,
+          'USD',
+          'VES',
+          3.398,
+          undefined,
+          'INCOME',
+        ),
       ).toBe(23700);
     });
 
     it('ignores the stored rate of a USD income when converting to PEN', () => {
       expect(
-        CurrencyConverter.convertTransaction(600, 'USD', 'PEN', 3.398, undefined, 'INCOME'),
+        CurrencyConverter.convertTransaction(
+          600,
+          'USD',
+          'PEN',
+          3.398,
+          undefined,
+          'INCOME',
+        ),
       ).toBe(2250);
     });
 
     it('keeps the stored rate on a USD → VES transfer', () => {
       expect(
-        CurrencyConverter.convertTransaction(600, 'USD', 'VES', 791.66, undefined, 'TRANSFER'),
+        CurrencyConverter.convertTransaction(
+          600,
+          'USD',
+          'VES',
+          791.66,
+          undefined,
+          'TRANSFER',
+        ),
       ).toBe(474996);
     });
 
     it('keeps the stored rate on a USD → VES expense', () => {
       expect(
-        CurrencyConverter.convertTransaction(600, 'USD', 'VES', 791.66, undefined, 'EXPENSE'),
+        CurrencyConverter.convertTransaction(
+          600,
+          'USD',
+          'VES',
+          791.66,
+          undefined,
+          'EXPENSE',
+        ),
       ).toBe(474996);
     });
 
     it('matches the transfer type regardless of its casing', () => {
       expect(
-        CurrencyConverter.convertTransaction(600, 'USD', 'VES', 791.66, undefined, 'transfer'),
+        CurrencyConverter.convertTransaction(
+          600,
+          'USD',
+          'VES',
+          791.66,
+          undefined,
+          'transfer',
+        ),
       ).toBe(474996);
     });
 
@@ -132,7 +167,14 @@ describe('CurrencyConverter Domain Service', () => {
 
     it('keeps using the stored rate of a VES row regardless of the transaction type', () => {
       expect(
-        CurrencyConverter.convertTransaction(8137.4, 'VES', 'USD', 813.74, undefined, 'INCOME'),
+        CurrencyConverter.convertTransaction(
+          8137.4,
+          'VES',
+          'USD',
+          813.74,
+          undefined,
+          'INCOME',
+        ),
       ).toBe(10);
     });
   });

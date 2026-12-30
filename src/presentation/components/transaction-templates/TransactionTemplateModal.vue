@@ -30,16 +30,15 @@ const TYPE_OPTIONS: {
   value: TransactionTemplateType;
   label: string;
   icon: string;
-}[] =
-  [
-    { value: 'EXPENSE', label: 'Gasto', icon: 'i-heroicons-arrow-up-right' },
-    { value: 'INCOME', label: 'Ingreso', icon: 'i-heroicons-arrow-down-left' },
-    {
-      value: 'TRANSFER',
-      label: 'Transferencia',
-      icon: 'i-heroicons-arrows-right-left',
-    },
-  ];
+}[] = [
+  { value: 'EXPENSE', label: 'Gasto', icon: 'i-heroicons-arrow-up-right' },
+  { value: 'INCOME', label: 'Ingreso', icon: 'i-heroicons-arrow-down-left' },
+  {
+    value: 'TRANSFER',
+    label: 'Transferencia',
+    icon: 'i-heroicons-arrows-right-left',
+  },
+];
 
 const form = reactive<{
   name: string;

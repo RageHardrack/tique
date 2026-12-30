@@ -1,19 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { BankStatementParser, type StatementMappingConfig } from './BankStatementParser';
+
 import type { Transaction } from '../entities/Transaction';
+import {
+  BankStatementParser,
+  type StatementMappingConfig,
+} from './BankStatementParser';
 
 describe('BankStatementParser', () => {
   describe('detectDelimiter', () => {
     it('detects comma delimiter', () => {
-      expect(BankStatementParser.detectDelimiter('2026-08-01,Supermercado,50.00')).toBe(',');
+      expect(
+        BankStatementParser.detectDelimiter('2026-08-01,Supermercado,50.00'),
+      ).toBe(',');
     });
 
     it('detects semicolon delimiter', () => {
-      expect(BankStatementParser.detectDelimiter('2026-08-01;Supermercado;50,00')).toBe(';');
+      expect(
+        BankStatementParser.detectDelimiter('2026-08-01;Supermercado;50,00'),
+      ).toBe(';');
     });
 
     it('detects tab delimiter', () => {
-      expect(BankStatementParser.detectDelimiter('2026-08-01\tSupermercado\t50.00')).toBe('\t');
+      expect(
+        BankStatementParser.detectDelimiter('2026-08-01\tSupermercado\t50.00'),
+      ).toBe('\t');
     });
   });
 
@@ -32,15 +42,21 @@ describe('BankStatementParser', () => {
 
   describe('parseDate', () => {
     it('parses YYYY-MM-DD', () => {
-      expect(BankStatementParser.parseDate('2026-08-26', 'YYYY-MM-DD')).toBe('2026-08-26');
+      expect(BankStatementParser.parseDate('2026-08-26', 'YYYY-MM-DD')).toBe(
+        '2026-08-26',
+      );
     });
 
     it('parses DD/MM/YYYY', () => {
-      expect(BankStatementParser.parseDate('26/08/2026', 'DD/MM/YYYY')).toBe('2026-08-26');
+      expect(BankStatementParser.parseDate('26/08/2026', 'DD/MM/YYYY')).toBe(
+        '2026-08-26',
+      );
     });
 
     it('parses MM/DD/YYYY', () => {
-      expect(BankStatementParser.parseDate('08/26/2026', 'MM/DD/YYYY')).toBe('2026-08-26');
+      expect(BankStatementParser.parseDate('08/26/2026', 'MM/DD/YYYY')).toBe(
+        '2026-08-26',
+      );
     });
 
     it('returns null for invalid date', () => {
@@ -51,13 +67,25 @@ describe('BankStatementParser', () => {
 
   describe('parseAmount', () => {
     it('parses simple positive and negative numbers', () => {
-      expect(BankStatementParser.parseAmount('150.50')).toEqual({ amount: 150.5, inferredType: 'INCOME' });
-      expect(BankStatementParser.parseAmount('-45.00')).toEqual({ amount: 45, inferredType: 'EXPENSE' });
+      expect(BankStatementParser.parseAmount('150.50')).toEqual({
+        amount: 150.5,
+        inferredType: 'INCOME',
+      });
+      expect(BankStatementParser.parseAmount('-45.00')).toEqual({
+        amount: 45,
+        inferredType: 'EXPENSE',
+      });
     });
 
     it('handles currency symbols and European format (1.250,50)', () => {
-      expect(BankStatementParser.parseAmount('S/ 1.250,50')).toEqual({ amount: 1250.5, inferredType: 'INCOME' });
-      expect(BankStatementParser.parseAmount('-$ 2,500.00')).toEqual({ amount: 2500, inferredType: 'EXPENSE' });
+      expect(BankStatementParser.parseAmount('S/ 1.250,50')).toEqual({
+        amount: 1250.5,
+        inferredType: 'INCOME',
+      });
+      expect(BankStatementParser.parseAmount('-$ 2,500.00')).toEqual({
+        amount: 2500,
+        inferredType: 'EXPENSE',
+      });
     });
 
     it('returns null for zero or invalid strings', () => {

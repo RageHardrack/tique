@@ -5,8 +5,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import ExchangeRatesModal from './ExchangeRatesModal.vue';
 import { useAuthStore } from '../../store/auth';
+import ExchangeRatesModal from './ExchangeRatesModal.vue';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const SYNC_FORBIDDEN_MESSAGE =

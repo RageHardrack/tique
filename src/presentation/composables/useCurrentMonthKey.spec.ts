@@ -1,5 +1,7 @@
 import { effectScope, nextTick, type EffectScope } from 'vue';
+
 import { createPinia, setActivePinia } from 'pinia';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '../store/auth';

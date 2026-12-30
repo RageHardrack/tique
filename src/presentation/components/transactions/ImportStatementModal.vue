@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
+
 import type { Account } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
-import type { Transaction, TransactionType } from '../../../core/entities/Transaction';
-import { BankStatementParser, type ParsedStatementRow, type StatementMappingConfig } from '../../../core/services/BankStatementParser';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import type {
+  Transaction,
+  TransactionType,
+} from '../../../core/entities/Transaction';
+import {
+  BankStatementParser,
+  type ParsedStatementRow,
+  type StatementMappingConfig,
+} from '../../../core/services/BankStatementParser';
 
 interface Props {
   accounts: Account[];
@@ -123,7 +131,8 @@ function handleFileUpload(event: Event) {
       fileContent.value = text;
       const matrix = BankStatementParser.parseCsvToMatrix(text);
       if (matrix.length < 2) {
-        errorMessage.value = 'El archivo no contiene suficientes filas de datos.';
+        errorMessage.value =
+          'El archivo no contiene suficientes filas de datos.';
         return;
       }
       parsedMatrix.value = matrix;
@@ -131,10 +140,21 @@ function handleFileUpload(event: Event) {
       // Auto-detect columns if headers look standard
       const header = matrix[0].map((h) => h.toLowerCase());
       header.forEach((h, idx) => {
-        if (h.includes('fech') || h.includes('date')) mapping.dateColumnIndex = idx;
-        if (h.includes('desc') || h.includes('conc') || h.includes('deta') || h.includes('memo'))
+        if (h.includes('fech') || h.includes('date'))
+          mapping.dateColumnIndex = idx;
+        if (
+          h.includes('desc') ||
+          h.includes('conc') ||
+          h.includes('deta') ||
+          h.includes('memo')
+        )
           mapping.descriptionColumnIndex = idx;
-        if (h.includes('monto') || h.includes('amount') || h.includes('impor') || h.includes('valor'))
+        if (
+          h.includes('monto') ||
+          h.includes('amount') ||
+          h.includes('impor') ||
+          h.includes('valor')
+        )
           mapping.amountColumnIndex = idx;
       });
 
@@ -160,7 +180,8 @@ function handleAnalyzeRows() {
   });
 
   if (rows.length === 0) {
-    errorMessage.value = 'No se pudieron extraer movimientos con la configuración actual.';
+    errorMessage.value =
+      'No se pudieron extraer movimientos con la configuración actual.';
     return;
   }
 
@@ -211,22 +232,25 @@ async function handleImport() {
   errorMessage.value = null;
 
   try {
-    const transactionsToCreate = Array.from(selectedRowIndexes.value).map((idx) => {
-      const row = parsedRows.value[idx];
-      return {
-        accountId: selectedAccountId.value,
-        categoryId: defaultCategoryId.value || undefined,
-        amount: row.amount,
-        type: row.type,
-        date: new Date(row.date).toISOString(),
-        note: row.description,
-      };
-    });
+    const transactionsToCreate = Array.from(selectedRowIndexes.value).map(
+      (idx) => {
+        const row = parsedRows.value[idx];
+        return {
+          accountId: selectedAccountId.value,
+          categoryId: defaultCategoryId.value || undefined,
+          amount: row.amount,
+          type: row.type,
+          date: new Date(row.date).toISOString(),
+          note: row.description,
+        };
+      },
+    );
 
     emit('imported', transactionsToCreate);
     open.value = false;
   } catch (err) {
-    errorMessage.value = (err as Error).message || 'Error al importar los movimientos.';
+    errorMessage.value =
+      (err as Error).message || 'Error al importar los movimientos.';
   } finally {
     isSubmitting.value = false;
   }
@@ -257,7 +281,9 @@ function handleClose() {
         <!-- Step 1: Upload -->
         <div v-if="currentStep === 'UPLOAD'" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+            >
               Cuenta de Destino <span class="text-red-400">*</span>
             </label>
             <USelect
@@ -271,8 +297,13 @@ function handleClose() {
           <div
             class="border-2 border-dashed border-slate-200 dark:border-[#283a59] rounded-2xl p-6 text-center hover:border-primary-500 transition-colors bg-slate-50/50 dark:bg-[#0f1523]/50"
           >
-            <UIcon name="i-heroicons-document-arrow-up" class="h-10 w-10 mx-auto text-slate-400" />
-            <p class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-2">
+            <UIcon
+              name="i-heroicons-document-arrow-up"
+              class="h-10 w-10 mx-auto text-slate-400"
+            />
+            <p
+              class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-2"
+            >
               Selecciona tu archivo CSV o extracto bancario
             </p>
             <p class="text-xs text-slate-500 mt-1">
@@ -296,14 +327,22 @@ function handleClose() {
 
         <!-- Step 2: Mapping -->
         <div v-else-if="currentStep === 'MAP'" class="space-y-4">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Archivo: {{ fileName }}</span>
-            <span class="text-xs text-slate-500">{{ parsedMatrix.length }} filas encontradas</span>
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+          >
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300"
+              >Archivo: {{ fileName }}</span
+            >
+            <span class="text-xs text-slate-500"
+              >{{ parsedMatrix.length }} filas encontradas</span
+            >
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Columna de Fecha <span class="text-red-400">*</span>
               </label>
               <USelect
@@ -315,7 +354,9 @@ function handleClose() {
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Columna Concepto / Nota <span class="text-red-400">*</span>
               </label>
               <USelect
@@ -327,7 +368,9 @@ function handleClose() {
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Columna de Monto <span class="text-red-400">*</span>
               </label>
               <USelect
@@ -341,7 +384,9 @@ function handleClose() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Formato de Fecha
               </label>
               <USelect
@@ -353,7 +398,9 @@ function handleClose() {
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Categoría por Defecto (Opcional)
               </label>
               <USelect
@@ -367,14 +414,29 @@ function handleClose() {
           </div>
 
           <!-- Sample Table -->
-          <div v-if="sampleRows.length > 0" class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden text-xs">
-            <div class="bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-bold text-slate-600 dark:text-slate-300">
+          <div
+            v-if="sampleRows.length > 0"
+            class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden text-xs"
+          >
+            <div
+              class="bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-bold text-slate-600 dark:text-slate-300"
+            >
               Vista Previa de Filas de Muestra
             </div>
             <div class="divide-y divide-slate-100 dark:divide-slate-800">
-              <div v-for="(row, rIdx) in sampleRows" :key="rIdx" class="p-2.5 flex items-center gap-2 overflow-x-auto">
-                <span class="text-[10px] font-bold text-slate-400">#{{ rIdx + 1 }}</span>
-                <span v-for="(cell, cIdx) in row" :key="cIdx" class="px-2 py-0.5 rounded bg-slate-50 dark:bg-[#0f1523] text-slate-700 dark:text-slate-300 whitespace-nowrap">
+              <div
+                v-for="(row, rIdx) in sampleRows"
+                :key="rIdx"
+                class="p-2.5 flex items-center gap-2 overflow-x-auto"
+              >
+                <span class="text-[10px] font-bold text-slate-400"
+                  >#{{ rIdx + 1 }}</span
+                >
+                <span
+                  v-for="(cell, cIdx) in row"
+                  :key="cIdx"
+                  class="px-2 py-0.5 rounded bg-slate-50 dark:bg-[#0f1523] text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                >
                   {{ cell }}
                 </span>
               </div>
@@ -387,10 +449,15 @@ function handleClose() {
           <!-- Summary chips -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/30">
+              <span
+                class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/30"
+              >
                 {{ selectedRowIndexes.size }} seleccionados
               </span>
-              <span v-if="duplicatesCount > 0" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/30">
+              <span
+                v-if="duplicatesCount > 0"
+                class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/30"
+              >
                 {{ duplicatesCount }} duplicados detectados
               </span>
             </div>
@@ -399,12 +466,18 @@ function handleClose() {
               class="text-xs font-bold text-primary-500 hover:underline"
               @click="toggleAll"
             >
-              {{ selectedRowIndexes.size === validRowsCount ? 'Deseleccionar todos' : 'Seleccionar todos los válidos' }}
+              {{
+                selectedRowIndexes.size === validRowsCount
+                  ? 'Deseleccionar todos'
+                  : 'Seleccionar todos los válidos'
+              }}
             </button>
           </div>
 
           <!-- Table list -->
-          <div class="max-h-64 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+          <div
+            class="max-h-64 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs"
+          >
             <div
               v-for="(row, idx) in parsedRows"
               :key="idx"
@@ -429,10 +502,18 @@ function handleClose() {
                   <div class="font-bold text-slate-800 dark:text-slate-200">
                     {{ row.description }}
                   </div>
-                  <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                  <div
+                    class="text-[11px] text-slate-400 flex items-center gap-2"
+                  >
                     <span>{{ row.date }}</span>
-                    <span v-if="row.isDuplicate" class="text-amber-500 font-bold">⚠️ Posible duplicado</span>
-                    <span v-if="!row.isValid" class="text-rose-500 font-bold">{{ row.errorMessage }}</span>
+                    <span
+                      v-if="row.isDuplicate"
+                      class="text-amber-500 font-bold"
+                      >⚠️ Posible duplicado</span
+                    >
+                    <span v-if="!row.isValid" class="text-rose-500 font-bold">{{
+                      row.errorMessage
+                    }}</span>
                   </div>
                 </div>
               </div>
@@ -440,10 +521,19 @@ function handleClose() {
               <div class="text-right">
                 <span
                   class="font-black"
-                  :class="row.type === 'INCOME' ? 'text-emerald-500' : 'text-rose-500'"
+                  :class="
+                    row.type === 'INCOME' ? 'text-emerald-500' : 'text-rose-500'
+                  "
                 >
                   {{ row.type === 'INCOME' ? '+' : '-' }}
-                  {{ selectedAccount ? CurrencyFormatter.format(row.amount, selectedAccount.currency) : row.amount }}
+                  {{
+                    selectedAccount
+                      ? CurrencyFormatter.format(
+                          row.amount,
+                          selectedAccount.currency,
+                        )
+                      : row.amount
+                  }}
                 </span>
                 <div class="text-[10px] uppercase font-bold text-slate-400">
                   {{ row.type === 'INCOME' ? 'Ingreso' : 'Gasto' }}

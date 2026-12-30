@@ -7,6 +7,15 @@ import { useAccountStore } from '../store/accounts';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
 import { useExchangeRateStore } from '../store/exchange-rates';
+import { DateFormatter } from '../../core/services/DateFormatter';
+import { CsvExportService } from '../../core/services/CsvExportService';
+import { PdfExportService } from '../../core/services/PdfExportService';
+import { CurrencyConverter } from '../../core/services/CurrencyConverter';
+import DateRangeSelector from '../components/reports/DateRangeSelector.vue';
+import ReportSummaryCards from '../components/reports/ReportSummaryCards.vue';
+import CategoryDonutChart from '../components/analytics/CategoryDonutChart.vue';
+import { MarkdownExportService } from '../../core/services/MarkdownExportService';
+import IncomeVsExpenseTrend from '../components/reports/IncomeVsExpenseTrend.vue';
 import {
   DateRangeService,
   type TimeWindowPreset,
@@ -16,16 +25,6 @@ import {
   type CategoryExpenseBreakdown,
   type PeriodicTrendPoint,
 } from '../../core/services/AnalyticsService';
-import CategoryDonutChart from '../components/analytics/CategoryDonutChart.vue';
-import DateRangeSelector from '../components/reports/DateRangeSelector.vue';
-import ReportSummaryCards from '../components/reports/ReportSummaryCards.vue';
-import IncomeVsExpenseTrend from '../components/reports/IncomeVsExpenseTrend.vue';
-import { CurrencyConverter } from '../../core/services/CurrencyConverter';
-import { DateFormatter } from '../../core/services/DateFormatter';
-
-import { CsvExportService } from '../../core/services/CsvExportService';
-import { PdfExportService } from '../../core/services/PdfExportService';
-import { MarkdownExportService } from '../../core/services/MarkdownExportService';
 
 const authStore = useAuthStore();
 const accountStore = useAccountStore();
@@ -45,7 +44,9 @@ const initialMonthlyRange = DateRangeService.calculateRange(
   timezone.value,
 );
 const customStart = ref(initialMonthlyRange.startDay);
-const customEnd = ref(DateRangeService.toInputDateString(new Date(), timezone.value));
+const customEnd = ref(
+  DateRangeService.toInputDateString(new Date(), timezone.value),
+);
 
 onMounted(async () => {
   if (authStore.user?.id) {
@@ -177,7 +178,10 @@ function handleExportCsv() {
 
   const startSlug = currentRange.value.startDay;
   const endSlug = currentRange.value.endDay;
-  CsvExportService.downloadCsv(csv, `tique_reporte_${startSlug}_a_${endSlug}.csv`);
+  CsvExportService.downloadCsv(
+    csv,
+    `tique_reporte_${startSlug}_a_${endSlug}.csv`,
+  );
 }
 
 function handleExportPdf() {
@@ -211,7 +215,10 @@ function handleExportMarkdown() {
 
   const startSlug = currentRange.value.startDay;
   const endSlug = currentRange.value.endDay;
-  MarkdownExportService.downloadMarkdown(markdown, `tique_contexto_ia_${startSlug}_a_${endSlug}.md`);
+  MarkdownExportService.downloadMarkdown(
+    markdown,
+    `tique_contexto_ia_${startSlug}_a_${endSlug}.md`,
+  );
 }
 </script>
 
@@ -222,21 +229,35 @@ function handleExportMarkdown() {
   >
     <div class="space-y-6">
       <!-- Period Selector Header with Export Actions -->
-      <section class="p-6 rounded-2xl bg-white dark:bg-[#162032]/95 border border-slate-200 dark:border-[#283a59] shadow-sm">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100 dark:border-[#283a59]/60">
+      <section
+        class="p-6 rounded-2xl bg-white dark:bg-[#162032]/95 border border-slate-200 dark:border-[#283a59] shadow-sm"
+      >
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100 dark:border-[#283a59]/60"
+        >
           <div>
-            <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <UIcon name="i-heroicons-calendar-days" class="w-5 h-5 text-[#1B3E9B] dark:text-[#4D7EA8]" />
+            <h2
+              class="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2"
+            >
+              <UIcon
+                name="i-heroicons-calendar-days"
+                class="w-5 h-5 text-[#1B3E9B] dark:text-[#4D7EA8]"
+              />
               Periodo de Análisis
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Rango activo: <span class="font-bold text-[#1B3E9B] dark:text-[#E0DDCF]">{{ currentRange.formattedRange }}</span>
+              Rango activo:
+              <span class="font-bold text-[#1B3E9B] dark:text-[#E0DDCF]">{{
+                currentRange.formattedRange
+              }}</span>
             </p>
           </div>
 
           <!-- Export Action Buttons -->
           <div class="flex items-center flex-wrap gap-2">
-            <div class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+            <div
+              class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+            >
               {{ periodTransactions.length }} movimientos
             </div>
 
@@ -312,14 +333,22 @@ function handleExportMarkdown() {
       </div>
 
       <!-- Transactions List of the Period -->
-      <section class="rounded-2xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#162032]/95 p-6 shadow-sm dark:shadow-lg">
-        <header class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-[#283a59]/60">
+      <section
+        class="rounded-2xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#162032]/95 p-6 shadow-sm dark:shadow-lg"
+      >
+        <header
+          class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-[#283a59]/60"
+        >
           <div class="flex items-center gap-2">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B3E9B]/15 text-[#1B3E9B] dark:text-[#4D7EA8]">
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B3E9B]/15 text-[#1B3E9B] dark:text-[#4D7EA8]"
+            >
               <UIcon name="i-heroicons-list-bullet" class="h-5 w-5" />
             </div>
             <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-[#f1f5f9]">
+              <h3
+                class="text-base font-bold text-slate-900 dark:text-[#f1f5f9]"
+              >
                 Movimientos del Periodo
               </h3>
               <p class="text-xs text-slate-500 dark:text-[#4D7EA8]">
@@ -329,14 +358,19 @@ function handleExportMarkdown() {
           </div>
         </header>
 
-        <div v-if="periodTransactions.length === 0" class="py-10 text-center text-slate-400 dark:text-slate-500 text-sm">
+        <div
+          v-if="periodTransactions.length === 0"
+          class="py-10 text-center text-slate-400 dark:text-slate-500 text-sm"
+        >
           No existen movimientos registrados dentro de las fechas seleccionadas.
         </div>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead>
-              <tr class="border-b border-slate-100 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <tr
+                class="border-b border-slate-100 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >
                 <th class="py-3 px-2">Fecha</th>
                 <th class="py-3 px-2">Tipo</th>
                 <th class="py-3 px-2">Categoría</th>
@@ -351,7 +385,9 @@ function handleExportMarkdown() {
                 :key="tx.id"
                 class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
               >
-                <td class="py-3 px-2 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                <td
+                  class="py-3 px-2 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"
+                >
                   {{ DateFormatter.format(tx.date, 'DD MMM YYYY') }}
                 </td>
                 <td class="py-3 px-2 text-xs font-bold">
@@ -377,17 +413,38 @@ function handleExportMarkdown() {
                     }}
                   </span>
                 </td>
-                <td class="py-3 px-2 text-xs text-slate-700 dark:text-slate-300">
-                  {{ tx.categoryId ? categoriesMap[tx.categoryId] || 'General' : 'General' }}
+                <td
+                  class="py-3 px-2 text-xs text-slate-700 dark:text-slate-300"
+                >
+                  {{
+                    tx.categoryId
+                      ? categoriesMap[tx.categoryId] || 'General'
+                      : 'General'
+                  }}
                 </td>
-                <td class="py-3 px-2 text-xs text-slate-600 dark:text-slate-400">
-                  {{ accountStore.accounts.find((a) => a.id === tx.accountId)?.name || 'Cuenta' }}
+                <td
+                  class="py-3 px-2 text-xs text-slate-600 dark:text-slate-400"
+                >
+                  {{
+                    accountStore.accounts.find((a) => a.id === tx.accountId)
+                      ?.name || 'Cuenta'
+                  }}
                 </td>
-                <td class="py-3 px-2 text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate">
+                <td
+                  class="py-3 px-2 text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate"
+                >
                   {{ tx.note || '-' }}
                 </td>
-                <td class="py-3 px-2 text-xs font-black text-right text-slate-900 dark:text-white whitespace-nowrap">
-                  {{ formatAmount(tx.amount, accountsCurrencyMap[tx.accountId] || rateStore.baseCurrency) }}
+                <td
+                  class="py-3 px-2 text-xs font-black text-right text-slate-900 dark:text-white whitespace-nowrap"
+                >
+                  {{
+                    formatAmount(
+                      tx.amount,
+                      accountsCurrencyMap[tx.accountId] ||
+                        rateStore.baseCurrency,
+                    )
+                  }}
                 </td>
               </tr>
             </tbody>

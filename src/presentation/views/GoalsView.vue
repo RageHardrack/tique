@@ -1,21 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+
+import { useAuthStore } from '../store/auth';
+import { useGoalStore } from '../store/goals';
 import AppLayout from '../layouts/AppLayout.vue';
+import { useBudgetStore } from '../store/budgets';
+import { useLoanStore } from '../store/loan.store';
+import { useAccountStore } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import GoalCard from '../components/goals/GoalCard.vue';
+import { PRIORITY_ORDER } from '../../core/entities/Goal';
+import { useTransactionStore } from '../store/transactions';
+import { useSubscriptionStore } from '../store/subscriptions';
+import { useExchangeRateStore } from '../store/exchange-rates';
 import CreateGoalModal from '../components/goals/CreateGoalModal.vue';
 import DepositGoalModal from '../components/goals/DepositGoalModal.vue';
 import SavingsCapacityCalculator from '../components/goals/SavingsCapacityCalculator.vue';
-import { useGoalStore } from '../store/goals';
-import { useAccountStore } from '../store/accounts';
-import { useAuthStore } from '../store/auth';
-import { useExchangeRateStore } from '../store/exchange-rates';
-import { useSubscriptionStore } from '../store/subscriptions';
-import { useBudgetStore } from '../store/budgets';
-import { useLoanStore } from '../store/loan.store';
-import { useTransactionStore } from '../store/transactions';
-import type { CreateGoalInput, GoalPriority, SavingsGoal, UpdateGoalInput } from '../../core/entities/Goal';
-import { PRIORITY_ORDER } from '../../core/entities/Goal';
-import { useConfirm } from '../composables/useConfirm';
+import type {
+  CreateGoalInput,
+  GoalPriority,
+  SavingsGoal,
+  UpdateGoalInput,
+} from '../../core/entities/Goal';
 
 const authStore = useAuthStore();
 const goalStore = useGoalStore();
@@ -57,7 +63,9 @@ onMounted(async () => {
 
 // Compute average monthly income from historical INCOME transactions
 const averageMonthlyIncome = computed(() => {
-  const incomes = transactionStore.transactions.filter((t) => t.type === 'INCOME');
+  const incomes = transactionStore.transactions.filter(
+    (t) => t.type === 'INCOME',
+  );
   if (incomes.length === 0) return 0;
 
   // Group by year-month
@@ -150,7 +158,9 @@ async function handleConfirmTransaction(payload: {
 const activeGoals = computed(() => {
   let list = goalStore.goals.filter((g) => !g.isCompleted);
   if (selectedPriority.value !== 'ALL') {
-    list = list.filter((g) => (g.priority || 'MEDIUM') === selectedPriority.value);
+    list = list.filter(
+      (g) => (g.priority || 'MEDIUM') === selectedPriority.value,
+    );
   }
   return list.slice().sort((a, b) => {
     const weightA = PRIORITY_ORDER[a.priority || 'MEDIUM'] ?? 2;
@@ -159,14 +169,18 @@ const activeGoals = computed(() => {
       return weightA - weightB;
     }
     if (a.targetDate && b.targetDate) {
-      return new Date(a.targetDate).getTime() - new Date(b.targetDate).getTime();
+      return (
+        new Date(a.targetDate).getTime() - new Date(b.targetDate).getTime()
+      );
     }
     if (a.targetDate) return -1;
     if (b.targetDate) return 1;
     return 0;
   });
 });
-const completedGoals = computed(() => goalStore.goals.filter((g) => g.isCompleted));
+const completedGoals = computed(() =>
+  goalStore.goals.filter((g) => g.isCompleted),
+);
 </script>
 
 <template>
@@ -176,11 +190,20 @@ const completedGoals = computed(() => goalStore.goals.filter((g) => g.isComplete
   >
     <div class="space-y-6">
       <!-- Header Summary Card -->
-      <section class="rounded-2xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#162032]/95 p-6 shadow-sm">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-[#283a59]/60">
+      <section
+        class="rounded-2xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#162032]/95 p-6 shadow-sm"
+      >
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-[#283a59]/60"
+        >
           <div>
-            <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <UIcon name="i-heroicons-banknotes" class="w-5 h-5 text-[#1B3E9B] dark:text-[#4D7EA8]" />
+            <h2
+              class="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2"
+            >
+              <UIcon
+                name="i-heroicons-banknotes"
+                class="w-5 h-5 text-[#1B3E9B] dark:text-[#4D7EA8]"
+              />
               Resumen de Fondos Especiales
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -200,21 +223,47 @@ const completedGoals = computed(() => goalStore.goals.filter((g) => g.isComplete
 
         <!-- Global Progress Stats -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Ahorrado</span>
-            <div class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
-              {{ formatAmount(goalStore.totalSavedAmount, rateStore.baseCurrency) }}
+          <div
+            class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800"
+          >
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Total Ahorrado</span
+            >
+            <div
+              class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1"
+            >
+              {{
+                formatAmount(goalStore.totalSavedAmount, rateStore.baseCurrency)
+              }}
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Objetivo Global</span>
+          <div
+            class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800"
+          >
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Objetivo Global</span
+            >
             <div class="text-xl font-black text-slate-900 dark:text-white mt-1">
-              {{ formatAmount(goalStore.totalTargetAmount, rateStore.baseCurrency) }}
+              {{
+                formatAmount(
+                  goalStore.totalTargetAmount,
+                  rateStore.baseCurrency,
+                )
+              }}
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progreso Total</span>
-            <div class="text-xl font-black text-[#1B3E9B] dark:text-[#4D7EA8] mt-1">
+          <div
+            class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800"
+          >
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >Progreso Total</span
+            >
+            <div
+              class="text-xl font-black text-[#1B3E9B] dark:text-[#4D7EA8] mt-1"
+            >
               {{ goalStore.overallProgressPercentage }}%
             </div>
           </div>
@@ -234,14 +283,20 @@ const completedGoals = computed(() => goalStore.goals.filter((g) => g.isComplete
 
       <!-- Active Goals Grid -->
       <section class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <h3
+            class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"
+          >
             <UIcon name="i-heroicons-sparkles" class="w-5 h-5 text-amber-500" />
             Metas en Progreso ({{ activeGoals.length }})
           </h3>
 
           <!-- Filter by Priority -->
-          <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200/80 dark:border-slate-800 w-fit">
+          <div
+            class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0f1523] border border-slate-200/80 dark:border-slate-800 w-fit"
+          >
             <button
               v-for="tab in priorityTabs"
               :key="tab.value"
@@ -259,11 +314,21 @@ const completedGoals = computed(() => goalStore.goals.filter((g) => g.isComplete
           </div>
         </div>
 
-        <div v-if="activeGoals.length === 0" class="py-12 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-[#162032]/50 text-slate-400 dark:text-slate-500 text-sm">
-          {{ selectedPriority === 'ALL' ? 'No tienes metas de ahorro activas. ¡Crea tu primer fondo de ahorro especial!' : 'No hay metas con la prioridad seleccionada.' }}
+        <div
+          v-if="activeGoals.length === 0"
+          class="py-12 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-[#162032]/50 text-slate-400 dark:text-slate-500 text-sm"
+        >
+          {{
+            selectedPriority === 'ALL'
+              ? 'No tienes metas de ahorro activas. ¡Crea tu primer fondo de ahorro especial!'
+              : 'No hay metas con la prioridad seleccionada.'
+          }}
         </div>
 
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          v-else
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
           <GoalCard
             v-for="goal in activeGoals"
             :key="goal.id"
@@ -280,8 +345,13 @@ const completedGoals = computed(() => goalStore.goals.filter((g) => g.isComplete
 
       <!-- Completed Goals Grid -->
       <section v-if="completedGoals.length > 0" class="space-y-3 pt-4">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <UIcon name="i-heroicons-check-badge" class="w-5 h-5 text-emerald-500" />
+        <h3
+          class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"
+        >
+          <UIcon
+            name="i-heroicons-check-badge"
+            class="w-5 h-5 text-emerald-500"
+          />
           Metas Completadas ({{ completedGoals.length }})
         </h3>
 

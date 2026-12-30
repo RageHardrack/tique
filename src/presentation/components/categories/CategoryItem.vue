@@ -46,14 +46,36 @@ function handleDelete() {
             :style="{ backgroundColor: category.color || '#3b82f6' }"
           />
         </div>
-        <div v-if="category.taxDeductionType && category.taxDeductionType !== 'NONE'" class="mt-0.5">
-          <span class="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.2 rounded">
+        <div
+          v-if="
+            category.taxDeductionType && category.taxDeductionType !== 'NONE'
+          "
+          class="mt-0.5"
+        >
+          <span
+            class="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.2 rounded"
+          >
             <UIcon name="i-heroicons-scale" class="w-3 h-3" />
-            SUNAT 3 UIT ({{ category.taxDeductionType === 'RENTAL' || category.taxDeductionType === 'PROFESSIONAL_SERVICE' ? '30%' : (category.taxDeductionType === 'DOMESTIC_WORKER' ? '100%' : '15%') }})
+            SUNAT 3 UIT ({{
+              category.taxDeductionType === 'RENTAL' ||
+              category.taxDeductionType === 'PROFESSIONAL_SERVICE'
+                ? '30%'
+                : category.taxDeductionType === 'DOMESTIC_WORKER'
+                  ? '100%'
+                  : '15%'
+            }})
           </span>
         </div>
-        <div v-else-if="category.taxCategory && category.taxCategory === 'FOURTH_CATEGORY_INCOME'" class="mt-0.5">
-          <span class="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1.5 py-0.2 rounded">
+        <div
+          v-else-if="
+            category.taxCategory &&
+            category.taxCategory === 'FOURTH_CATEGORY_INCOME'
+          "
+          class="mt-0.5"
+        >
+          <span
+            class="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1.5 py-0.2 rounded"
+          >
             <UIcon name="i-heroicons-scale" class="w-3 h-3" />
             SUNAT 4ta (RxH - 8%)
           </span>

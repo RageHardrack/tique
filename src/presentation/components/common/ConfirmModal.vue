@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import { useConfirm } from '../../composables/useConfirm';
 
 const { state } = useConfirm();

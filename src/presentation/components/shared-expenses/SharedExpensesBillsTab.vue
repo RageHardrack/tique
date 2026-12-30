@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { DateFormatter } from '../../../core/services/DateFormatter';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import {
-  BILL_STATUS_LABELS,
-  SETTLEMENT_STATUS_LABELS,
-} from './labels';
 import { memberName } from './compute';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import { BILL_STATUS_LABELS, SETTLEMENT_STATUS_LABELS } from './labels';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { SharedProjectionLine } from '../../../core/services/SharedExpenseProjectionService';
 import type { SharedProjectionResult } from '../../../core/services/SharedExpenseProjectionService';
 import type {
@@ -23,7 +20,11 @@ interface Props {
   projection: SharedProjectionResult;
   currentUserId: string;
   baseCurrency: string;
-  convertFn?: (amount: number, fromCurrency: string, toCurrency: string) => number;
+  convertFn?: (
+    amount: number,
+    fromCurrency: string,
+    toCurrency: string,
+  ) => number;
 }
 
 const props = defineProps<Props>();
@@ -54,11 +55,15 @@ function format(amount: number, currency: string): string {
 
 function templateFor(bill: SharedBill): SharedBillTemplate | null {
   if (!bill.templateId) return null;
-  return props.templates.find((template) => template.id === bill.templateId) ?? null;
+  return (
+    props.templates.find((template) => template.id === bill.templateId) ?? null
+  );
 }
 
 function myShare(bill: SharedBill) {
-  return bill.shares.find((share) => share.userId === props.currentUserId) ?? null;
+  return (
+    bill.shares.find((share) => share.userId === props.currentUserId) ?? null
+  );
 }
 
 function remaining(amount: number, settled: number): number {
@@ -77,10 +82,14 @@ function periodLabel(bill: SharedBill): string {
 
 <template>
   <div class="space-y-5">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
       <div class="grid grid-cols-3 gap-2 flex-1">
         <div class="rounded-xl bg-slate-50 dark:bg-[#0f1523] p-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <p
+            class="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+          >
             Estimado
           </p>
           <p class="text-sm font-black text-slate-900 dark:text-white">
@@ -88,7 +97,9 @@ function periodLabel(bill: SharedBill): string {
           </p>
         </div>
         <div class="rounded-xl bg-slate-50 dark:bg-[#0f1523] p-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <p
+            class="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+          >
             Real
           </p>
           <p class="text-sm font-black text-slate-900 dark:text-white">
@@ -96,7 +107,9 @@ function periodLabel(bill: SharedBill): string {
           </p>
         </div>
         <div class="rounded-xl bg-slate-50 dark:bg-[#0f1523] p-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <p
+            class="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+          >
             Diferencia
           </p>
           <p class="text-sm font-black text-slate-900 dark:text-white">
@@ -219,7 +232,10 @@ function periodLabel(bill: SharedBill): string {
         </div>
 
         <div v-if="bill.status !== 'VOID'" class="flex flex-wrap gap-2">
-          <template v-for="share in bill.shares" :key="`${bill.id}-${share.id}`">
+          <template
+            v-for="share in bill.shares"
+            :key="`${bill.id}-${share.id}`"
+          >
             <button
               v-if="
                 remaining(share.amount, share.amountSettled) > 0 &&

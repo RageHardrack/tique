@@ -2,9 +2,9 @@
 import { computed, reactive, ref } from 'vue';
 
 import CategoryItem from './CategoryItem.vue';
+import { useTaxStore } from '../../store/tax.store';
 import type { Category, CategoryType } from '../../../core/entities/Category';
 import type { TaxCategory, TaxDeductionType } from '../../../core/entities/Tax';
-import { useTaxStore } from '../../store/tax.store';
 
 interface Props {
   categories: Category[];
@@ -67,13 +67,19 @@ const taxDeductionOptions = [
   { label: 'Restaurante / Bar (15% deducible)', value: 'RESTAURANT_BAR' },
   { label: 'Hotel / Hospedaje (15% deducible)', value: 'HOTEL' },
   { label: 'Alquiler de Inmueble (30% deducible)', value: 'RENTAL' },
-  { label: 'Servicio Profesional 4ta (30% deducible)', value: 'PROFESSIONAL_SERVICE' },
+  {
+    label: 'Servicio Profesional 4ta (30% deducible)',
+    value: 'PROFESSIONAL_SERVICE',
+  },
   { label: 'Trabajadora del Hogar (100% deducible)', value: 'DOMESTIC_WORKER' },
 ];
 
 const taxCategoryOptions = [
   { label: 'Sin régimen especial', value: 'NONE' },
-  { label: '4ta Cat (Honorarios - 8% retención)', value: 'FOURTH_CATEGORY_INCOME' },
+  {
+    label: '4ta Cat (Honorarios - 8% retención)',
+    value: 'FOURTH_CATEGORY_INCOME',
+  },
   { label: '5ta Cat (Planilla)', value: 'FIFTH_CATEGORY_INCOME' },
 ];
 
@@ -153,7 +159,11 @@ function handleDelete(id: string) {
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Administrar Categorías" :dismissible="false">
+  <UModal
+    v-model:open="open"
+    title="Administrar Categorías"
+    :dismissible="false"
+  >
     <template #body>
       <div class="space-y-4">
         <!-- Header Actions & Tabs -->
@@ -295,7 +305,9 @@ function handleDelete(id: string) {
             class="p-2.5 rounded-lg border border-slate-700 bg-slate-900/80 space-y-2"
           >
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-sky-400 flex items-center gap-1">
+              <span
+                class="text-[11px] font-bold text-sky-400 flex items-center gap-1"
+              >
                 <UIcon name="i-heroicons-scale" class="w-3.5 h-3.5" />
                 Regla SUNAT por Defecto
               </span>

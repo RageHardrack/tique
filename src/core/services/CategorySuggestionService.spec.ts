@@ -1,15 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { CategorySuggestionService } from './CategorySuggestionService';
-import { BudgetAlertService } from './BudgetAlertService';
-import type { Category } from '../entities/Category';
-import type { Transaction } from '../entities/Transaction';
+
 import type { Budget } from '../entities/Budget';
+import type { Category } from '../entities/Category';
+import { BudgetAlertService } from './BudgetAlertService';
+import type { Transaction } from '../entities/Transaction';
+import { CategorySuggestionService } from './CategorySuggestionService';
 
 describe('CategorySuggestionService & BudgetAlertService', () => {
   const dummyCategories: Category[] = [
-    { id: 'cat-food', userId: 'u1', name: 'Alimentación', icon: 'i-food', color: '#10B981', type: 'EXPENSE', createdAt: '', updatedAt: '' },
-    { id: 'cat-transport', userId: 'u1', name: 'Transporte', icon: 'i-car', color: '#3B82F6', type: 'EXPENSE', createdAt: '', updatedAt: '' },
-    { id: 'cat-stream', userId: 'u1', name: 'Entretenimiento', icon: 'i-film', color: '#8B5CF6', type: 'EXPENSE', createdAt: '', updatedAt: '' },
+    {
+      id: 'cat-food',
+      userId: 'u1',
+      name: 'Alimentación',
+      icon: 'i-food',
+      color: '#10B981',
+      type: 'EXPENSE',
+      createdAt: '',
+      updatedAt: '',
+    },
+    {
+      id: 'cat-transport',
+      userId: 'u1',
+      name: 'Transporte',
+      icon: 'i-car',
+      color: '#3B82F6',
+      type: 'EXPENSE',
+      createdAt: '',
+      updatedAt: '',
+    },
+    {
+      id: 'cat-stream',
+      userId: 'u1',
+      name: 'Entretenimiento',
+      icon: 'i-film',
+      color: '#8B5CF6',
+      type: 'EXPENSE',
+      createdAt: '',
+      updatedAt: '',
+    },
   ];
 
   const dummyTransactions: Transaction[] = [
@@ -66,7 +94,17 @@ describe('CategorySuggestionService & BudgetAlertService', () => {
 
     // Current spend is 50. Adding 35 reaches 85% (Warning)
     const existingTxs: Transaction[] = [
-      { id: 't1', userId: 'u1', accountId: 'a1', categoryId: 'cat-food', amount: 50, type: 'EXPENSE', date: '2026-09-01', createdAt: '', updatedAt: '' },
+      {
+        id: 't1',
+        userId: 'u1',
+        accountId: 'a1',
+        categoryId: 'cat-food',
+        amount: 50,
+        type: 'EXPENSE',
+        date: '2026-09-01',
+        createdAt: '',
+        updatedAt: '',
+      },
     ];
 
     const warningStatus = BudgetAlertService.checkBudgetThreshold({

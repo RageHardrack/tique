@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { useGoalStore } from './goals';
 import { ApiClient } from '../../infrastructure/api/api-client';
 
@@ -30,7 +32,13 @@ describe('useGoalStore - Sinking Funds & Savings Goals', () => {
     const store = useGoalStore();
     vi.spyOn(ApiClient, 'get').mockResolvedValueOnce([
       mockGoal,
-      { ...mockGoal, id: 'goal-2', targetAmount: 5000, currentAmount: 5000, isCompleted: true },
+      {
+        ...mockGoal,
+        id: 'goal-2',
+        targetAmount: 5000,
+        currentAmount: 5000,
+        isCompleted: true,
+      },
     ]);
 
     await store.fetchGoals();
