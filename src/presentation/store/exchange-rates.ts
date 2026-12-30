@@ -2,13 +2,13 @@ import { ref, watch } from 'vue';
 
 import { defineStore } from 'pinia';
 
+import { ApiClient } from '../../infrastructure/api/api-client';
 import type { SupportedCurrency } from '../../core/entities/Account';
 import {
   CurrencyConverter,
   DEFAULT_EXCHANGE_RATES,
   type ExchangeRates,
 } from '../../core/services/CurrencyConverter';
-import { ApiClient } from '../../infrastructure/api/api-client';
 
 /** Shown when Guilliman rejects a manual sync with 403 (AUTH-13). */
 export const SYNC_FORBIDDEN_MESSAGE =
@@ -149,7 +149,10 @@ export const useExchangeRateStore = defineStore('exchangeRates', () => {
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(rates.value));
-        localStorage.setItem(STORAGE_KEY_SOURCES, JSON.stringify(sources.value));
+        localStorage.setItem(
+          STORAGE_KEY_SOURCES,
+          JSON.stringify(sources.value),
+        );
       }
     } catch {
       // Ignore error
@@ -197,7 +200,10 @@ export const useExchangeRateStore = defineStore('exchangeRates', () => {
         lastFetchedOn.value = currentUtcDay();
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(rates.value));
-          localStorage.setItem(STORAGE_KEY_SOURCES, JSON.stringify(sources.value));
+          localStorage.setItem(
+            STORAGE_KEY_SOURCES,
+            JSON.stringify(sources.value),
+          );
           localStorage.setItem(STORAGE_KEY_FETCHED_ON, lastFetchedOn.value);
           if (lastUpdated.value) {
             localStorage.setItem(STORAGE_KEY_UPDATED, lastUpdated.value);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CurrencyConverter } from './CurrencyConverter';
 import { CurrencyFormatter } from './CurrencyFormatter';
+import type { SupportedCurrency } from '../entities/Account';
 import { SharedBalanceService } from './SharedBalanceService';
 import type {
   Household,
@@ -10,7 +11,6 @@ import type {
   SharedBillShare,
   Settlement,
 } from '../entities/SharedExpense';
-import type { SupportedCurrency } from '../entities/Account';
 
 const household: Household = {
   id: 'h-1',
@@ -25,9 +25,7 @@ const members: HouseholdMember[] = [
   { id: 'u2', name: 'Mamá', email: 'mama@example.com', role: 'MEMBER' },
 ];
 
-function share(
-  overrides: Partial<SharedBillShare> = {},
-): SharedBillShare {
+function share(overrides: Partial<SharedBillShare> = {}): SharedBillShare {
   return {
     id: 'sh-u2',
     billId: 'b-1',

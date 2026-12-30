@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import AppLayout from '../layouts/AppLayout.vue';
-import ProfileIdentityCard from '../components/profile/ProfileIdentityCard.vue';
-import TimezoneSelector from '../components/profile/TimezoneSelector.vue';
 import { useAuthStore } from '../store/auth';
+import AppLayout from '../layouts/AppLayout.vue';
 import { TimezoneService } from '../../core/services/TimezoneService';
+import TimezoneSelector from '../components/profile/TimezoneSelector.vue';
+import ProfileIdentityCard from '../components/profile/ProfileIdentityCard.vue';
 
 const authStore = useAuthStore();
 
@@ -135,7 +135,8 @@ async function saveTimezone() {
             v-if="!deviceTimezone"
             class="text-[11px] text-slate-500 dark:text-slate-400"
           >
-            Tu navegador no informa una zona horaria válida, elígela en la lista.
+            Tu navegador no informa una zona horaria válida, elígela en la
+            lista.
           </p>
         </div>
 

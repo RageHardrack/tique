@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import AppLayout from '../layouts/AppLayout.vue';
-import LoanCard from '../components/loans/LoanCard.vue';
-import CreateLoanModal from '../components/loans/CreateLoanModal.vue';
-import AddLoanPaymentModal from '../components/loans/AddLoanPaymentModal.vue';
-import { useLoanStore } from '../store/loan.store';
+
 import { useAuthStore } from '../store/auth';
+import AppLayout from '../layouts/AppLayout.vue';
+import { useLoanStore } from '../store/loan.store';
 import { useAccountStore } from '../store/accounts';
-import { useExchangeRateStore } from '../store/exchange-rates';
-import { useTransactionStore } from '../store/transactions';
-import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
-import type { Loan, LoanType } from '../../core/entities/Loan';
 import { useConfirm } from '../composables/useConfirm';
+import LoanCard from '../components/loans/LoanCard.vue';
+import { useTransactionStore } from '../store/transactions';
+import type { Loan, LoanType } from '../../core/entities/Loan';
+import { useExchangeRateStore } from '../store/exchange-rates';
+import CreateLoanModal from '../components/loans/CreateLoanModal.vue';
+import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
+import AddLoanPaymentModal from '../components/loans/AddLoanPaymentModal.vue';
 
 const authStore = useAuthStore();
 const loanStore = useLoanStore();
@@ -38,7 +39,10 @@ const pendingLentConverted = computed(() => {
   return loanStore.lentLoans
     .filter((l) => l.status !== 'PAID' && l.status !== 'CANCELLED')
     .reduce((sum, l) => {
-      return sum + rateStore.convert(Number(l.remainingAmount) || 0, l.currency || 'USD');
+      return (
+        sum +
+        rateStore.convert(Number(l.remainingAmount) || 0, l.currency || 'USD')
+      );
     }, 0);
 });
 
@@ -46,7 +50,10 @@ const pendingBorrowedConverted = computed(() => {
   return loanStore.borrowedLoans
     .filter((l) => l.status !== 'PAID' && l.status !== 'CANCELLED')
     .reduce((sum, l) => {
-      return sum + rateStore.convert(Number(l.remainingAmount) || 0, l.currency || 'USD');
+      return (
+        sum +
+        rateStore.convert(Number(l.remainingAmount) || 0, l.currency || 'USD')
+      );
     }, 0);
 });
 
@@ -55,18 +62,27 @@ const formattedPendingLent = computed(() =>
 );
 
 const formattedPendingBorrowed = computed(() =>
-  CurrencyFormatter.format(pendingBorrowedConverted.value, rateStore.baseCurrency),
+  CurrencyFormatter.format(
+    pendingBorrowedConverted.value,
+    rateStore.baseCurrency,
+  ),
 );
 
 const filteredLoans = computed(() => {
   if (activeFilter.value === 'LENT') {
-    return loanStore.loans.filter((l) => l.type === 'LENT' && l.status !== 'PAID');
+    return loanStore.loans.filter(
+      (l) => l.type === 'LENT' && l.status !== 'PAID',
+    );
   }
   if (activeFilter.value === 'BORROWED') {
-    return loanStore.loans.filter((l) => l.type === 'BORROWED' && l.status !== 'PAID');
+    return loanStore.loans.filter(
+      (l) => l.type === 'BORROWED' && l.status !== 'PAID',
+    );
   }
   if (activeFilter.value === 'PAID') {
-    return loanStore.loans.filter((l) => l.status === 'PAID' || l.remainingAmount <= 0.01);
+    return loanStore.loans.filter(
+      (l) => l.status === 'PAID' || l.remainingAmount <= 0.01,
+    );
   }
   return loanStore.loans;
 });
@@ -163,23 +179,33 @@ async function handlePaymentAdded(
         >
           <div class="space-y-1.5 w-full">
             <div class="flex items-center gap-2">
-              <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <span
+                class="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              >
                 <span class="i-heroicons-arrow-up-right text-lg" />
               </span>
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
+              >
                 Por Cobrar (Presté)
               </span>
             </div>
-            <div class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight pt-1">
+            <div
+              class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight pt-1"
+            >
               {{ formattedPendingLent }}
             </div>
             <!-- Multi-currency breakdown if multiple currencies exist -->
             <div
-              v-if="Object.keys(loanStore.pendingLentBalancesByCurrency).length > 1"
+              v-if="
+                Object.keys(loanStore.pendingLentBalancesByCurrency).length > 1
+              "
               class="flex items-center gap-1.5 flex-wrap pt-1"
             >
               <UBadge
-                v-for="(amount, curr) in loanStore.pendingLentBalancesByCurrency"
+                v-for="(
+                  amount, curr
+                ) in loanStore.pendingLentBalancesByCurrency"
                 :key="curr"
                 color="neutral"
                 variant="subtle"
@@ -201,23 +227,34 @@ async function handlePaymentAdded(
         >
           <div class="space-y-1.5 w-full">
             <div class="flex items-center gap-2">
-              <span class="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <span
+                class="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400"
+              >
                 <span class="i-heroicons-arrow-down-left text-lg" />
               </span>
-              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400"
+              >
                 Por Pagar (Me prestaron)
               </span>
             </div>
-            <div class="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400 tracking-tight pt-1">
+            <div
+              class="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400 tracking-tight pt-1"
+            >
               {{ formattedPendingBorrowed }}
             </div>
             <!-- Multi-currency breakdown if multiple currencies exist -->
             <div
-              v-if="Object.keys(loanStore.pendingBorrowedBalancesByCurrency).length > 1"
+              v-if="
+                Object.keys(loanStore.pendingBorrowedBalancesByCurrency)
+                  .length > 1
+              "
               class="flex items-center gap-1.5 flex-wrap pt-1"
             >
               <UBadge
-                v-for="(amount, curr) in loanStore.pendingBorrowedBalancesByCurrency"
+                v-for="(
+                  amount, curr
+                ) in loanStore.pendingBorrowedBalancesByCurrency"
                 :key="curr"
                 color="neutral"
                 variant="subtle"
@@ -235,7 +272,9 @@ async function handlePaymentAdded(
       </div>
 
       <!-- Action & Filter Bar -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div
+        class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4"
+      >
         <!-- Filter Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
@@ -303,7 +342,10 @@ async function handlePaymentAdded(
       </div>
 
       <!-- Loans Grid -->
-      <div v-if="loanStore.isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div
+        v-if="loanStore.isLoading"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
         <div
           v-for="n in 3"
           :key="n"
@@ -330,14 +372,17 @@ async function handlePaymentAdded(
         v-else
         class="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center space-y-3 bg-white/50 dark:bg-[#0f1523]/50"
       >
-        <div class="inline-flex p-4 rounded-2xl bg-slate-100 dark:bg-[#162032] text-slate-400">
+        <div
+          class="inline-flex p-4 rounded-2xl bg-slate-100 dark:bg-[#162032] text-slate-400"
+        >
           <span class="i-heroicons-banknotes text-3xl" />
         </div>
         <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">
           No tienes préstamos ni deudas registradas
         </h3>
         <p class="text-xs text-slate-500 max-w-sm mx-auto">
-          Lleva el control de a quién le prestaste dinero o qué deudas tienes pendientes de pagar.
+          Lleva el control de a quién le prestaste dinero o qué deudas tienes
+          pendientes de pagar.
         </p>
         <div class="pt-2">
           <UButton

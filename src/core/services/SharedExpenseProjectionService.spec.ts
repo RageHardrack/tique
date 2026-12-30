@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { CurrencyConverter } from './CurrencyConverter';
-import { SharedExpenseProjectionService } from './SharedExpenseProjectionService';
-import type {
-  SharedBill,
-  SharedBillTemplate,
-} from '../entities/SharedExpense';
 import type { SupportedCurrency } from '../entities/Account';
+import type { SharedBill, SharedBillTemplate } from '../entities/SharedExpense';
+import { SharedExpenseProjectionService } from './SharedExpenseProjectionService';
 
 function template(
   overrides: Partial<SharedBillTemplate> = {},

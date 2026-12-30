@@ -1,11 +1,11 @@
+import { SharedBalanceService } from '../../../core/services/SharedBalanceService';
+import type { CounterpartyBalance } from '../../../core/services/SharedBalanceService';
 import type {
   HouseholdMember,
   SharedBillTemplate,
   SplitFormState,
   SplitMethod,
 } from '../../../core/entities/SharedExpense';
-import { SharedBalanceService } from '../../../core/services/SharedBalanceService';
-import type { CounterpartyBalance } from '../../../core/services/SharedBalanceService';
 
 export type ConvertFn = (
   amount: number,

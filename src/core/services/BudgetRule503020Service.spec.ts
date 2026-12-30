@@ -593,7 +593,6 @@ describe('BudgetRule503020Service (50/30/20 Monthly Budgeting Engine)', () => {
   });
 });
 
-
 describe('BudgetRule503020Service — REIMBURSEMENT netting (D2, AC47)', () => {
   const categories: Category[] = [
     {

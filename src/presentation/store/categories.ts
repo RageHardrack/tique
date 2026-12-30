@@ -3,8 +3,12 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 
 import { ApiClient } from '../../infrastructure/api/api-client';
-import type { BudgetGroup, Category, CategoryType } from '../../core/entities/Category';
 import type { TaxCategory, TaxDeductionType } from '../../core/entities/Tax';
+import type {
+  BudgetGroup,
+  Category,
+  CategoryType,
+} from '../../core/entities/Category';
 
 export interface CreateCategoryInput {
   userId: string;

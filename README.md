@@ -48,8 +48,12 @@ bun run build      # vue-tsc typecheck + production build
 bun run test       # Vitest unit suites
 bun run test:e2e   # Playwright (needs a running backend and a seeded user)
 bun run test:e2e:ui
-bun run format     # Prettier over src/
+bun run format       # bun fmt over src/ (reads .prettierrc)
+bun run format:check # bun fmt --check over src/, the CI gate
 ```
+
+`bun fmt` is the source of truth for formatting; the editor's Prettier extension may print four Vue
+files slightly differently, and the unplugin-generated `*.d.ts` files are never formatted.
 
 ---
 
@@ -197,7 +201,7 @@ imprevistos`, or `Déficit del mes` when negative) equals expected income minus 
 | Local ports     | [Portless](https://portless.org/) (`PORTLESS_PORT=1355 PORTLESS_HTTPS=0 portless run ...`)                                        |
 | Unit tests      | [Vitest](https://vitest.dev/) + jsdom + Vue Test Utils — 65 spec files                                                            |
 | E2E tests       | [Playwright](https://playwright.dev/) — 17 specs with an authentication fixture, run on Desktop Chrome and Pixel 7; not run in CI |
-| Formatting      | Prettier with the workspace import order (no ESLint)                                                                              |
+| Formatting      | `bun fmt` (Bun 1.5) with the workspace import order, configured in `.prettierrc` (no ESLint) |
 
 Architecture, in short: the financial logic lives in pure TypeScript classes under `core/services`,
 never inside components. Views and components render and dispatch; Pinia stores connect the UI to
@@ -233,7 +237,7 @@ Tique follows GitFlow with two long-lived branches:
 The image is published to GHCR (`ghcr.io/ragehardrack/tique`) by the deploy workflow on every push
 to `main`; local builds are never deployed, the VPS pulls the pre-built image.
 
-- **Dockerfile**: build with `oven/bun:1.4-alpine` (the `VITE_API_BASE_URL` build ARG) and served by
+- **Dockerfile**: build with `oven/bun:1.5-alpine` (the `VITE_API_BASE_URL` build ARG) and served by
   `nginxinc/nginx-unprivileged` (`1.30-alpine`, digest-pinned) running as uid/gid `101:101` on port
   `8080`, with the SPA fallback and security headers in `nginx.conf` (see `docs/container.md`).
 - **Compose**: the service is still named `financiapp` (the container is `lascar-financiapp`), the
@@ -247,9 +251,9 @@ It is reached through nginx-proxy via `VIRTUAL_HOST=${FINANCIAPP_DOMINIO}` and r
 Watchtower when a new image lands. See `docs/projects/infra.md` in the workspace for the full
 topology.
 
-- **CI** (`.github/workflows/ci.yml`): on push and PR to `main` or `dev`, installs with Bun 1.4 and
-  runs the dependency audit gate, the unit suite and the build; a second job scans the repository
-  history for secrets. See [CI/CD and supply chain](#cicd-and-supply-chain).
+- **CI** (`.github/workflows/ci.yml`): on push and PR to `main` or `dev`, installs with Bun 1.5 and
+  runs the format check, the dependency audit gate, the unit suite and the build; a second job scans
+  the repository history for secrets. See [CI/CD and supply chain](#cicd-and-supply-chain).
 
 ### Security headers and CSP
 
@@ -304,7 +308,7 @@ loop. `ApiClient` treats `204 No Content` as an empty successful response for th
 
 | Workflow            | Trigger                              | What it does                                                                                            |
 | :------------------ | :----------------------------------- | :------------------------------------------------------------------------------------------------------ |
-| `ci.yml`            | push to `dev`, PR to `main` / `dev`  | `bun audit --audit-level=critical`, `bun run test`, `bun run build`, and a gitleaks secret scan         |
+| `ci.yml`            | push to `dev`, PR to `main` / `dev`  | `bun run format:check`, `bun audit --audit-level=critical`, `bun run test`, `bun run build`, and a gitleaks secret scan |
 | `release-check.yml` | PR to `main`                         | release gate: source branch `dev`/`hotfix/*`, new CHANGELOG version, non-empty `## Resumen (ES)`        |
 | `release.yml`       | push to `main`                       | tests, image push to GHCR, provenance/SBOM, build provenance attestation, GitHub Release               |
 

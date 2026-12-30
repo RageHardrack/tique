@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FinancialCalendarService } from './FinancialCalendarService';
-import type { Subscription } from '../entities/Subscription';
+
 import type { Loan } from '../entities/Loan';
 import type { Account } from '../entities/Account';
+import type { Subscription } from '../entities/Subscription';
+import { FinancialCalendarService } from './FinancialCalendarService';
 
 describe('FinancialCalendarService', () => {
   const dummySubscriptions: Subscription[] = [
@@ -70,7 +71,9 @@ describe('FinancialCalendarService', () => {
 
     // Day 10: Credit card cutoff
     const day10 = data.days.find((d) => d.dayNumber === 10);
-    expect(day10?.events.some((e) => e.type === 'CREDIT_CARD_CUTOFF')).toBe(true);
+    expect(day10?.events.some((e) => e.type === 'CREDIT_CARD_CUTOFF')).toBe(
+      true,
+    );
 
     // Day 15: Netflix subscription
     const day15 = data.days.find((d) => d.dayNumber === 15);
@@ -83,7 +86,9 @@ describe('FinancialCalendarService', () => {
 
     // Day 25: Credit card payment
     const day25 = data.days.find((d) => d.dayNumber === 25);
-    expect(day25?.events.some((e) => e.type === 'CREDIT_CARD_PAYMENT')).toBe(true);
+    expect(day25?.events.some((e) => e.type === 'CREDIT_CARD_PAYMENT')).toBe(
+      true,
+    );
 
     expect(data.totalProjectedExpenses).toBe(15.99 + 45.0 + 120.0);
   });
@@ -178,9 +183,9 @@ describe('FinancialCalendarService', () => {
     it('keeps October 31 as today for a Lima user, where November has not started', () => {
       const data = octoberFor('America/Lima');
 
-      expect(data.days.filter((day) => day.isToday).map((day) => day.date)).toEqual([
-        '2026-10-31',
-      ]);
+      expect(
+        data.days.filter((day) => day.isToday).map((day) => day.date),
+      ).toEqual(['2026-10-31']);
       expect(
         data.days.find((day) => day.date === '2026-10-31')?.events[0].status,
       ).toBe('PENDING');

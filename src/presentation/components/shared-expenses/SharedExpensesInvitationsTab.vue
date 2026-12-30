@@ -42,7 +42,9 @@ function handleInvite() {
         class="flex flex-col sm:flex-row gap-2"
         @submit.prevent="handleInvite"
       >
-        <label class="flex-1 space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <label
+          class="flex-1 space-y-1 text-xs font-semibold text-slate-600 dark:text-slate-300"
+        >
           <span>Correo electrónico</span>
           <input
             v-model="email"

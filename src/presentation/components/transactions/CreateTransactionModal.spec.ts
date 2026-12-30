@@ -1,16 +1,15 @@
 import { createPinia, setActivePinia } from 'pinia';
 
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { mount } from '@vue/test-utils';
-
+import { useBudgetStore } from '../../store/budgets';
+import type { Account } from '../../../core/entities/Account';
+import { useTransactionStore } from '../../store/transactions';
+import { useExchangeRateStore } from '../../store/exchange-rates';
 import CreateTransactionModal, {
   USER_TRANSACTION_TYPE_OPTIONS,
 } from './CreateTransactionModal.vue';
-import type { Account } from '../../../core/entities/Account';
-import { useBudgetStore } from '../../store/budgets';
-import { useTransactionStore } from '../../store/transactions';
-import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const vesAccount: Account = {
   id: 'acc-ves',
@@ -166,16 +165,12 @@ describe('CreateTransactionModal — automatic daily VES rate', () => {
   });
 
   it('keeps REIMBURSEMENT out of the user create picker', () => {
-    expect(USER_TRANSACTION_TYPE_OPTIONS.map((option) => option.value)).toEqual([
-      'EXPENSE',
-      'INCOME',
-      'TRANSFER',
-    ]);
-    expect(USER_TRANSACTION_TYPE_OPTIONS.map((option) => option.label)).toEqual([
-      'Gasto',
-      'Ingreso',
-      'Transferencia',
-    ]);
+    expect(USER_TRANSACTION_TYPE_OPTIONS.map((option) => option.value)).toEqual(
+      ['EXPENSE', 'INCOME', 'TRANSFER'],
+    );
+    expect(USER_TRANSACTION_TYPE_OPTIONS.map((option) => option.label)).toEqual(
+      ['Gasto', 'Ingreso', 'Transferencia'],
+    );
 
     const wrapper = mountModal([vesAccount]);
     const vm = wrapper.vm as unknown as { form: { type: string } };

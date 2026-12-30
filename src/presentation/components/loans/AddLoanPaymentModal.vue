@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
+
 import type { Loan } from '../../../core/entities/Loan';
 import type { Account } from '../../../core/entities/Account';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
@@ -46,7 +47,9 @@ const accountOptions = computed(() =>
   })),
 );
 
-const remainingBefore = computed(() => (props.loan ? Number(props.loan.remainingAmount) : 0));
+const remainingBefore = computed(() =>
+  props.loan ? Number(props.loan.remainingAmount) : 0,
+);
 const remainingAfter = computed(() => {
   const left = remainingBefore.value - (Number(form.amount) || 0);
   return Math.max(0, Math.round(left * 100) / 100);
@@ -66,7 +69,10 @@ watch(
         (a) => a.currency === props.loan?.currency,
       );
       form.accountId =
-        matchAcc?.id || (props.accounts && props.accounts.length > 0 ? props.accounts[0].id : '');
+        matchAcc?.id ||
+        (props.accounts && props.accounts.length > 0
+          ? props.accounts[0].id
+          : '');
       form.notes = '';
       errorMessage.value = null;
     }
@@ -89,7 +95,8 @@ function handleSubmit() {
     return;
   }
   if (!form.accountId) {
-    errorMessage.value = 'Debes seleccionar una cuenta bancaria o billetera para procesar el abono.';
+    errorMessage.value =
+      'Debes seleccionar una cuenta bancaria o billetera para procesar el abono.';
     return;
   }
 
@@ -129,9 +136,16 @@ function handleSubmit() {
 
         <!-- Comparative Cards (Saldo actual vs Saldo tras abono) -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saldo Pendiente</span>
-            <div class="text-base font-bold text-slate-700 dark:text-slate-300 mt-0.5">
+          <div
+            class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-slate-800"
+          >
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+              >Saldo Pendiente</span
+            >
+            <div
+              class="text-base font-bold text-slate-700 dark:text-slate-300 mt-0.5"
+            >
               {{ format(remainingBefore, loan?.currency) }}
             </div>
           </div>
@@ -144,7 +158,10 @@ function handleSubmit() {
                 : 'bg-blue-50/50 dark:bg-blue-950/20 border-blue-500/30',
             ]"
           >
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nuevo Saldo Restante</span>
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+              >Nuevo Saldo Restante</span
+            >
             <div
               class="text-base font-black mt-0.5"
               :class="[
@@ -160,8 +177,11 @@ function handleSubmit() {
 
         <!-- Monto del Abono -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
-            Monto a Abonar ({{ loan?.currency }}) <span class="text-rose-500">*</span>
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
+            Monto a Abonar ({{ loan?.currency }})
+            <span class="text-rose-500">*</span>
           </label>
           <UInput
             v-model.number="form.amount"
@@ -174,20 +194,25 @@ function handleSubmit() {
 
         <!-- Fecha del Abono -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             Fecha del Abono
           </label>
-          <UInput
-            v-model="form.date"
-            type="date"
-            class="w-full"
-          />
+          <UInput v-model="form.date" type="date" class="w-full" />
         </div>
 
         <!-- Cuenta Bancaria para Conciliar (Requerida) -->
         <div v-if="accounts && accounts.length > 0" class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
-            {{ loan?.type === 'LENT' ? 'Cuenta de Depósito' : 'Cuenta de Pago / Débito' }} <span class="text-red-400">*</span>
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
+            {{
+              loan?.type === 'LENT'
+                ? 'Cuenta de Depósito'
+                : 'Cuenta de Pago / Débito'
+            }}
+            <span class="text-red-400">*</span>
           </label>
           <USelect
             v-model="form.accountId"
@@ -198,13 +223,19 @@ function handleSubmit() {
             required
           />
           <p class="text-[11px] text-slate-400">
-            {{ loan?.type === 'LENT' ? 'Sumará el abono al saldo de tu cuenta.' : 'Descontará el abono del saldo de tu cuenta.' }}
+            {{
+              loan?.type === 'LENT'
+                ? 'Sumará el abono al saldo de tu cuenta.'
+                : 'Descontará el abono del saldo de tu cuenta.'
+            }}
           </p>
         </div>
 
         <!-- Notas / Referencia -->
         <div class="space-y-1">
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <label
+            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
             Notas o Referencia de Pago (Opcional)
           </label>
           <UInput

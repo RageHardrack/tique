@@ -111,9 +111,9 @@ describe('DateRangeService - Time Window Calculations', () => {
         'America/Lima',
       ),
     ).toBe('2026-08-04');
-    expect(DateRangeService.toInputDateString('2026-08-05', 'America/Lima')).toBe(
-      '2026-08-05',
-    );
+    expect(
+      DateRangeService.toInputDateString('2026-08-05', 'America/Lima'),
+    ).toBe('2026-08-05');
   });
 
   describe('ranges in the session user zone (S1)', () => {
@@ -204,7 +204,11 @@ describe('DateRangeService - Time Window Calculations', () => {
     it('keeps the boundary instant in the October range for a Lima user', () => {
       const october = rangeFor('America/Lima');
       expect(
-        DateRangeService.containsDate(october, BOUNDARY_INSTANT, 'America/Lima'),
+        DateRangeService.containsDate(
+          october,
+          BOUNDARY_INSTANT,
+          'America/Lima',
+        ),
       ).toBe(true);
       expect(
         DateRangeService.containsDate(
@@ -232,7 +236,11 @@ describe('DateRangeService - Time Window Calculations', () => {
     it('moves the boundary instant to November for a Caracas user', () => {
       const october = rangeFor('America/Caracas');
       expect(
-        DateRangeService.containsDate(october, BOUNDARY_INSTANT, 'America/Caracas'),
+        DateRangeService.containsDate(
+          october,
+          BOUNDARY_INSTANT,
+          'America/Caracas',
+        ),
       ).toBe(false);
       expect(
         DateRangeService.containsDate(
@@ -247,14 +255,22 @@ describe('DateRangeService - Time Window Calculations', () => {
       for (const zone of ['America/Lima', 'America/Caracas', 'UTC'] as const) {
         const october = rangeFor(zone);
         expect(
-          DateRangeService.containsDate(october, '2026-10-15T12:00:00.000Z', zone),
+          DateRangeService.containsDate(
+            october,
+            '2026-10-15T12:00:00.000Z',
+            zone,
+          ),
         ).toBe(true);
         expect(
-          DateRangeService.containsDate(october, '2026-11-01T12:00:00.000Z', zone),
+          DateRangeService.containsDate(
+            october,
+            '2026-11-01T12:00:00.000Z',
+            zone,
+          ),
         ).toBe(false);
-        expect(
-          DateRangeService.containsDate(october, '2026-10-15', zone),
-        ).toBe(true);
+        expect(DateRangeService.containsDate(october, '2026-10-15', zone)).toBe(
+          true,
+        );
       }
     });
 
@@ -269,7 +285,11 @@ describe('DateRangeService - Time Window Calculations', () => {
         ),
       ).toBe(false);
       expect(
-        DateRangeService.containsDate(october, '2026-10-15T00:00:00.000Z', 'UTC'),
+        DateRangeService.containsDate(
+          october,
+          '2026-10-15T00:00:00.000Z',
+          'UTC',
+        ),
       ).toBe(true);
     });
 

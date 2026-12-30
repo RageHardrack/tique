@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { useAuthStore } from '../../store/auth';
 import type { Category } from '../../../core/entities/Category';
+import { useExchangeRateStore } from '../../store/exchange-rates';
 import CreateSubscriptionModal from './CreateSubscriptionModal.vue';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import { ReminderService } from '../../../core/services/ReminderService';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   Account,
   SupportedCurrency,
@@ -15,8 +17,6 @@ import type {
   Subscription,
   SubscriptionDisplayItem,
 } from '../../../core/entities/Subscription';
-import { useAuthStore } from '../../store/auth';
-import { useExchangeRateStore } from '../../store/exchange-rates';
 
 interface Props {
   subscriptions: Subscription[];

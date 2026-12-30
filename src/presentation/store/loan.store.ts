@@ -1,5 +1,8 @@
-import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
+
+import { defineStore } from 'pinia';
+
+import { useAuthStore } from './auth';
 import type { Loan } from '../../core/entities/Loan';
 import {
   LoanApiClient,
@@ -7,15 +10,18 @@ import {
   type CreateLoanPaymentPayload,
   type UpdateLoanPayload,
 } from '../../infrastructure/api/LoanApiClient';
-import { useAuthStore } from './auth';
 
 export const useLoanStore = defineStore('loans', () => {
   const loans = ref<Loan[]>([]);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
-  const lentLoans = computed(() => loans.value.filter((l) => l.type === 'LENT'));
-  const borrowedLoans = computed(() => loans.value.filter((l) => l.type === 'BORROWED'));
+  const lentLoans = computed(() =>
+    loans.value.filter((l) => l.type === 'LENT'),
+  );
+  const borrowedLoans = computed(() =>
+    loans.value.filter((l) => l.type === 'BORROWED'),
+  );
 
   const pendingLentBalancesByCurrency = computed(() => {
     const map: Record<string, number> = {};
@@ -56,7 +62,10 @@ export const useLoanStore = defineStore('loans', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      loans.value = await LoanApiClient.getLoansByUser(userId, authStore.accessToken);
+      loans.value = await LoanApiClient.getLoansByUser(
+        userId,
+        authStore.accessToken,
+      );
     } catch (err: any) {
       error.value = err.message || 'Error al cargar préstamos';
     } finally {
@@ -69,7 +78,10 @@ export const useLoanStore = defineStore('loans', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const created = await LoanApiClient.createLoan(payload, authStore.accessToken);
+      const created = await LoanApiClient.createLoan(
+        payload,
+        authStore.accessToken,
+      );
       loans.value.unshift(created);
       return created;
     } catch (err: any) {
@@ -85,7 +97,11 @@ export const useLoanStore = defineStore('loans', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const updated = await LoanApiClient.updateLoan(id, payload, authStore.accessToken);
+      const updated = await LoanApiClient.updateLoan(
+        id,
+        payload,
+        authStore.accessToken,
+      );
       const index = loans.value.findIndex((l) => l.id === id);
       if (index !== -1) {
         loans.value[index] = updated;
@@ -119,7 +135,11 @@ export const useLoanStore = defineStore('loans', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const { loan: updatedLoan } = await LoanApiClient.addPayment(loanId, payload, authStore.accessToken);
+      const { loan: updatedLoan } = await LoanApiClient.addPayment(
+        loanId,
+        payload,
+        authStore.accessToken,
+      );
       const index = loans.value.findIndex((l) => l.id === loanId);
       if (index !== -1) {
         loans.value[index] = updatedLoan;
@@ -138,7 +158,10 @@ export const useLoanStore = defineStore('loans', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const updatedLoan = await LoanApiClient.deletePayment(paymentId, authStore.accessToken);
+      const updatedLoan = await LoanApiClient.deletePayment(
+        paymentId,
+        authStore.accessToken,
+      );
       const index = loans.value.findIndex((l) => l.id === updatedLoan.id);
       if (index !== -1) {
         loans.value[index] = updatedLoan;

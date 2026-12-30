@@ -3,8 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '../../store/auth';
-import { ApiClient } from '../../../infrastructure/api/api-client';
 import { useExchangeRateStore } from '../../store/exchange-rates';
+import { ApiClient } from '../../../infrastructure/api/api-client';
 import { useSharedExpensesStore } from '../../store/shared-expenses';
 import { SharedBalanceService } from '../../../core/services/SharedBalanceService';
 import type {
@@ -171,7 +171,8 @@ describe('shared-expenses store — SharedBalanceService and shared reminders wi
       if (endpoint === '/households/h-1/members') return members as never;
       if (endpoint === '/households/h-1/invitations') return [] as never;
       if (endpoint === '/households/h-1/templates') return [template] as never;
-      if (endpoint === '/households/h-1/bills') return [bill, debtorBill] as never;
+      if (endpoint === '/households/h-1/bills')
+        return [bill, debtorBill] as never;
       // Deliberately stale server rows: the client mirror must recompute from bills.
       if (endpoint === '/households/h-1/balances') {
         return [

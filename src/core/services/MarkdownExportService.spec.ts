@@ -136,9 +136,9 @@ describe('MarkdownExportService', () => {
     expect(MarkdownExportService.sanitizeMarkdownCell('Simple text')).toBe(
       'Simple text',
     );
-    expect(
-      MarkdownExportService.sanitizeMarkdownCell('A | B | C'),
-    ).toBe('A \\| B \\| C');
+    expect(MarkdownExportService.sanitizeMarkdownCell('A | B | C')).toBe(
+      'A \\| B \\| C',
+    );
     expect(
       MarkdownExportService.sanitizeMarkdownCell('Line 1\nLine 2\r\nLine 3'),
     ).toBe('Line 1 Line 2 Line 3');
@@ -151,12 +151,16 @@ describe('MarkdownExportService', () => {
 
     // AI Instructions
     expect(md).toContain('# Contexto Financiero Personal - Reporte Tique');
-    expect(md).toContain('Instrucciones para el Asistente de IA (Gemini / Claude / ChatGPT):');
+    expect(md).toContain(
+      'Instrucciones para el Asistente de IA (Gemini / Claude / ChatGPT):',
+    );
     expect(md).toContain('asesor financiero personal');
 
     // General Info
     expect(md).toContain('## 1. Información General');
-    expect(md).toContain('- **Periodo analizado:** 01 ago 2026 - 31 ago 2026 (Agosto 2026)');
+    expect(md).toContain(
+      '- **Periodo analizado:** 01 ago 2026 - 31 ago 2026 (Agosto 2026)',
+    );
     expect(md).toContain('- **Moneda base:** PEN');
     expect(md).toContain('- **Total de movimientos:** 3');
 
@@ -164,7 +168,9 @@ describe('MarkdownExportService', () => {
     expect(md).toContain('## 2. Resumen Ejecutivo de Flujo de Caja');
     expect(md).toContain('| **Ingresos Totales** | 3000.00 PEN |');
     expect(md).toContain('| **Gastos Totales** | 338.25 PEN |');
-    expect(md).toContain('| **Balance Neto (Ahorro)** | 2661.75 PEN | Superávit / Ahorro positivo |');
+    expect(md).toContain(
+      '| **Balance Neto (Ahorro)** | 2661.75 PEN | Superávit / Ahorro positivo |',
+    );
     expect(md).toContain('| **Tasa de Ahorro** | 88.7% |');
 
     // Categories
@@ -183,7 +189,9 @@ describe('MarkdownExportService', () => {
 
     // Suggested Questions
     expect(md).toContain('## 5. Preguntas Sugeridas para hacerle a la IA');
-    expect(md).toContain('¿Cómo resumirías mi salud financiera durante este período');
+    expect(md).toContain(
+      '¿Cómo resumirías mi salud financiera durante este período',
+    );
   });
 
   it('should handle deficit and empty categories or transactions gracefully', () => {
@@ -241,13 +249,15 @@ describe('MarkdownExportService', () => {
 
     // Mock link element
     const originalCreateElement = document.createElement.bind(document);
-    vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
-      const el = originalCreateElement(tagName);
-      if (tagName === 'a') {
-        el.click = clickMock;
-      }
-      return el;
-    });
+    vi.spyOn(document, 'createElement').mockImplementation(
+      (tagName: string) => {
+        const el = originalCreateElement(tagName);
+        if (tagName === 'a') {
+          el.click = clickMock;
+        }
+        return el;
+      },
+    );
 
     // Mock URL object
     vi.stubGlobal('URL', {
@@ -255,10 +265,7 @@ describe('MarkdownExportService', () => {
       revokeObjectURL: vi.fn(),
     });
 
-    MarkdownExportService.downloadMarkdown(
-      '# Test Content',
-      'test_report.md',
-    );
+    MarkdownExportService.downloadMarkdown('# Test Content', 'test_report.md');
 
     expect(clickMock).toHaveBeenCalled();
     expect(appendChildMock).toHaveBeenCalled();

@@ -2,8 +2,8 @@ import { computed, readonly, shallowRef, watch, type Ref } from 'vue';
 
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core';
 
-import { ZonedCalendar } from '../../core/services/ZonedCalendar';
 import { useAuthStore } from '../store/auth';
+import { ZonedCalendar } from '../../core/services/ZonedCalendar';
 
 export interface CurrentMonthKey {
   year: number;
@@ -30,9 +30,7 @@ export function toMonthKey(
  * The month the session user is living in, rolled over at the user's own local
  * midnight and recomputed when the user changes the zone in the store.
  */
-export function useCurrentMonthKey(options?: {
-  intervalMs?: number;
-}): {
+export function useCurrentMonthKey(options?: { intervalMs?: number }): {
   month: Readonly<Ref<CurrentMonthKey>>;
   /** The zone the month is counted in (`user.timezone ?? 'UTC'`). */
   timezone: Readonly<Ref<string>>;

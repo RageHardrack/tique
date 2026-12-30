@@ -1,11 +1,10 @@
 import { createPinia, setActivePinia } from 'pinia';
 
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { mount } from '@vue/test-utils';
-
-import QuickAddBottomSheet from './QuickAddBottomSheet.vue';
 import { useAccountStore } from '../../store/accounts';
+import QuickAddBottomSheet from './QuickAddBottomSheet.vue';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 
 const OFFICIAL_VES_RATE = 886.2271;

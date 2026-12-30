@@ -1,8 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import { useLoanStore } from './loan.store';
-import { LoanApiClient } from '../../infrastructure/api/LoanApiClient';
 import type { Loan } from '../../core/entities/Loan';
+import { LoanApiClient } from '../../infrastructure/api/LoanApiClient';
 
 vi.mock('../../infrastructure/api/LoanApiClient', () => ({
   LoanApiClient: {
@@ -147,7 +149,9 @@ describe('useLoanStore', () => {
       },
     ];
 
-    vi.mocked(LoanApiClient.getLoansByUser).mockResolvedValue(multiCurrencyLoans);
+    vi.mocked(LoanApiClient.getLoansByUser).mockResolvedValue(
+      multiCurrencyLoans,
+    );
 
     const store = useLoanStore();
     await store.fetchLoans('u-1');

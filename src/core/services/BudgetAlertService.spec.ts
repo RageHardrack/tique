@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { BudgetAlertService } from './BudgetAlertService';
 import type { Budget } from '../entities/Budget';
+import { BudgetAlertService } from './BudgetAlertService';
 import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
 
@@ -306,7 +306,11 @@ describe('BudgetAlertService (Multi-Currency)', () => {
   it('evaluates the current month in the session user zone (S1)', () => {
     // 2026-11-01T04:30Z is October 31 at 23:30 in Lima and November 1 at
     // 00:30 in Caracas, so the two users are spending against different months.
-    const expense = (id: string, amount: number, date: string): Transaction => ({
+    const expense = (
+      id: string,
+      amount: number,
+      date: string,
+    ): Transaction => ({
       id,
       userId: 'u-1',
       accountId: 'acc-usd',

@@ -11,7 +11,8 @@
     "test": "bun x --bun vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "format": "prettier --write \"src/**/*.{ts,vue,js,json}\""
+    "format": "bun fmt \"src/**/*.{ts,vue,js,json}\"",
+    "format:check": "bun fmt --check \"src/**/*.{ts,vue,js,json}\""
   },
   "dependencies": {
     "@iconify-json/heroicons": "^1.2.3",

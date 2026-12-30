@@ -8,7 +8,9 @@ defineProps<Props>();
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#283a59]/60 dark:bg-[#162032]">
+  <section
+    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#283a59]/60 dark:bg-[#162032]"
+  >
     <h2
       class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"
     >
@@ -50,8 +52,8 @@ defineProps<Props>();
     </dl>
 
     <p class="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
-      El nombre y el correo se administran desde la cuenta de acceso, así que aquí
-      solo se muestran.
+      El nombre y el correo se administran desde la cuenta de acceso, así que
+      aquí solo se muestran.
     </p>
   </section>
 </template>

@@ -3,13 +3,17 @@ import { computed, onMounted, ref } from 'vue';
 
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
+import { useTaxStore } from '../store/tax.store';
+import { useConfirm } from '../composables/useConfirm';
 import { useCategoryStore } from '../store/categories';
 import { useTransactionStore } from '../store/transactions';
-import { useTaxStore } from '../store/tax.store';
-import type { BudgetGroup, Category, CategoryType } from '../../core/entities/Category';
 import type { TaxCategory, TaxDeductionType } from '../../core/entities/Tax';
-import { useConfirm } from '../composables/useConfirm';
 import CreateCategoryModal from '../components/categories/CreateCategoryModal.vue';
+import type {
+  BudgetGroup,
+  Category,
+  CategoryType,
+} from '../../core/entities/Category';
 
 const authStore = useAuthStore();
 const categoryStore = useCategoryStore();
@@ -107,7 +111,8 @@ async function handleUpdate(
 async function handleDelete(id: string) {
   const confirmed = await confirmDialog({
     title: 'Eliminar categoría',
-    message: '¿Estás seguro de que deseas eliminar esta categoría? Los movimientos existentes conservarán sus datos.',
+    message:
+      '¿Estás seguro de que deseas eliminar esta categoría? Los movimientos existentes conservarán sus datos.',
     confirmText: 'Eliminar',
     variant: 'danger',
   });
@@ -309,16 +314,31 @@ async function handleDelete(id: string) {
               </span>
 
               <!-- Etiqueta SUNAT si tiene regla asociada y el usuario tiene activo su perfil tributario en Perú -->
-              <template v-if="authStore.user?.taxProfileEnabled && authStore.user?.taxCountry === 'PE'">
+              <template
+                v-if="
+                  authStore.user?.taxProfileEnabled &&
+                  authStore.user?.taxCountry === 'PE'
+                "
+              >
                 <span
                   v-if="cat.taxDeductionType && cat.taxDeductionType !== 'NONE'"
                   class="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-1.5 py-0.5 rounded"
                 >
                   <UIcon name="i-heroicons-scale" class="w-3 h-3" />
-                  3 UIT ({{ cat.taxDeductionType === 'RENTAL' || cat.taxDeductionType === 'PROFESSIONAL_SERVICE' ? '30%' : (cat.taxDeductionType === 'DOMESTIC_WORKER' ? '100%' : '15%') }})
+                  3 UIT ({{
+                    cat.taxDeductionType === 'RENTAL' ||
+                    cat.taxDeductionType === 'PROFESSIONAL_SERVICE'
+                      ? '30%'
+                      : cat.taxDeductionType === 'DOMESTIC_WORKER'
+                        ? '100%'
+                        : '15%'
+                  }})
                 </span>
                 <span
-                  v-else-if="cat.taxCategory && cat.taxCategory === 'FOURTH_CATEGORY_INCOME'"
+                  v-else-if="
+                    cat.taxCategory &&
+                    cat.taxCategory === 'FOURTH_CATEGORY_INCOME'
+                  "
                   class="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400 bg-amber-950/60 border border-amber-800/40 px-1.5 py-0.5 rounded"
                 >
                   <UIcon name="i-heroicons-scale" class="w-3 h-3" />

@@ -14,20 +14,28 @@ export class FrequentTransactionsService {
   /**
    * Analyzes the transaction history and returns top frequent patterns (max topN).
    */
-  static getFrequentPatterns(transactions: Transaction[], topN = 4): FrequentPattern[] {
+  static getFrequentPatterns(
+    transactions: Transaction[],
+    topN = 4,
+  ): FrequentPattern[] {
     if (!transactions || transactions.length === 0) return [];
 
-    const map = new Map<string, {
-      type: 'INCOME' | 'EXPENSE';
-      accountId: string;
-      categoryId?: string;
-      note?: string;
-      amounts: number[];
-      count: number;
-    }>();
+    const map = new Map<
+      string,
+      {
+        type: 'INCOME' | 'EXPENSE';
+        accountId: string;
+        categoryId?: string;
+        note?: string;
+        amounts: number[];
+        count: number;
+      }
+    >();
 
     // Filter out transfers for quick-expense/income patterns
-    const eligible = transactions.filter((tx) => tx.type === 'INCOME' || tx.type === 'EXPENSE');
+    const eligible = transactions.filter(
+      (tx) => tx.type === 'INCOME' || tx.type === 'EXPENSE',
+    );
 
     eligible.forEach((tx) => {
       const type = tx.type as 'INCOME' | 'EXPENSE';
@@ -54,7 +62,8 @@ export class FrequentTransactionsService {
     return Array.from(map.entries())
       .map(([key, data]) => {
         const sum = data.amounts.reduce((a, b) => a + b, 0);
-        const averageAmount = Math.round((sum / data.amounts.length) * 100) / 100;
+        const averageAmount =
+          Math.round((sum / data.amounts.length) * 100) / 100;
 
         return {
           key,

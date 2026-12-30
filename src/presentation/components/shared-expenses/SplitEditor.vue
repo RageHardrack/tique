@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { previewSplit } from '../../../core/services/SplitCalculator';
 import { SPLIT_METHOD_LABELS } from './labels';
+import { previewSplit } from '../../../core/services/SplitCalculator';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   HouseholdMember,
   SplitFormState,
@@ -107,7 +107,9 @@ function formatShare(amount: number): string {
 </script>
 
 <template>
-  <div class="space-y-4 rounded-2xl border border-slate-200 dark:border-[#283a59] p-4">
+  <div
+    class="space-y-4 rounded-2xl border border-slate-200 dark:border-[#283a59] p-4"
+  >
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <label class="space-y-1.5 text-sm">
         <span class="font-semibold text-slate-700 dark:text-slate-200">
@@ -118,7 +120,11 @@ function formatShare(amount: number): string {
           data-testid="payer-select"
           class="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#283a59] bg-slate-50 dark:bg-[#0f1523] px-3 py-2 text-sm"
         >
-          <option v-for="member in activeMembers" :key="member.id" :value="member.id">
+          <option
+            v-for="member in activeMembers"
+            :key="member.id"
+            :value="member.id"
+          >
             {{ member.name || member.email }}
           </option>
         </select>
@@ -162,7 +168,9 @@ function formatShare(amount: number): string {
               class="h-4 w-4"
               @change="toggleSelected(member.id, $event)"
             />
-            <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
+            <span
+              class="text-sm font-medium text-slate-800 dark:text-slate-100"
+            >
               {{ member.name || member.email }}
             </span>
           </label>
@@ -182,7 +190,9 @@ function formatShare(amount: number): string {
       </div>
     </fieldset>
 
-    <div class="rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-[#283a59] p-3 space-y-2">
+    <div
+      class="rounded-xl bg-slate-50 dark:bg-[#0f1523] border border-slate-200 dark:border-[#283a59] p-3 space-y-2"
+    >
       <p class="text-xs font-bold uppercase tracking-wider text-slate-500">
         Vista previa
       </p>

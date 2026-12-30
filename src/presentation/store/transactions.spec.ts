@@ -2,8 +2,8 @@ import { createPinia, setActivePinia } from 'pinia';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiClient } from '../../infrastructure/api/api-client';
 import { useTransactionStore } from './transactions';
+import { ApiClient } from '../../infrastructure/api/api-client';
 import type { Transaction } from '../../core/entities/Transaction';
 
 vi.mock('../../infrastructure/api/api-client', () => ({

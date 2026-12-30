@@ -5,10 +5,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ProfileView from './ProfileView.vue';
-import type { User } from '../../core/entities/User';
-import { TimezoneService } from '../../core/services/TimezoneService';
 import { useAuthStore } from '../store/auth';
+import type { User } from '../../core/entities/User';
 import { ApiClient } from '../../infrastructure/api/api-client';
+import { TimezoneService } from '../../core/services/TimezoneService';
 
 vi.mock('../../infrastructure/api/api-client', () => ({
   ApiClient: {
@@ -79,7 +79,9 @@ describe('ProfileView.vue (S3)', () => {
     const explanation = wrapper.find('[data-testid="timezone-explanation"]');
 
     expect(explanation.text()).toContain('día y mes');
-    expect(explanation.text()).toContain('los impuestos siempre usan el calendario de Lima');
+    expect(explanation.text()).toContain(
+      'los impuestos siempre usan el calendario de Lima',
+    );
   });
 
   it('filters the zone list as the user types', async () => {
@@ -93,7 +95,9 @@ describe('ProfileView.vue (S3)', () => {
   });
 
   it('saves the chosen zone through the API and confirms it in Spanish', async () => {
-    vi.mocked(ApiClient.patch).mockResolvedValueOnce(profile('America/Caracas'));
+    vi.mocked(ApiClient.patch).mockResolvedValueOnce(
+      profile('America/Caracas'),
+    );
 
     const wrapper = mountView();
 
@@ -128,7 +132,9 @@ describe('ProfileView.vue (S3)', () => {
     expect(wrapper.find('[data-testid="profile-error"]').text()).toContain(
       INVALID_ZONE_MESSAGE,
     );
-    expect(wrapper.find('[data-testid="profile-success"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="profile-success"]').exists()).toBe(
+      false,
+    );
     expect(authStore.user?.timezone).toBe('America/Lima');
   });
 
@@ -136,7 +142,9 @@ describe('ProfileView.vue (S3)', () => {
     vi.spyOn(TimezoneService, 'detectBrowserTimezone').mockReturnValue(
       'America/Caracas',
     );
-    vi.mocked(ApiClient.patch).mockResolvedValueOnce(profile('America/Caracas'));
+    vi.mocked(ApiClient.patch).mockResolvedValueOnce(
+      profile('America/Caracas'),
+    );
 
     const wrapper = mountView();
 

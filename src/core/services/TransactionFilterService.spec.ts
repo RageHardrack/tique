@@ -225,9 +225,15 @@ describe('TransactionFilterService', () => {
 
     it('selects this month and last month in the user zone', () => {
       expect(idsFor('THIS_MONTH', 'America/Lima')).toEqual(['nov-15']);
-      expect(idsFor('LAST_MONTH', 'America/Lima')).toEqual(['boundary', 'oct-15']);
+      expect(idsFor('LAST_MONTH', 'America/Lima')).toEqual([
+        'boundary',
+        'oct-15',
+      ]);
       expect(idsFor('THIS_MONTH', 'America/Caracas')).toEqual([]);
-      expect(idsFor('LAST_MONTH', 'America/Caracas')).toEqual(['nov-15', 'boundary']);
+      expect(idsFor('LAST_MONTH', 'America/Caracas')).toEqual([
+        'nov-15',
+        'boundary',
+      ]);
       expect(idsFor('THIS_MONTH', null)).toEqual([]);
       expect(idsFor('LAST_MONTH', null)).toEqual(['nov-15', 'boundary']);
     });

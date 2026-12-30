@@ -29,7 +29,10 @@ export interface CreateLoanPaymentPayload {
 }
 
 export class LoanApiClient {
-  static async getLoansByUser(userId: string, token?: string | null): Promise<Loan[]> {
+  static async getLoansByUser(
+    userId: string,
+    token?: string | null,
+  ): Promise<Loan[]> {
     return ApiClient.get<Loan[]>(`/loans/user/${userId}`, token);
   }
 
@@ -37,15 +40,25 @@ export class LoanApiClient {
     return ApiClient.get<Loan>(`/loans/${id}`, token);
   }
 
-  static async createLoan(payload: CreateLoanPayload, token?: string | null): Promise<Loan> {
+  static async createLoan(
+    payload: CreateLoanPayload,
+    token?: string | null,
+  ): Promise<Loan> {
     return ApiClient.post<Loan>('/loans', payload, token);
   }
 
-  static async updateLoan(id: string, payload: UpdateLoanPayload, token?: string | null): Promise<Loan> {
+  static async updateLoan(
+    id: string,
+    payload: UpdateLoanPayload,
+    token?: string | null,
+  ): Promise<Loan> {
     return ApiClient.patch<Loan>(`/loans/${id}`, payload, token);
   }
 
-  static async deleteLoan(id: string, token?: string | null): Promise<{ success: boolean }> {
+  static async deleteLoan(
+    id: string,
+    token?: string | null,
+  ): Promise<{ success: boolean }> {
     return ApiClient.delete<{ success: boolean }>(`/loans/${id}`, token);
   }
 
@@ -54,10 +67,17 @@ export class LoanApiClient {
     payload: CreateLoanPaymentPayload,
     token?: string | null,
   ): Promise<{ loan: Loan; payment: LoanPayment }> {
-    return ApiClient.post<{ loan: Loan; payment: LoanPayment }>(`/loans/${loanId}/payments`, payload, token);
+    return ApiClient.post<{ loan: Loan; payment: LoanPayment }>(
+      `/loans/${loanId}/payments`,
+      payload,
+      token,
+    );
   }
 
-  static async deletePayment(paymentId: string, token?: string | null): Promise<Loan> {
+  static async deletePayment(
+    paymentId: string,
+    token?: string | null,
+  ): Promise<Loan> {
     return ApiClient.delete<Loan>(`/loans/payments/${paymentId}`, token);
   }
 }

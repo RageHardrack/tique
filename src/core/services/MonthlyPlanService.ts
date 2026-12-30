@@ -2,19 +2,16 @@ import type { Loan } from '../entities/Loan';
 import { ZonedCalendar } from './ZonedCalendar';
 import type { Budget } from '../entities/Budget';
 import type { SavingsGoal } from '../entities/Goal';
+import { SplitCalculator } from './SplitCalculator';
 import type { Category } from '../entities/Category';
 import { RecurrenceExpander } from './RecurrenceExpander';
 import type { Transaction } from '../entities/Transaction';
 import type { Subscription } from '../entities/Subscription';
 import { MonthlySpendingService } from './MonthlySpendingService';
 import type { RecurringIncome } from '../entities/RecurringIncome';
-import { SplitCalculator } from './SplitCalculator';
-import type {
-  SharedBill,
-  SharedBillTemplate,
-} from '../entities/SharedExpense';
 import type { Account, SupportedCurrency } from '../entities/Account';
 import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
+import type { SharedBill, SharedBillTemplate } from '../entities/SharedExpense';
 
 export interface MonthlyPlanParams {
   year: number;
@@ -60,9 +57,7 @@ export interface PlanLine {
   actual: number | null;
   deviation: number | null;
   isEstimated?: boolean;
-  warning?:
-    | 'SUBSCRIPTIONS_EXCEED_BUDGET'
-    | 'SHARED_SHARES_EXCEED_BUDGET';
+  warning?: 'SUBSCRIPTIONS_EXCEED_BUDGET' | 'SHARED_SHARES_EXCEED_BUDGET';
 }
 
 export interface PlanSection {
@@ -312,8 +307,7 @@ export class MonthlyPlanService {
         const budget = sources.budgetByCategory[categoryId] ?? 0;
         const subscriptionsDue =
           sources.subscriptionsByCategory[categoryId] ?? 0;
-        const sharedShareDue =
-          sources.sharedSharesByCategory[categoryId] ?? 0;
+        const sharedShareDue = sources.sharedSharesByCategory[categoryId] ?? 0;
         const planned = round2(
           Math.max(budget, subscriptionsDue, sharedShareDue),
         );
@@ -776,8 +770,7 @@ export class MonthlyPlanService {
       }
 
       const categoryId =
-        participant.categoryId &&
-        expenseCategories.has(participant.categoryId)
+        participant.categoryId && expenseCategories.has(participant.categoryId)
           ? participant.categoryId
           : null;
       if (categoryId) {

@@ -143,11 +143,9 @@ const LOCAL_SPLIT_MESSAGES: Record<string, string> = {
   'FIXED shares must sum to the bill total':
     'La suma de montos debe ser igual al total',
   'SHARES weights must be positive': 'Las partes deben ser mayores a 0',
-  'At least one participant is required':
-    'Selecciona al menos un participante',
+  'At least one participant is required': 'Selecciona al menos un participante',
   'Total must be greater than 0': 'El monto debe ser mayor a 0',
-  'Participant userIds must be unique':
-    'Los participantes no pueden repetirse',
+  'Participant userIds must be unique': 'Los participantes no pueden repetirse',
 };
 
 /** Translates the authoritative split errors to the local Spanish guards. */
@@ -178,7 +176,9 @@ export function previewSplit(
   state: SplitFormState,
   total: number,
 ): SplitPreview {
-  const selected = state.participants.filter((participant) => participant.selected);
+  const selected = state.participants.filter(
+    (participant) => participant.selected,
+  );
   if (selected.length === 0) {
     return {
       shares: [],

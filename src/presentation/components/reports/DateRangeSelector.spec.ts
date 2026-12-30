@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+
 import DateRangeSelector from './DateRangeSelector.vue';
 
 describe('DateRangeSelector.vue - Preset Selection & Custom Range UX', () => {
@@ -28,7 +29,9 @@ describe('DateRangeSelector.vue - Preset Selection & Custom Range UX', () => {
       },
     });
 
-    const quarterlyBtn = wrapper.findAll('button').find((b) => b.text().includes('Trimestral'));
+    const quarterlyBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Trimestral'));
     expect(quarterlyBtn).toBeDefined();
 
     await quarterlyBtn!.trigger('click');

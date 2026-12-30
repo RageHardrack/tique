@@ -125,8 +125,7 @@ export const useSubscriptionStore = defineStore('subscriptions', () => {
       );
       return updated;
     } catch (err: unknown) {
-      error.value =
-        (err as Error).message || 'Error al actualizar suscripción';
+      error.value = (err as Error).message || 'Error al actualizar suscripción';
       throw err;
     } finally {
       isLoading.value = false;

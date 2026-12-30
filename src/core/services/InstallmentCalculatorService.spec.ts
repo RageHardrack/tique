@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { InstallmentCalculatorService } from './InstallmentCalculatorService';
 
 describe('InstallmentCalculatorService', () => {
@@ -55,7 +56,9 @@ describe('InstallmentCalculatorService', () => {
     expect(result.schedule[1].amount).toBe(33.33);
     expect(result.schedule[2].amount).toBe(33.34); // Adjusted last penny
     expect(
-      result.schedule[0].amount + result.schedule[1].amount + result.schedule[2].amount,
+      result.schedule[0].amount +
+        result.schedule[1].amount +
+        result.schedule[2].amount,
     ).toBe(100);
   });
 

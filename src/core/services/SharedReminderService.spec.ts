@@ -198,7 +198,9 @@ describe('SharedReminderService (D12, AC41)', () => {
       currentDate: new Date('2026-01-10T12:00:00.000Z'),
       timezone: 'UTC',
     });
-    expect(creditor.some((row) => row.kind === 'SETTLEMENT_PENDING')).toBe(true);
+    expect(creditor.some((row) => row.kind === 'SETTLEMENT_PENDING')).toBe(
+      true,
+    );
     expect(
       creditor.find((row) => row.kind === 'SETTLEMENT_PENDING')?.title,
     ).toBe('Pagos por confirmar');

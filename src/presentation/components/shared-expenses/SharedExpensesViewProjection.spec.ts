@@ -4,10 +4,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '../../store/auth';
-import { ApiClient } from '../../../infrastructure/api/api-client';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import { useExchangeRateStore } from '../../store/exchange-rates';
+import { ApiClient } from '../../../infrastructure/api/api-client';
 import SharedExpensesView from '../../views/SharedExpensesView.vue';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   Household,
   HouseholdMember,
@@ -110,7 +110,9 @@ describe('SharedExpensesView — projection wiring (AC43, AC44)', () => {
     expect(wrapper.text()).toContain(CurrencyFormatter.format(1875, 'PEN'));
 
     await wrapper.get('[data-testid="tab-gastos"]').trigger('click');
-    const estimatedLines = wrapper.findAll('[data-testid="estimated-lines"] > div');
+    const estimatedLines = wrapper.findAll(
+      '[data-testid="estimated-lines"] > div',
+    );
     expect(estimatedLines).toHaveLength(5);
     expect(wrapper.text()).toContain('Estimado · Techo · 2026-12-01');
     expect(wrapper.text()).toContain('Estimado · Techo · 2026-12-29');
