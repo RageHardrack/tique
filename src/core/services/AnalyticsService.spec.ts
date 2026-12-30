@@ -253,7 +253,9 @@ describe('AnalyticsService', () => {
     });
 
     it('splits the boundary instant between Lima and Caracas', () => {
-      const boundary = [tx('boundary', '2026-11-01T04:30:00.000Z', 'INCOME', 10)];
+      const boundary = [
+        tx('boundary', '2026-11-01T04:30:00.000Z', 'INCOME', 10),
+      ];
       const keyFor = (timezone: string | null) =>
         AnalyticsService.calculatePeriodicTrends({
           transactions: boundary,

@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { mount } from '@vue/test-utils';
 
-import type { User } from '../../../core/entities/User';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { useAuthStore } from '../../store/auth';
+import type { User } from '../../../core/entities/User';
 import FinancialCalendar from './FinancialCalendar.vue';
 
 // A fixed mid-month instant, so the calendar never depends on the machine clock.
@@ -82,7 +83,15 @@ describe('FinancialCalendar.vue - Canonical 7-Day Responsive Grid', () => {
     const weekdayHeaders = wrapper.findAll('[data-testid="weekday-header"]');
     expect(weekdayHeaders).toHaveLength(7);
     const headersText = weekdayHeaders.map((h) => h.text());
-    expect(headersText).toEqual(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']);
+    expect(headersText).toEqual([
+      'Lun',
+      'Mar',
+      'Mié',
+      'Jue',
+      'Vie',
+      'Sáb',
+      'Dom',
+    ]);
   });
 
   it('calculates leading day offset for the 1st day of the month', () => {

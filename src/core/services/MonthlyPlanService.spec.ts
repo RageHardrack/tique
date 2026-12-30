@@ -7,11 +7,8 @@ import { CurrencyConverter } from './CurrencyConverter';
 import type { Transaction } from '../entities/Transaction';
 import type { Category, CategoryType } from '../entities/Category';
 import type { RecurringIncome } from '../entities/RecurringIncome';
-import type {
-  SharedBill,
-  SharedBillTemplate,
-} from '../entities/SharedExpense';
 import type { Account, SupportedCurrency } from '../entities/Account';
+import type { SharedBill, SharedBillTemplate } from '../entities/SharedExpense';
 import type {
   RecurrenceFrequency,
   Subscription,
@@ -1247,7 +1244,6 @@ describe('MonthlyPlanService — live exchange rates', () => {
   });
 });
 
-
 describe('MonthlyPlanService — shared template share (D13, AC45–AC49)', () => {
   function sharedTemplate(
     overrides: Partial<SharedBillTemplate> = {},
@@ -1385,9 +1381,7 @@ describe('MonthlyPlanService — shared template share (D13, AC45–AC49)', () =
             nextDueDate: '2026-01-01',
           }),
         ],
-        sharedTemplates: [
-          sharedTemplate({ estimatedAmount: 2700 }),
-        ],
+        sharedTemplates: [sharedTemplate({ estimatedAmount: 2700 })],
         userId: 'u1',
       }),
     );

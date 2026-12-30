@@ -1,8 +1,8 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import SharedExpensesSummaryTab from './SharedExpensesSummaryTab.vue';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type { CounterpartyBalance } from '../../../core/services/SharedBalanceService';
 import type { SharedProjectionLine } from '../../../core/services/SharedExpenseProjectionService';
 
@@ -45,7 +45,12 @@ describe('SharedExpensesSummaryTab — projection and balance mirror', () => {
     const wrapper = mount(SharedExpensesSummaryTab, {
       props: {
         members: [
-          { id: 'u1', name: 'Daniel', email: 'daniel@example.com', role: 'OWNER' },
+          {
+            id: 'u1',
+            name: 'Daniel',
+            email: 'daniel@example.com',
+            role: 'OWNER',
+          },
           { id: 'u2', name: 'Mamá', email: 'mama@example.com', role: 'MEMBER' },
         ],
         balances,

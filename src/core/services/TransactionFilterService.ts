@@ -1,7 +1,7 @@
+import { ZonedCalendar } from './ZonedCalendar';
 import type { Account } from '../entities/Account';
 import type { Category } from '../entities/Category';
 import type { Transaction, TransactionType } from '../entities/Transaction';
-import { ZonedCalendar } from './ZonedCalendar';
 
 export type DateFilterPreset =
   'ALL_TIME' | 'THIS_MONTH' | 'LAST_MONTH' | 'LAST_30_DAYS';
@@ -72,7 +72,10 @@ export class TransactionFilterService {
 
       // 4. Date Preset Filter
       if (criteria.datePreset === 'THIS_MONTH') {
-        if (ZonedCalendar.monthKey(new Date(tx.date), timezone).key !== currentMonth.key) {
+        if (
+          ZonedCalendar.monthKey(new Date(tx.date), timezone).key !==
+          currentMonth.key
+        ) {
           return false;
         }
       } else if (criteria.datePreset === 'LAST_MONTH') {
@@ -124,10 +127,11 @@ export class TransactionFilterService {
   }
 }
 
-function previousMonthOf(month: {
+function previousMonthOf(month: { year: number; month: number }): {
   year: number;
   month: number;
-}): { year: number; month: number; key: string } {
+  key: string;
+} {
   const year = month.month === 1 ? month.year - 1 : month.year;
   const value = month.month === 1 ? 12 : month.month - 1;
 

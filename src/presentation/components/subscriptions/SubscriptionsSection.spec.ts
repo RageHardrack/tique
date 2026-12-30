@@ -1,11 +1,12 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
 
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { Account } from '../../../core/entities/Account';
 import SubscriptionsSection from './SubscriptionsSection.vue';
 import { useExchangeRateStore } from '../../store/exchange-rates';
 import type { Subscription } from '../../../core/entities/Subscription';
-import type { Account } from '../../../core/entities/Account';
 
 describe('SubscriptionsSection.vue', () => {
   beforeEach(() => {

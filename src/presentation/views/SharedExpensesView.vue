@@ -3,22 +3,22 @@ import { computed, onMounted, ref } from 'vue';
 
 import { useAuthStore } from '../store/auth';
 import AppLayout from '../layouts/AppLayout.vue';
-import { useConfirm } from '../composables/useConfirm';
 import { useAccountStore } from '../store/accounts';
+import { useConfirm } from '../composables/useConfirm';
 import { useCategoryStore } from '../store/categories';
 import { useExchangeRateStore } from '../store/exchange-rates';
 import { ZonedCalendar } from '../../core/services/ZonedCalendar';
-import { SharedExpenseProjectionService } from '../../core/services/SharedExpenseProjectionService';
-import UrgentRemindersBanner from '../components/dashboard/UrgentRemindersBanner.vue';
 import { useSharedExpensesStore } from '../store/shared-expenses';
+import UrgentRemindersBanner from '../components/dashboard/UrgentRemindersBanner.vue';
 import SharedExpensesBillsTab from '../components/shared-expenses/SharedExpensesBillsTab.vue';
-import SharedExpensesSummaryTab from '../components/shared-expenses/SharedExpensesSummaryTab.vue';
-import SharedExpensesTemplatesTab from '../components/shared-expenses/SharedExpensesTemplatesTab.vue';
-import SharedExpensesInvitationsTab from '../components/shared-expenses/SharedExpensesInvitationsTab.vue';
 import SharedExpensesBillModal from '../components/shared-expenses/SharedExpensesBillModal.vue';
-import SharedExpensesHouseholdModal from '../components/shared-expenses/SharedExpensesHouseholdModal.vue';
-import SharedExpensesTemplateModal from '../components/shared-expenses/SharedExpensesTemplateModal.vue';
+import SharedExpensesSummaryTab from '../components/shared-expenses/SharedExpensesSummaryTab.vue';
+import { SharedExpenseProjectionService } from '../../core/services/SharedExpenseProjectionService';
+import SharedExpensesTemplatesTab from '../components/shared-expenses/SharedExpensesTemplatesTab.vue';
 import SharedExpensesEditBillModal from '../components/shared-expenses/SharedExpensesEditBillModal.vue';
+import SharedExpensesTemplateModal from '../components/shared-expenses/SharedExpensesTemplateModal.vue';
+import SharedExpensesHouseholdModal from '../components/shared-expenses/SharedExpensesHouseholdModal.vue';
+import SharedExpensesInvitationsTab from '../components/shared-expenses/SharedExpensesInvitationsTab.vue';
 import SharedExpensesSettlementModal from '../components/shared-expenses/SharedExpensesSettlementModal.vue';
 import SharedExpensesConfirmPeriodModal from '../components/shared-expenses/SharedExpensesConfirmPeriodModal.vue';
 import type {
@@ -297,10 +297,7 @@ function findBill(billId: string): SharedBill | null {
   return sharedStore.bills.find((bill) => bill.id === billId) ?? null;
 }
 
-function findShare(
-  bill: SharedBill,
-  shareId: string,
-): SharedBillShare | null {
+function findShare(bill: SharedBill, shareId: string): SharedBillShare | null {
   return bill.shares.find((share) => share.id === shareId) ?? null;
 }
 
@@ -338,9 +335,7 @@ function openRecordPayment(billId: string, shareId: string) {
 
 function openConfirmPayment(settlementId: string) {
   for (const bill of sharedStore.bills) {
-    const settlement = bill.settlements.find(
-      (row) => row.id === settlementId,
-    );
+    const settlement = bill.settlements.find((row) => row.id === settlementId);
     if (!settlement) continue;
     settlementMode.value = 'confirm';
     settlementBill.value = bill;
@@ -379,10 +374,7 @@ async function handleSettlementSubmit(
         settlementShare.value.id,
         payload as CreateSettlementInput,
       );
-    } else if (
-      settlementMode.value === 'confirm' &&
-      settlementTarget.value
-    ) {
+    } else if (settlementMode.value === 'confirm' && settlementTarget.value) {
       const action = payload as ConfirmSettlementActionPayload;
       if (settlementBill.value && action.payerCategoryId) {
         await sharedStore.updateBillPayerCategory(
@@ -485,7 +477,10 @@ async function handleRejectSettlement(settlementId: string) {
         >
           {{ tab.label }}
           <span
-            v-if="tab.key === 'invitaciones' && sharedStore.pendingInvitationCount > 0"
+            v-if="
+              tab.key === 'invitaciones' &&
+              sharedStore.pendingInvitationCount > 0
+            "
             class="ml-1 rounded-full bg-white/20 px-1.5 text-[11px]"
           >
             {{ sharedStore.pendingInvitationCount }}

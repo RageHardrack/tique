@@ -112,11 +112,7 @@ describe('AccountOrderService', () => {
     });
 
     it('ignores unknown and duplicate ids and keeps unmentioned accounts at the end', () => {
-      const result = AccountOrderService.apply(accounts, [
-        'c',
-        'missing',
-        'c',
-      ]);
+      const result = AccountOrderService.apply(accounts, ['c', 'missing', 'c']);
 
       expect(result.map((acc) => acc.id)).toEqual(['c', 'a', 'b']);
       expect(accounts.map((acc) => acc.id)).toEqual(['a', 'b', 'c']);

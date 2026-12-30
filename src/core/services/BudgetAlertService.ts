@@ -1,9 +1,9 @@
+import { ZonedCalendar } from './ZonedCalendar';
 import type { Budget } from '../entities/Budget';
 import type { Transaction } from '../entities/Transaction';
 import type { SupportedCurrency } from '../entities/Account';
-import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 import { MonthlySpendingService } from './MonthlySpendingService';
-import { ZonedCalendar } from './ZonedCalendar';
+import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 
 export type BudgetAlertLevel = 'SAFE' | 'WARNING_80' | 'EXCEEDED_100';
 
@@ -63,13 +63,15 @@ export class BudgetAlertService {
       timezone,
     } = params;
 
-    if (!categoryId || !transactionAmount || transactionAmount <= 0) return null;
+    if (!categoryId || !transactionAmount || transactionAmount <= 0)
+      return null;
 
     // Find active budget for this category
     const budget = budgets.find((b) => b.categoryId === categoryId);
     if (!budget || !budget.amount || budget.amount <= 0) return null;
 
-    const targetBudgetCurrency = (budget.currency || baseCurrency) as SupportedCurrency;
+    const targetBudgetCurrency = (budget.currency ||
+      baseCurrency) as SupportedCurrency;
 
     // Convert helper
     const toTargetCurrency = (
@@ -113,7 +115,8 @@ export class BudgetAlertService {
           t.categoryId === categoryId,
       )
       .reduce((sum, t) => {
-        const sourceCurrency = accountsCurrencyMap[t.accountId] || targetBudgetCurrency;
+        const sourceCurrency =
+          accountsCurrencyMap[t.accountId] || targetBudgetCurrency;
         const converted = toTargetCurrency(
           t.amount || 0,
           sourceCurrency,

@@ -5,8 +5,8 @@ import type { Account } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
 import { DateFormatter } from '../../../core/services/DateFormatter';
 import TransactionTemplateModal from './TransactionTemplateModal.vue';
-import type { TransactionTemplateType } from '../../../core/entities/TransactionTemplate';
 import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
+import type { TransactionTemplateType } from '../../../core/entities/TransactionTemplate';
 import type {
   TransactionTemplate,
   TransactionTemplateInput,

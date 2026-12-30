@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const NGINX_CONF_PATH = resolve(process.cwd(), 'nginx.conf');
@@ -51,12 +50,16 @@ function findBlocks(source: string, selectorPattern: RegExp): Block[] {
 
 function hasHeaderAlways(scope: string, header: string): boolean {
   const escaped = header.replace(/[-]/g, '\\-');
-  return new RegExp(`add_header\\s+${escaped}\\s+"[^"]*"\\s+always\\s*;`).test(scope);
+  return new RegExp(`add_header\\s+${escaped}\\s+"[^"]*"\\s+always\\s*;`).test(
+    scope,
+  );
 }
 
 function headerValue(scope: string, header: string): string {
   const escaped = header.replace(/[-]/g, '\\-');
-  const match = scope.match(new RegExp(`add_header\\s+${escaped}\\s+"([^"]*)"\\s+always\\s*;`));
+  const match = scope.match(
+    new RegExp(`add_header\\s+${escaped}\\s+"([^"]*)"\\s+always\\s*;`),
+  );
   return match?.[1] ?? '';
 }
 
@@ -65,7 +68,9 @@ describe('nginx.conf security headers (AUTH-10, C1)', () => {
     expect(config).toMatch(/listen\s+8080\s*;/);
     expect(config).toMatch(/server_tokens\s+off\s*;/);
     expect(config).toMatch(/try_files\s+\$uri\s+\$uri\/\s+\/index\.html\s*;/);
-    expect(config).toMatch(/error_page\s+500\s+502\s+503\s+504\s+\/50x\.html\s*;/);
+    expect(config).toMatch(
+      /error_page\s+500\s+502\s+503\s+504\s+\/50x\.html\s*;/,
+    );
   });
 
   it('sets every required security header with always at server level', () => {
@@ -73,7 +78,10 @@ describe('nginx.conf security headers (AUTH-10, C1)', () => {
     expect(server).toBeDefined();
 
     for (const header of REQUIRED_HEADERS) {
-      expect(hasHeaderAlways(server.body, header), `${header} must use always`).toBe(true);
+      expect(
+        hasHeaderAlways(server.body, header),
+        `${header} must use always`,
+      ).toBe(true);
     }
   });
 

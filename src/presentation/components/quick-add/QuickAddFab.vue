@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+
 import { useRoute } from 'vue-router';
+
 import QuickAddBottomSheet from './QuickAddBottomSheet.vue';
 import type { TransactionType } from '../../../core/entities/Transaction';
 
@@ -43,9 +45,6 @@ function openQuickExpense() {
     </div>
 
     <!-- Quick Add Bottom Sheet / Modal -->
-    <QuickAddBottomSheet
-      v-model:open="isOpen"
-      :initial-type="initialType"
-    />
+    <QuickAddBottomSheet v-model:open="isOpen" :initial-type="initialType" />
   </div>
 </template>

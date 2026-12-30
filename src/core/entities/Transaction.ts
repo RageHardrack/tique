@@ -6,10 +6,7 @@ import type {
 } from './Tax';
 
 export type TransactionType =
-  | 'INCOME'
-  | 'EXPENSE'
-  | 'TRANSFER'
-  | 'REIMBURSEMENT';
+  'INCOME' | 'EXPENSE' | 'TRANSFER' | 'REIMBURSEMENT';
 
 export interface Transaction {
   id: string;

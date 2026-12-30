@@ -34,7 +34,8 @@ export function useConfirm() {
   function confirm(options: ConfirmOptions): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
       state.title = options.title ?? 'Confirmar acción';
-      state.message = options.message ?? '¿Estás seguro de que deseas continuar?';
+      state.message =
+        options.message ?? '¿Estás seguro de que deseas continuar?';
       state.confirmText =
         options.confirmText ??
         (options.variant === 'danger' ? 'Eliminar' : 'Confirmar');

@@ -225,7 +225,10 @@ describe('useExchangeRateStore', () => {
     it('reuses a cached fetch from a previous load on the same day', async () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date('2026-10-25T12:00:00.000Z'));
-      localStorage.setItem('financiapp_exchange_rates_fetched_on', '2026-10-25');
+      localStorage.setItem(
+        'financiapp_exchange_rates_fetched_on',
+        '2026-10-25',
+      );
 
       const fetchSpy = vi.spyOn(global, 'fetch');
 

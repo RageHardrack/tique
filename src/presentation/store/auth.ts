@@ -3,8 +3,8 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 
 import { ApiClient } from '../../infrastructure/api/api-client';
-import { TimezoneService } from '../../core/services/TimezoneService';
 import type { AuthResponse, User } from '../../core/entities/User';
+import { TimezoneService } from '../../core/services/TimezoneService';
 
 const TOKEN_KEY = 'tique_access_token';
 const LEGACY_TOKEN_KEY = 'financiapp_access_token';
@@ -47,7 +47,9 @@ export const useAuthStore = defineStore('auth', () => {
     if (!current || !accessToken.value) return;
 
     const detected = TimezoneService.detectBrowserTimezone();
-    if (!TimezoneService.shouldAdoptDeviceTimezone(current.timezone, detected)) {
+    if (
+      !TimezoneService.shouldAdoptDeviceTimezone(current.timezone, detected)
+    ) {
       return;
     }
 

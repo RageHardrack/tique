@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import type { CreateGoalInput, GoalPriority, SavingsGoal, UpdateGoalInput } from '../../../core/entities/Goal';
+
+import type {
+  CreateGoalInput,
+  GoalPriority,
+  SavingsGoal,
+  UpdateGoalInput,
+} from '../../../core/entities/Goal';
 
 interface Props {
   open: boolean;
@@ -21,7 +27,9 @@ const emit = defineEmits<{
 }>();
 
 const isEditing = computed(() => !!props.goal);
-const title = computed(() => (isEditing.value ? 'Editar Meta de Ahorro' : 'Nueva Meta de Ahorro'));
+const title = computed(() =>
+  isEditing.value ? 'Editar Meta de Ahorro' : 'Nueva Meta de Ahorro',
+);
 
 const form = reactive({
   name: '',
@@ -90,7 +98,9 @@ watch(
         form.targetAmount = props.goal.targetAmount;
         form.currentAmount = props.goal.currentAmount;
         form.currency = props.goal.currency;
-        form.targetDate = props.goal.targetDate ? props.goal.targetDate.slice(0, 10) : '';
+        form.targetDate = props.goal.targetDate
+          ? props.goal.targetDate.slice(0, 10)
+          : '';
         form.color = props.goal.color || '#10B981';
         form.icon = props.goal.icon || 'i-heroicons-shield-check';
         form.priority = (props.goal.priority as GoalPriority) || 'MEDIUM';
@@ -154,10 +164,16 @@ function handleSubmit() {
 </script>
 
 <template>
-  <UModal :open="open" :dismissible="false" @update:open="emit('update:open', $event)">
+  <UModal
+    :open="open"
+    :dismissible="false"
+    @update:open="emit('update:open', $event)"
+  >
     <template #content>
       <div class="p-6 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div
+          class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800"
+        >
           <h3 class="text-lg font-bold text-slate-900 dark:text-white">
             {{ title }}
           </h3>
@@ -170,13 +186,19 @@ function handleSubmit() {
           />
         </div>
 
-        <div v-if="errorMessage" class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 font-medium">
+        <div
+          v-if="errorMessage"
+          class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 font-medium"
+        >
           {{ errorMessage }}
         </div>
 
         <form class="space-y-4" @submit.prevent="handleSubmit">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre de la Meta</label>
+            <label
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >Nombre de la Meta</label
+            >
             <UInput
               v-model="form.name"
               placeholder="Ej: Fondo de Emergencia, Vacaciones, Laptop"
@@ -187,7 +209,10 @@ function handleSubmit() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Monto Objetivo</label>
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >Monto Objetivo</label
+              >
               <UInput
                 v-model.number="form.targetAmount"
                 type="number"
@@ -198,7 +223,10 @@ function handleSubmit() {
               />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Moneda</label>
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >Moneda</label
+              >
               <USelect
                 v-model="form.currency"
                 :items="currencyOptions"
@@ -209,7 +237,10 @@ function handleSubmit() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Monto Inicial Ahorrado</label>
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >Monto Inicial Ahorrado</label
+              >
               <UInput
                 v-model.number="form.currentAmount"
                 type="number"
@@ -219,18 +250,20 @@ function handleSubmit() {
               />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Fecha Límite (Opcional)</label>
-              <UInput
-                v-model="form.targetDate"
-                type="date"
-                class="w-full"
-              />
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >Fecha Límite (Opcional)</label
+              >
+              <UInput v-model="form.targetDate" type="date" class="w-full" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Icono</label>
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >Icono</label
+              >
               <USelect
                 v-model="form.icon"
                 :items="iconOptions"
@@ -238,7 +271,10 @@ function handleSubmit() {
               />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Prioridad</label>
+              <label
+                class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                >Prioridad</label
+              >
               <USelect
                 v-model="form.priority"
                 :items="priorityOptions"
@@ -248,22 +284,36 @@ function handleSubmit() {
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Color Distintivo</label>
+            <label
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2"
+              >Color Distintivo</label
+            >
             <div class="flex items-center gap-2 flex-wrap">
               <button
                 v-for="c in colorOptions"
                 :key="c"
                 type="button"
                 class="w-8 h-8 rounded-full border-2 transition-transform cursor-pointer"
-                :class="[form.color === c ? 'scale-110 border-slate-900 dark:border-white ring-2 ring-blue-500/50' : 'border-transparent']"
+                :class="[
+                  form.color === c
+                    ? 'scale-110 border-slate-900 dark:border-white ring-2 ring-blue-500/50'
+                    : 'border-transparent',
+                ]"
                 :style="{ backgroundColor: c }"
                 @click="form.color = c"
               />
             </div>
           </div>
 
-          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
-            <UButton color="neutral" variant="ghost" :disabled="isSubmitting" @click="handleClose">
+          <div
+            class="pt-3 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800"
+          >
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="isSubmitting"
+              @click="handleClose"
+            >
               Cancelar
             </UButton>
             <UButton color="primary" type="submit" :loading="isSubmitting">

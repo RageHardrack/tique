@@ -3,10 +3,7 @@ import type { RecurrenceFrequency } from './Subscription';
 export type HouseholdRole = 'OWNER' | 'MEMBER';
 export type MemberStatus = 'ACTIVE' | 'REMOVED';
 export type InvitationStatus =
-  | 'PENDING'
-  | 'ACCEPTED'
-  | 'DECLINED'
-  | 'CANCELLED';
+  'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
 export type SplitMethod = 'EQUAL' | 'PERCENT' | 'FIXED' | 'SHARES';
 export type SharedBillStatus = 'OPEN' | 'PARTIAL' | 'SETTLED' | 'VOID';
 export type SettlementStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED';
@@ -216,8 +213,7 @@ export interface ConfirmSettlementInput {
  * the bill through PATCH bills before confirming, and is never part of the
  * confirm endpoint payload itself.
  */
-export interface ConfirmSettlementActionPayload
-  extends ConfirmSettlementInput {
+export interface ConfirmSettlementActionPayload extends ConfirmSettlementInput {
   payerCategoryId?: string | null;
 }
 

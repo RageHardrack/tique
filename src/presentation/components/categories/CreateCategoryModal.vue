@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 
-import type { BudgetGroup, Category, CategoryType } from '../../../core/entities/Category';
-import type { TaxCategory, TaxDeductionType } from '../../../core/entities/Tax';
-import { useTaxStore } from '../../store/tax.store';
 import { useAuthStore } from '../../store/auth';
+import { useTaxStore } from '../../store/tax.store';
+import type { TaxCategory, TaxDeductionType } from '../../../core/entities/Tax';
+import type {
+  BudgetGroup,
+  Category,
+  CategoryType,
+} from '../../../core/entities/Category';
 
 interface Props {
   category?: Category | null;
@@ -85,13 +89,19 @@ const taxDeductionOptions = [
   { label: 'Restaurante / Bar (15% deducible)', value: 'RESTAURANT_BAR' },
   { label: 'Hotel / Hospedaje (15% deducible)', value: 'HOTEL' },
   { label: 'Alquiler de Inmueble (30% deducible)', value: 'RENTAL' },
-  { label: 'Servicio Profesional 4ta (30% deducible)', value: 'PROFESSIONAL_SERVICE' },
+  {
+    label: 'Servicio Profesional 4ta (30% deducible)',
+    value: 'PROFESSIONAL_SERVICE',
+  },
   { label: 'Trabajadora del Hogar (100% deducible)', value: 'DOMESTIC_WORKER' },
 ];
 
 const taxCategoryOptions = [
   { label: 'Sin régimen tributario especial', value: 'NONE' },
-  { label: '4ta Categoría (Recibos por Honorarios - 8% retención)', value: 'FOURTH_CATEGORY_INCOME' },
+  {
+    label: '4ta Categoría (Recibos por Honorarios - 8% retención)',
+    value: 'FOURTH_CATEGORY_INCOME',
+  },
   { label: '5ta Categoría (Planilla)', value: 'FIFTH_CATEGORY_INCOME' },
 ];
 
@@ -317,15 +327,23 @@ function handleSubmit() {
         >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-emerald-400" />
-              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+              <UIcon
+                name="i-heroicons-chart-pie"
+                class="w-4 h-4 text-emerald-400"
+              />
+              <span
+                class="text-xs font-bold text-slate-800 dark:text-slate-200"
+              >
                 Regla Presupuestaria 50/30/20
               </span>
             </div>
-            <span class="text-[10px] text-slate-400 font-medium">Planificación</span>
+            <span class="text-[10px] text-slate-400 font-medium"
+              >Planificación</span
+            >
           </div>
           <p class="text-[11px] text-slate-400">
-            Clasifica este gasto para proyectar tu presupuesto mensual sobre el total de tus ingresos.
+            Clasifica este gasto para proyectar tu presupuesto mensual sobre el
+            total de tus ingresos.
           </p>
           <USelect
             v-model="form.budgetGroup"
@@ -338,13 +356,18 @@ function handleSubmit() {
 
         <!-- Regla Tributaria SUNAT (Opcional - visible si el usuario tiene activo su perfil tributario en Perú) -->
         <div
-          v-if="taxStore.profile.taxProfileEnabled && authStore.user?.taxCountry === 'PE'"
+          v-if="
+            taxStore.profile.taxProfileEnabled &&
+            authStore.user?.taxCountry === 'PE'
+          "
           class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0f1523]/60 space-y-3"
         >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <UIcon name="i-heroicons-scale" class="w-4 h-4 text-sky-400" />
-              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+              <span
+                class="text-xs font-bold text-slate-800 dark:text-slate-200"
+              >
                 Regla Tributaria SUNAT por Defecto
               </span>
             </div>

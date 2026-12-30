@@ -1,7 +1,7 @@
-import type { SupportedCurrency } from '../entities/Account';
-import type { Transaction } from '../entities/Transaction';
-import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 import { ZonedCalendar } from './ZonedCalendar';
+import type { Transaction } from '../entities/Transaction';
+import type { SupportedCurrency } from '../entities/Account';
+import { CurrencyConverter, type ExchangeRates } from './CurrencyConverter';
 
 export interface SumExpensesByCategoryParams {
   transactions: Transaction[];

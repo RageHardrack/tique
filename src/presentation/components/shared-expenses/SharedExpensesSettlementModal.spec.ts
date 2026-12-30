@@ -1,9 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-import SharedExpensesSettlementModal from './SharedExpensesSettlementModal.vue';
 import type { Account } from '../../../core/entities/Account';
 import type { Category } from '../../../core/entities/Category';
+import SharedExpensesSettlementModal from './SharedExpensesSettlementModal.vue';
 import type {
   SharedBill,
   SharedBillShare,
@@ -153,16 +153,19 @@ describe('SharedExpensesSettlementModal.vue', () => {
 
     const checkbox = payerWrapper.get('input[type="checkbox"]');
     await checkbox.setValue(true);
-    const accountSelect = payerWrapper.get('[data-testid="settlement-account"]');
-    const categorySelect = payerWrapper.get('[data-testid="settlement-category"]');
+    const accountSelect = payerWrapper.get(
+      '[data-testid="settlement-account"]',
+    );
+    const categorySelect = payerWrapper.get(
+      '[data-testid="settlement-category"]',
+    );
     expect(accountSelect.text()).toContain('Mi cuenta');
     expect(categorySelect.text()).toContain('Casa');
     expect(categorySelect.text()).not.toContain('Sueldo');
 
     await payerWrapper.get('form').trigger('submit');
     const payerPayload = payerWrapper.emitted('submit')?.[0]?.[0] as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     expect(payerPayload).toEqual({
       creditorAccountId: 'acc-own',
       payerCategoryId: 'cat-expense',

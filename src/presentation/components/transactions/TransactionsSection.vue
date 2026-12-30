@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { useAuthStore } from '../../store/auth';
 import TransactionItem from './TransactionItem.vue';
 import ImportStatementModal from './ImportStatementModal.vue';
 import type { Category } from '../../../core/entities/Category';
@@ -18,7 +19,6 @@ import {
   type DateFilterPreset,
   TransactionFilterService,
 } from '../../../core/services/TransactionFilterService';
-import { useAuthStore } from '../../store/auth';
 
 interface Props {
   transactions: Transaction[];

@@ -2,7 +2,10 @@ import { DateFormatter } from './DateFormatter';
 import type { Account } from '../entities/Account';
 import type { Category } from '../entities/Category';
 import type { Transaction } from '../entities/Transaction';
-import type { CategoryExpenseBreakdown, CashflowMetrics } from './AnalyticsService';
+import type {
+  CategoryExpenseBreakdown,
+  CashflowMetrics,
+} from './AnalyticsService';
 
 export interface PdfReportData {
   rangeLabel: string;
@@ -33,8 +36,12 @@ export class PdfExportService {
       formatFn,
     } = data;
 
-    const accountsMap = new Map<string, Account>(accounts.map((a) => [a.id, a]));
-    const categoriesMap = new Map<string, Category>(categories.map((c) => [c.id, c]));
+    const accountsMap = new Map<string, Account>(
+      accounts.map((a) => [a.id, a]),
+    );
+    const categoriesMap = new Map<string, Category>(
+      categories.map((c) => [c.id, c]),
+    );
 
     const emissionDate = DateFormatter.format(
       new Date(),
@@ -218,7 +225,8 @@ export class PdfExportService {
    * Opens a hidden printable iframe or window to trigger browser's print to PDF dialog.
    */
   static exportToPdf(data: PdfReportData): void {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (typeof window === 'undefined' || typeof document === 'undefined')
+      return;
 
     const htmlContent = this.generateReportHtml(data);
 

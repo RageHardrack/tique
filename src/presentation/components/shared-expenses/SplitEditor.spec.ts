@@ -33,11 +33,7 @@ function makeState(overrides: Partial<SplitFormState> = {}): SplitFormState {
   };
 }
 
-function mountEditor(
-  state: SplitFormState,
-  total = 100,
-  currentUserId = 'u1',
-) {
+function mountEditor(state: SplitFormState, total = 100, currentUserId = 'u1') {
   return mount(SplitEditor, {
     props: {
       modelValue: state,
@@ -72,9 +68,15 @@ describe('SplitEditor.vue', () => {
   it('previews 100 EQUAL among 3 with 33.34 on the payer and 33.33 for the rest', () => {
     const wrapper = mountEditor(makeState({ payerUserId: 'u2' }));
 
-    expect(wrapper.find('[data-testid="preview-u2"]').text()).toContain('33.34');
-    expect(wrapper.find('[data-testid="preview-u1"]').text()).toContain('33.33');
-    expect(wrapper.find('[data-testid="preview-u3"]').text()).toContain('33.33');
+    expect(wrapper.find('[data-testid="preview-u2"]').text()).toContain(
+      '33.34',
+    );
+    expect(wrapper.find('[data-testid="preview-u1"]').text()).toContain(
+      '33.33',
+    );
+    expect(wrapper.find('[data-testid="preview-u3"]').text()).toContain(
+      '33.33',
+    );
     expect(wrapper.find('[data-testid="tu-parte"]').text()).toContain('33.33');
   });
 
@@ -125,7 +127,11 @@ describe('SplitEditor.vue', () => {
     expect(wrapper.find('[data-testid="split-value-u1"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="split-value-u2"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="split-value-u3"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="preview-u1"]').text()).toContain('25.00');
-    expect(wrapper.find('[data-testid="preview-u2"]').text()).toContain('75.00');
+    expect(wrapper.find('[data-testid="preview-u1"]').text()).toContain(
+      '25.00',
+    );
+    expect(wrapper.find('[data-testid="preview-u2"]').text()).toContain(
+      '75.00',
+    );
   });
 });

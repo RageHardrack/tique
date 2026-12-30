@@ -53,7 +53,7 @@ export class BankStatementParser {
 
     for (const line of lines) {
       if (!line.trim()) continue;
-      
+
       const row: string[] = [];
       let inQuotes = false;
       let currentValue = '';
@@ -85,7 +85,10 @@ export class BankStatementParser {
   /**
    * Parses date string into ISO YYYY-MM-DD format.
    */
-  static parseDate(dateStr: string, format: 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY' = 'YYYY-MM-DD'): string | null {
+  static parseDate(
+    dateStr: string,
+    format: 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY' = 'YYYY-MM-DD',
+  ): string | null {
     if (!dateStr) return null;
     const clean = dateStr.trim().replace(/[./]/g, '-');
     const parts = clean.split('-');
@@ -111,7 +114,15 @@ export class BankStatementParser {
       day = parseInt(parts[2], 10);
     }
 
-    if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
+    if (
+      isNaN(year) ||
+      isNaN(month) ||
+      isNaN(day) ||
+      month < 1 ||
+      month > 12 ||
+      day < 1 ||
+      day > 31
+    ) {
       return null;
     }
 
@@ -125,7 +136,9 @@ export class BankStatementParser {
   /**
    * Parses amount numeric value handling negative values, currency symbols and formats ($ 1,234.56 or S/ 1.234,56).
    */
-  static parseAmount(amountStr: string): { amount: number; inferredType?: TransactionType } | null {
+  static parseAmount(
+    amountStr: string,
+  ): { amount: number; inferredType?: TransactionType } | null {
     if (!amountStr) return null;
 
     let clean = amountStr.trim().replace(/[^0-9.,+-]/g, '');
@@ -164,7 +177,11 @@ export class BankStatementParser {
   /**
    * Checks if a parsed row is a duplicate against existing transactions for the selected account.
    */
-  static isDuplicateTransaction(row: { date: string; amount: number; type: TransactionType }, existingTransactions: Transaction[], accountId: string): boolean {
+  static isDuplicateTransaction(
+    row: { date: string; amount: number; type: TransactionType },
+    existingTransactions: Transaction[],
+    accountId: string,
+  ): boolean {
     const rowDate = row.date.slice(0, 10);
 
     return existingTransactions.some((tx) => {
@@ -211,7 +228,9 @@ export class BankStatementParser {
           raw: row,
           isDuplicate: false,
           isValid: false,
-          errorMessage: !parsedDate ? 'Formato de fecha inválido' : 'Monto inválido',
+          errorMessage: !parsedDate
+            ? 'Formato de fecha inválido'
+            : 'Monto inválido',
         });
         continue;
       }
@@ -219,16 +238,29 @@ export class BankStatementParser {
       let type: TransactionType = parsedAmt.inferredType || 'EXPENSE';
 
       // Override type if type column is configured
-      if (mapping.typeColumnIndex !== undefined && row[mapping.typeColumnIndex]) {
+      if (
+        mapping.typeColumnIndex !== undefined &&
+        row[mapping.typeColumnIndex]
+      ) {
         const typeVal = row[mapping.typeColumnIndex].toLowerCase();
-        if (mapping.incomeIndicator && typeVal.includes(mapping.incomeIndicator.toLowerCase())) {
+        if (
+          mapping.incomeIndicator &&
+          typeVal.includes(mapping.incomeIndicator.toLowerCase())
+        ) {
           type = 'INCOME';
-        } else if (mapping.expenseIndicator && typeVal.includes(mapping.expenseIndicator.toLowerCase())) {
+        } else if (
+          mapping.expenseIndicator &&
+          typeVal.includes(mapping.expenseIndicator.toLowerCase())
+        ) {
           type = 'EXPENSE';
         }
       }
 
-      const isDuplicate = this.isDuplicateTransaction({ date: parsedDate, amount: parsedAmt.amount, type }, existingTransactions, accountId);
+      const isDuplicate = this.isDuplicateTransaction(
+        { date: parsedDate, amount: parsedAmt.amount, type },
+        existingTransactions,
+        accountId,
+      );
 
       results.push({
         date: parsedDate,

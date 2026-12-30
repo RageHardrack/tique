@@ -1,5 +1,7 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+
 import { useTaxStore } from './tax.store';
 import { TaxApiClient } from '../../infrastructure/api/TaxApiClient';
 

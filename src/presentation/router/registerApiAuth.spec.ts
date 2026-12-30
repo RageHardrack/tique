@@ -1,11 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPinia, setActivePinia } from 'pinia';
-import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { defineComponent } from 'vue';
 
-import { ApiClient } from '../../infrastructure/api/api-client';
+import { createPinia, setActivePinia } from 'pinia';
+
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { useAuthStore } from '../store/auth';
 import { registerApiAuth } from './registerApiAuth';
+import { ApiClient } from '../../infrastructure/api/api-client';
 
 const Blank = defineComponent({ template: '<div />' });
 
@@ -14,13 +17,21 @@ const buildRouter = (): Router =>
     history: createMemoryHistory(),
     routes: [
       { path: '/login', name: 'login', component: Blank },
-      { path: '/dashboard', name: 'dashboard', component: Blank, meta: { requiresAuth: true } },
+      {
+        path: '/dashboard',
+        name: 'dashboard',
+        component: Blank,
+        meta: { requiresAuth: true },
+      },
       { path: '/about', name: 'about', component: Blank },
     ],
   });
 
 const jsonResponse = (body: unknown, status = 200): Response =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
 describe('registerApiAuth', () => {
   const originalFetch = globalThis.fetch;
@@ -56,10 +67,14 @@ describe('registerApiAuth', () => {
     authStore.accessToken = 'expired-token';
     localStorage.setItem('tique_access_token', 'expired-token');
     registerApiAuth(router, authStore);
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(jsonResponse({ message: 'Unauthorized' }, 401));
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ message: 'Unauthorized' }, 401),
+    );
 
     await expect(ApiClient.get('/accounts')).rejects.toThrow('Unauthorized');
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('login'));
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.name).toBe('login'),
+    );
 
     expect(authStore.accessToken).toBeNull();
     expect(localStorage.getItem('tique_access_token')).toBeNull();
@@ -81,7 +96,9 @@ describe('registerApiAuth', () => {
     const calls = vi.mocked(globalThis.fetch).mock.calls;
     expect(calls).toHaveLength(1);
     expect(String(calls[0][0])).toContain('/accounts');
-    expect(calls.some(([url]) => String(url).includes('/auth/logout'))).toBe(false);
+    expect(calls.some(([url]) => String(url).includes('/auth/logout'))).toBe(
+      false,
+    );
     expect(authStore.accessToken).toBeNull();
   });
 
@@ -91,7 +108,9 @@ describe('registerApiAuth', () => {
     const authStore = useAuthStore();
     authStore.accessToken = 'expired-token';
     registerApiAuth(router, authStore);
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(jsonResponse({ message: 'Unauthorized' }, 401));
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      jsonResponse({ message: 'Unauthorized' }, 401),
+    );
 
     await expect(ApiClient.get('/accounts')).rejects.toThrow('Unauthorized');
 

@@ -26,13 +26,16 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - name: Setup Bun (v1.4)
+      - name: Setup Bun (v1.5)
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: 1.4.0
+          bun-version: 1.5.0
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Format check
+        run: bun run format:check
 
       # Gate at critical: the four known moderate advisories live in build/test
       # tooling only and stay visible below the threshold (DEP-2).

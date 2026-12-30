@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
+
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+
 import TopNav from './TopNav.vue';
 
 describe('TopNav.vue - Mobile-First Header & Top Navigation', () => {
@@ -37,7 +39,9 @@ describe('TopNav.vue - Mobile-First Header & Top Navigation', () => {
   });
 
   it('renders title with flex-1 and truncation to prevent layout crowding', () => {
-    const wrapper = createWrapper({ title: 'Resumen Financiero y Métricas del Mes' });
+    const wrapper = createWrapper({
+      title: 'Resumen Financiero y Métricas del Mes',
+    });
     const title = wrapper.find('h1');
     expect(title.classes()).toContain('truncate');
 
@@ -58,7 +62,9 @@ describe('TopNav.vue - Mobile-First Header & Top Navigation', () => {
   it('renders accessible rates button with text hidden on mobile and aria-label', () => {
     const wrapper = createWrapper();
     const buttons = wrapper.findAll('button');
-    const ratesBtn = buttons.find((b) => b.attributes('aria-label') === 'Tasas de cambio');
+    const ratesBtn = buttons.find(
+      (b) => b.attributes('aria-label') === 'Tasas de cambio',
+    );
     expect(ratesBtn).toBeDefined();
     expect(ratesBtn?.html()).toContain('hidden sm:inline');
   });

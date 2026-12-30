@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
+import { memberName } from './compute';
 import { FREQUENCY_LABELS, SPLIT_METHOD_LABELS } from './labels';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   HouseholdMember,
   SharedBillTemplate,
 } from '../../../core/entities/SharedExpense';
-import { memberName } from './compute';
 
 interface Props {
   templates: SharedBillTemplate[];
@@ -99,7 +99,9 @@ function payer(template: SharedBillTemplate): string {
             </p>
           </div>
           <div>
-            <span class="md:hidden block text-slate-500">Próximo vencimiento</span>
+            <span class="md:hidden block text-slate-500"
+              >Próximo vencimiento</span
+            >
             <p class="font-semibold text-slate-800 dark:text-slate-100">
               {{ dueDate(template) }}
             </p>

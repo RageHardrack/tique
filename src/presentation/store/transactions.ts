@@ -50,8 +50,7 @@ export const useTransactionStore = defineStore('transactions', () => {
       .filter((t) => t.type === 'EXPENSE' || t.type === 'REIMBURSEMENT')
       .reduce(
         (sum, t) =>
-          sum +
-          (t.type === 'REIMBURSEMENT' ? -(t.amount || 0) : t.amount || 0),
+          sum + (t.type === 'REIMBURSEMENT' ? -(t.amount || 0) : t.amount || 0),
         0,
       );
   });

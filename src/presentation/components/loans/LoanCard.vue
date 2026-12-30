@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import type { Loan } from '../../../core/entities/Loan';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
 import { useExchangeRateStore } from '../../store/exchange-rates';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 
 interface Props {
   loan: Loan;
@@ -28,10 +29,15 @@ const paidAmount = computed(() => {
 
 const progressPercentage = computed(() => {
   if (props.loan.amount <= 0) return 100;
-  return Math.min(100, Math.round((paidAmount.value / props.loan.amount) * 100));
+  return Math.min(
+    100,
+    Math.round((paidAmount.value / props.loan.amount) * 100),
+  );
 });
 
-const isFullyPaid = computed(() => props.loan.status === 'PAID' || props.loan.remainingAmount <= 0.01);
+const isFullyPaid = computed(
+  () => props.loan.status === 'PAID' || props.loan.remainingAmount <= 0.01,
+);
 
 const isOverdue = computed(() => {
   if (isFullyPaid.value || !props.loan.dueDate) return false;
@@ -77,11 +83,18 @@ function formatDate(dateStr?: string | null) {
           </span>
 
           <span
-            v-if="loan.installmentsCount || (loan.notes && loan.notes.includes('cuotas'))"
+            v-if="
+              loan.installmentsCount ||
+              (loan.notes && loan.notes.includes('cuotas'))
+            "
             class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center gap-1"
           >
             <UIcon name="i-heroicons-calendar-days" class="w-3 h-3" />
-            {{ loan.installmentsCount ? loan.installmentsCount + ' cuotas' : 'Plan a Cuotas' }}
+            {{
+              loan.installmentsCount
+                ? loan.installmentsCount + ' cuotas'
+                : 'Plan a Cuotas'
+            }}
           </span>
 
           <span
@@ -98,7 +111,9 @@ function formatDate(dateStr?: string | null) {
           </span>
         </div>
 
-        <h3 class="text-base font-black text-slate-900 dark:text-white tracking-tight">
+        <h3
+          class="text-base font-black text-slate-900 dark:text-white tracking-tight"
+        >
           {{ loan.personName }}
         </h3>
       </div>
@@ -129,7 +144,9 @@ function formatDate(dateStr?: string | null) {
     <!-- Main Amounts (Saldo Pendiente vs Total) -->
     <div class="my-4 space-y-3">
       <div>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <span
+          class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+        >
           Saldo Pendiente
         </span>
         <div
@@ -148,17 +165,31 @@ function formatDate(dateStr?: string | null) {
           v-if="loan.currency !== rateStore.baseCurrency && !isFullyPaid"
           class="text-xs font-semibold text-slate-500 dark:text-sky-400 mt-0.5"
         >
-          ≈ {{ format(rateStore.convert(loan.remainingAmount, loan.currency), rateStore.baseCurrency) }}
+          ≈
+          {{
+            format(
+              rateStore.convert(loan.remainingAmount, loan.currency),
+              rateStore.baseCurrency,
+            )
+          }}
         </p>
       </div>
 
       <!-- Barra de Progreso de Amortización -->
       <div class="space-y-1">
-        <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-          <span>Abonado: {{ format(paidAmount, loan.currency) }} ({{ progressPercentage }}%)</span>
+        <div
+          class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400"
+        >
+          <span
+            >Abonado: {{ format(paidAmount, loan.currency) }} ({{
+              progressPercentage
+            }}%)</span
+          >
           <span>Total: {{ format(loan.amount, loan.currency) }}</span>
         </div>
-        <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-[#0f1523] overflow-hidden border border-slate-200 dark:border-slate-800">
+        <div
+          class="h-2 w-full rounded-full bg-slate-100 dark:bg-[#0f1523] overflow-hidden border border-slate-200 dark:border-slate-800"
+        >
           <div
             class="h-full rounded-full transition-all duration-500"
             :class="[
@@ -174,17 +205,26 @@ function formatDate(dateStr?: string | null) {
       </div>
 
       <!-- Fecha de Vencimiento y Notas -->
-      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
+      <div
+        class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1"
+      >
         <div class="flex items-center gap-1">
           <span class="i-heroicons-calendar text-xs" />
           <span>{{ formatDate(loan.dueDate) }}</span>
         </div>
-        <span v-if="loan.payments && loan.payments.length > 0" class="text-[11px] font-medium">
-          {{ loan.payments.length }} {{ loan.payments.length === 1 ? 'abono' : 'abonos' }}
+        <span
+          v-if="loan.payments && loan.payments.length > 0"
+          class="text-[11px] font-medium"
+        >
+          {{ loan.payments.length }}
+          {{ loan.payments.length === 1 ? 'abono' : 'abonos' }}
         </span>
       </div>
 
-      <p v-if="loan.notes" class="text-xs text-slate-600 dark:text-slate-400 italic bg-slate-50 dark:bg-[#0f1523] p-2 rounded-lg border border-slate-100 dark:border-slate-800/80">
+      <p
+        v-if="loan.notes"
+        class="text-xs text-slate-600 dark:text-slate-400 italic bg-slate-50 dark:bg-[#0f1523] p-2 rounded-lg border border-slate-100 dark:border-slate-800/80"
+      >
         "{{ loan.notes }}"
       </p>
     </div>

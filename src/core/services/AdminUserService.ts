@@ -1,5 +1,5 @@
-import { ApiClient } from '../../infrastructure/api/api-client';
 import type { UserRole } from '../entities/User';
+import { ApiClient } from '../../infrastructure/api/api-client';
 
 export interface AdminUserSummary {
   id: string;
@@ -62,7 +62,11 @@ export class AdminUserService {
     id: string,
     payload: UpdateAdminUserPayload,
   ): Promise<AdminUserSummary> {
-    return ApiClient.patch<AdminUserSummary>(`/admin/users/${id}`, payload, token);
+    return ApiClient.patch<AdminUserSummary>(
+      `/admin/users/${id}`,
+      payload,
+      token,
+    );
   }
 
   static async resetPassword(

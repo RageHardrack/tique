@@ -3,8 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAccountStore } from './accounts';
-import { ApiClient } from '../../infrastructure/api/api-client';
 import type { Account } from '../../core/entities/Account';
+import { ApiClient } from '../../infrastructure/api/api-client';
 
 vi.mock('../../infrastructure/api/api-client', () => ({
   ApiClient: {

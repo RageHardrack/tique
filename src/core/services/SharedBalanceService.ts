@@ -97,8 +97,7 @@ export class SharedBalanceService {
       const existing = balances.get(key) ?? {
         householdId,
         counterpartyUserId,
-        counterpartyName:
-          names.get(counterpartyUserId) || counterpartyUserId,
+        counterpartyName: names.get(counterpartyUserId) || counterpartyUserId,
         currency,
         theyOweYou: 0,
         youOweThem: 0,
@@ -116,9 +115,7 @@ export class SharedBalanceService {
     };
 
     for (const bill of activeBills) {
-      const billShares = shareRows.filter(
-        (share) => share.billId === bill.id,
-      );
+      const billShares = shareRows.filter((share) => share.billId === bill.id);
       if (bill.payerUserId === userId) {
         for (const share of billShares) {
           if (share.userId === userId) continue;

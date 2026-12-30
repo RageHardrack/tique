@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import type { PeriodicTrendPoint } from '../../../core/services/AnalyticsService';
 
 interface Props {
@@ -224,9 +225,7 @@ const savingsRatio = computed(() => {
                 <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                 Gastos del Periodo
               </span>
-              <span
-                class="font-black text-rose-600 dark:text-rose-400 text-sm"
-              >
+              <span class="font-black text-rose-600 dark:text-rose-400 text-sm">
                 {{ formatFn(singlePoint.expenses, baseCurrency) }}
               </span>
             </div>

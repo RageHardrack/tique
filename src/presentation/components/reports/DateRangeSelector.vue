@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+
 import {
   DateRangeService,
   type TimeWindowPreset,
@@ -24,16 +25,32 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: TimeWindowPreset): void;
   (e: 'update:customStartDate', value: string): void;
   (e: 'update:customEndDate', value: string): void;
-  (e: 'change', range: { preset: TimeWindowPreset; startDate: Date; endDate: Date; label: string }): void;
+  (
+    e: 'change',
+    range: {
+      preset: TimeWindowPreset;
+      startDate: Date;
+      endDate: Date;
+      label: string;
+    },
+  ): void;
 }>();
 
 const presets: { label: string; value: TimeWindowPreset; icon: string }[] = [
   { label: 'Este Mes', value: 'MONTHLY', icon: 'i-heroicons-calendar-days' },
   { label: 'Bimestral', value: 'BI_MONTHLY', icon: 'i-heroicons-calendar' },
   { label: 'Trimestral', value: 'QUARTERLY', icon: 'i-heroicons-squares-plus' },
-  { label: 'Semestral', value: 'SEMI_ANNUAL', icon: 'i-heroicons-chart-bar-square' },
+  {
+    label: 'Semestral',
+    value: 'SEMI_ANNUAL',
+    icon: 'i-heroicons-chart-bar-square',
+  },
   { label: 'Año Completo', value: 'FULL_YEAR', icon: 'i-heroicons-globe-alt' },
-  { label: 'Personalizado', value: 'CUSTOM', icon: 'i-heroicons-adjustments-horizontal' },
+  {
+    label: 'Personalizado',
+    value: 'CUSTOM',
+    icon: 'i-heroicons-adjustments-horizontal',
+  },
 ];
 
 const initialMonthlyRange = DateRangeService.calculateRange(
@@ -43,9 +60,12 @@ const initialMonthlyRange = DateRangeService.calculateRange(
   new Date(),
   props.timezone,
 );
-const internalStart = ref(props.customStartDate || initialMonthlyRange.startDay);
+const internalStart = ref(
+  props.customStartDate || initialMonthlyRange.startDay,
+);
 const internalEnd = ref(
-  props.customEndDate || DateRangeService.toInputDateString(new Date(), props.timezone),
+  props.customEndDate ||
+    DateRangeService.toInputDateString(new Date(), props.timezone),
 );
 
 function selectPreset(preset: TimeWindowPreset) {
@@ -114,14 +134,22 @@ watch(
       class="p-4 rounded-2xl bg-white dark:bg-[#162032]/95 border border-slate-200 dark:border-[#283a59] shadow-sm animate-fadeIn space-y-3"
     >
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 dark:text-[#4D7EA8] uppercase tracking-wider flex items-center gap-1.5">
-          <UIcon name="i-heroicons-calendar-days" class="w-4 h-4 text-primary-500" />
+        <span
+          class="text-xs font-bold text-slate-500 dark:text-[#4D7EA8] uppercase tracking-wider flex items-center gap-1.5"
+        >
+          <UIcon
+            name="i-heroicons-calendar-days"
+            class="w-4 h-4 text-primary-500"
+          />
           Seleccionar Rango de Fechas
         </span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label for="custom-start-date" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+          <label
+            for="custom-start-date"
+            class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1"
+          >
             Fecha Desde
           </label>
           <UInput
@@ -135,7 +163,10 @@ watch(
           />
         </div>
         <div>
-          <label for="custom-end-date" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+          <label
+            for="custom-end-date"
+            class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1"
+          >
             Fecha Hasta
           </label>
           <UInput

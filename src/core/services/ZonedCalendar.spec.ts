@@ -12,7 +12,9 @@ describe('ZonedCalendar', () => {
   describe('resolveZone (zone = user.timezone ?? "UTC")', () => {
     it('keeps a valid IANA zone', () => {
       expect(ZonedCalendar.resolveZone('America/Lima')).toBe('America/Lima');
-      expect(ZonedCalendar.resolveZone('America/Caracas')).toBe('America/Caracas');
+      expect(ZonedCalendar.resolveZone('America/Caracas')).toBe(
+        'America/Caracas',
+      );
       expect(ZonedCalendar.resolveZone('UTC')).toBe('UTC');
     });
 
@@ -35,7 +37,9 @@ describe('ZonedCalendar', () => {
         month: 10,
         key: '2026-10',
       });
-      expect(ZonedCalendar.monthKey(BOUNDARY_INSTANT, 'America/Caracas')).toEqual({
+      expect(
+        ZonedCalendar.monthKey(BOUNDARY_INSTANT, 'America/Caracas'),
+      ).toEqual({
         year: 2026,
         month: 11,
         key: '2026-11',
@@ -48,8 +52,12 @@ describe('ZonedCalendar', () => {
     });
 
     it('is independent of the machine time zone', () => {
-      expect(ZonedCalendar.monthKey(new Date('2026-12-31T23:59:59.999Z'), 'UTC').key).toBe('2026-12');
-      expect(ZonedCalendar.monthKey(new Date('2026-01-01T00:00:00.000Z'), 'UTC').key).toBe('2026-01');
+      expect(
+        ZonedCalendar.monthKey(new Date('2026-12-31T23:59:59.999Z'), 'UTC').key,
+      ).toBe('2026-12');
+      expect(
+        ZonedCalendar.monthKey(new Date('2026-01-01T00:00:00.000Z'), 'UTC').key,
+      ).toBe('2026-01');
     });
   });
 
@@ -98,21 +106,33 @@ describe('ZonedCalendar', () => {
 
   describe('dayKey', () => {
     it('reads the calendar day of the instant in the zone', () => {
-      expect(ZonedCalendar.dayKey(BOUNDARY_INSTANT, 'America/Lima')).toBe('2026-10-31');
-      expect(ZonedCalendar.dayKey(BOUNDARY_INSTANT, 'America/Caracas')).toBe('2026-11-01');
+      expect(ZonedCalendar.dayKey(BOUNDARY_INSTANT, 'America/Lima')).toBe(
+        '2026-10-31',
+      );
+      expect(ZonedCalendar.dayKey(BOUNDARY_INSTANT, 'America/Caracas')).toBe(
+        '2026-11-01',
+      );
       expect(ZonedCalendar.dayKey(BOUNDARY_INSTANT, null)).toBe('2026-11-01');
     });
 
     it('keeps a date-only row stored at 12:00Z on its day in Lima, Caracas and UTC', () => {
-      expect(ZonedCalendar.dayKey(MIDDAY_DAY_ROW, 'America/Lima')).toBe('2026-10-15');
-      expect(ZonedCalendar.dayKey(MIDDAY_DAY_ROW, 'America/Caracas')).toBe('2026-10-15');
+      expect(ZonedCalendar.dayKey(MIDDAY_DAY_ROW, 'America/Lima')).toBe(
+        '2026-10-15',
+      );
+      expect(ZonedCalendar.dayKey(MIDDAY_DAY_ROW, 'America/Caracas')).toBe(
+        '2026-10-15',
+      );
       expect(ZonedCalendar.dayKey(MIDDAY_DAY_ROW, 'UTC')).toBe('2026-10-15');
       expect(ZonedCalendar.dayKey(MIDDAY_DAY_ROW, null)).toBe('2026-10-15');
     });
 
     it('accepts a Date and a bare calendar day', () => {
-      expect(ZonedCalendar.dayKey(new Date('2026-10-15T12:00:00.000Z'), 'UTC')).toBe('2026-10-15');
-      expect(ZonedCalendar.dayKey('2026-10-15', 'America/Lima')).toBe('2026-10-15');
+      expect(
+        ZonedCalendar.dayKey(new Date('2026-10-15T12:00:00.000Z'), 'UTC'),
+      ).toBe('2026-10-15');
+      expect(ZonedCalendar.dayKey('2026-10-15', 'America/Lima')).toBe(
+        '2026-10-15',
+      );
     });
 
     it('returns an empty key for an invalid date', () => {
@@ -146,14 +166,20 @@ describe('ZonedCalendar', () => {
     });
 
     it('is NaN for an invalid date', () => {
-      expect(Number.isNaN(ZonedCalendar.dayNumber('not-a-date', 'UTC'))).toBe(true);
+      expect(Number.isNaN(ZonedCalendar.dayNumber('not-a-date', 'UTC'))).toBe(
+        true,
+      );
     });
   });
 
   describe('formatDayKey', () => {
     it('formats a calendar day without shifting it in any machine zone', () => {
-      expect(ZonedCalendar.formatDayKey('2026-08-01', 'D MMM YYYY')).toBe('1 ago 2026');
-      expect(ZonedCalendar.formatDayKey('2026-12-31', 'D MMM YYYY')).toBe('31 dic 2026');
+      expect(ZonedCalendar.formatDayKey('2026-08-01', 'D MMM YYYY')).toBe(
+        '1 ago 2026',
+      );
+      expect(ZonedCalendar.formatDayKey('2026-12-31', 'D MMM YYYY')).toBe(
+        '31 dic 2026',
+      );
     });
   });
 });

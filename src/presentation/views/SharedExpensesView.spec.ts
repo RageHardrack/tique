@@ -4,10 +4,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '../store/auth';
+import SharedExpensesView from './SharedExpensesView.vue';
+import { useExchangeRateStore } from '../store/exchange-rates';
 import { ApiClient } from '../../infrastructure/api/api-client';
 import { CurrencyFormatter } from '../../core/services/CurrencyFormatter';
-import { useExchangeRateStore } from '../store/exchange-rates';
-import SharedExpensesView from './SharedExpensesView.vue';
 import type {
   Household,
   HouseholdBalance,
@@ -276,7 +276,9 @@ describe('SharedExpensesView.vue (Slice S4)', () => {
     expect(wrapper.text()).toContain('Invitaciones pendientes');
     expect(wrapper.text()).toContain('Familia');
 
-    await wrapper.get('[data-testid="accept-invitation-inv-1"]').trigger('click');
+    await wrapper
+      .get('[data-testid="accept-invitation-inv-1"]')
+      .trigger('click');
     await flushPromises();
     expect(ApiClient.post).toHaveBeenCalledWith(
       '/invitations/inv-1/accept',
@@ -284,7 +286,9 @@ describe('SharedExpensesView.vue (Slice S4)', () => {
       'token-1',
     );
 
-    await wrapper.get('[data-testid="decline-invitation-inv-2"]').trigger('click');
+    await wrapper
+      .get('[data-testid="decline-invitation-inv-2"]')
+      .trigger('click');
     await flushPromises();
     expect(ApiClient.post).toHaveBeenCalledWith(
       '/invitations/inv-2/decline',

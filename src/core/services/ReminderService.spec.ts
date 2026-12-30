@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ReminderService, type SubscriptionReminder } from './ReminderService';
+
 import type { Subscription } from '../entities/Subscription';
+import { ReminderService, type SubscriptionReminder } from './ReminderService';
 
 describe('ReminderService', () => {
   const baseDate = new Date('2026-08-26T12:00:00.000Z');
@@ -23,7 +24,11 @@ describe('ReminderService', () => {
 
   describe('calculateDaysRemaining', () => {
     it('returns 0 when due date matches today', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-26', baseDate, 'UTC');
+      const days = ReminderService.calculateDaysRemaining(
+        '2026-08-26',
+        baseDate,
+        'UTC',
+      );
       expect(days).toBe(0);
     });
 
@@ -37,12 +42,20 @@ describe('ReminderService', () => {
     });
 
     it('returns positive integer for future dates', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-29', baseDate, 'UTC');
+      const days = ReminderService.calculateDaysRemaining(
+        '2026-08-29',
+        baseDate,
+        'UTC',
+      );
       expect(days).toBe(3);
     });
 
     it('returns negative integer for past dates', () => {
-      const days = ReminderService.calculateDaysRemaining('2026-08-24', baseDate, 'UTC');
+      const days = ReminderService.calculateDaysRemaining(
+        '2026-08-24',
+        baseDate,
+        'UTC',
+      );
       expect(days).toBe(-2);
     });
   });
@@ -68,7 +81,11 @@ describe('ReminderService', () => {
         ),
       ).toBe(-1);
       expect(
-        ReminderService.calculateDaysRemaining('2026-10-31', boundaryInstant, null),
+        ReminderService.calculateDaysRemaining(
+          '2026-10-31',
+          boundaryInstant,
+          null,
+        ),
       ).toBe(-1);
     });
 
@@ -123,37 +140,78 @@ describe('ReminderService', () => {
 
   describe('getUrgencyBadgeText', () => {
     it('formats DUE_TODAY correctly', () => {
-      expect(ReminderService.getUrgencyBadgeText(0, 'DUE_TODAY')).toBe('Vence hoy');
+      expect(ReminderService.getUrgencyBadgeText(0, 'DUE_TODAY')).toBe(
+        'Vence hoy',
+      );
     });
 
     it('formats DUE_SOON for 1 day as Vence mañana', () => {
-      expect(ReminderService.getUrgencyBadgeText(1, 'DUE_SOON')).toBe('Vence mañana');
+      expect(ReminderService.getUrgencyBadgeText(1, 'DUE_SOON')).toBe(
+        'Vence mañana',
+      );
     });
 
     it('formats DUE_SOON for multiple days', () => {
-      expect(ReminderService.getUrgencyBadgeText(2, 'DUE_SOON')).toBe('Vence en 2 días');
+      expect(ReminderService.getUrgencyBadgeText(2, 'DUE_SOON')).toBe(
+        'Vence en 2 días',
+      );
     });
 
     it('formats OVERDUE for 1 day as Venció ayer', () => {
-      expect(ReminderService.getUrgencyBadgeText(-1, 'OVERDUE')).toBe('Venció ayer');
+      expect(ReminderService.getUrgencyBadgeText(-1, 'OVERDUE')).toBe(
+        'Venció ayer',
+      );
     });
 
     it('formats OVERDUE for multiple days', () => {
-      expect(ReminderService.getUrgencyBadgeText(-3, 'OVERDUE')).toBe('Venció hace 3 días');
+      expect(ReminderService.getUrgencyBadgeText(-3, 'OVERDUE')).toBe(
+        'Venció hace 3 días',
+      );
     });
   });
 
   describe('getUrgentReminders', () => {
     const subscriptions: Subscription[] = [
-      mockSub({ id: 's1', name: 'Spotify', nextDueDate: '2026-08-26', amount: 29.9 }), // today (0)
-      mockSub({ id: 's2', name: 'iCloud', nextDueDate: '2026-08-25', amount: 9.9 }), // overdue (-1)
-      mockSub({ id: 's3', name: 'GSuite', nextDueDate: '2026-08-28', amount: 20 }), // due soon (2)
-      mockSub({ id: 's4', name: 'Hosting', nextDueDate: '2026-09-15', amount: 100 }), // normal (20)
-      mockSub({ id: 's5', name: 'Gym Inactive', nextDueDate: '2026-08-26', isActive: false }), // inactive
+      mockSub({
+        id: 's1',
+        name: 'Spotify',
+        nextDueDate: '2026-08-26',
+        amount: 29.9,
+      }), // today (0)
+      mockSub({
+        id: 's2',
+        name: 'iCloud',
+        nextDueDate: '2026-08-25',
+        amount: 9.9,
+      }), // overdue (-1)
+      mockSub({
+        id: 's3',
+        name: 'GSuite',
+        nextDueDate: '2026-08-28',
+        amount: 20,
+      }), // due soon (2)
+      mockSub({
+        id: 's4',
+        name: 'Hosting',
+        nextDueDate: '2026-09-15',
+        amount: 100,
+      }), // normal (20)
+      mockSub({
+        id: 's5',
+        name: 'Gym Inactive',
+        nextDueDate: '2026-08-26',
+        isActive: false,
+      }), // inactive
     ];
 
     const accountsMap = { 'acc-1': 'Cuenta BCP' };
-    const categoriesMap = { 'cat-1': { name: 'Entretenimiento', icon: 'i-heroicons-film', color: '#EF4444' } };
+    const categoriesMap = {
+      'cat-1': {
+        name: 'Entretenimiento',
+        icon: 'i-heroicons-film',
+        color: '#EF4444',
+      },
+    };
     const formatFn = (amt: number, curr: string) => `${curr} ${amt.toFixed(2)}`;
 
     it('filters only active subscriptions due within threshold or overdue, sorted by urgency', () => {
@@ -200,7 +258,11 @@ describe('ReminderService', () => {
     it('classifies reminders by the session user local day (S1)', () => {
       const boundaryInstant = new Date('2026-11-01T04:30:00.000Z');
       const zoneSubscriptions: Subscription[] = [
-        mockSub({ id: 'boundary', name: 'Alquiler', nextDueDate: '2026-10-31' }),
+        mockSub({
+          id: 'boundary',
+          name: 'Alquiler',
+          nextDueDate: '2026-10-31',
+        }),
         mockSub({ id: 'two-days', name: 'Seguro', nextDueDate: '2026-11-02' }),
       ];
 

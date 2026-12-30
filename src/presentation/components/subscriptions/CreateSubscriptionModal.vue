@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
-import type { Category } from '../../../core/entities/Category';
-import type { RecurrenceFrequency, Subscription } from '../../../core/entities/Subscription';
-import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
-import { DateFormatter } from '../../../core/services/DateFormatter';
 import SearchableSelect from '../base/SearchableSelect.vue';
+import type { Category } from '../../../core/entities/Category';
+import { DateFormatter } from '../../../core/services/DateFormatter';
+import { SUPPORTED_CURRENCIES } from '../../../core/services/CurrencyFormatter';
 import type {
   Account,
   SupportedCurrency,
 } from '../../../core/entities/Account';
+import type {
+  RecurrenceFrequency,
+  Subscription,
+} from '../../../core/entities/Subscription';
 
 interface Props {
   open: boolean;
@@ -121,10 +124,15 @@ watch(
         accountId.value = props.subscription.accountId;
         categoryId.value = props.subscription.categoryId || '';
         amount.value = props.subscription.amount;
-        currency.value = (props.subscription.currency as SupportedCurrency) || props.baseCurrency;
+        currency.value =
+          (props.subscription.currency as SupportedCurrency) ||
+          props.baseCurrency;
         frequency.value = props.subscription.frequency;
-        customIntervalDays.value = props.subscription.customIntervalDays || undefined;
-        nextDueDate.value = DateFormatter.toInputDate(props.subscription.nextDueDate);
+        customIntervalDays.value =
+          props.subscription.customIntervalDays || undefined;
+        nextDueDate.value = DateFormatter.toInputDate(
+          props.subscription.nextDueDate,
+        );
       } else {
         name.value = '';
         accountId.value = props.accounts[0]?.id || '';
@@ -155,8 +163,12 @@ function handleSubmit() {
     errorMessage.value = 'El monto recurrente debe ser mayor a 0';
     return;
   }
-  if (frequency.value === 'CUSTOM' && (!customIntervalDays.value || customIntervalDays.value <= 0)) {
-    errorMessage.value = 'Ingresa los días de intervalo para la frecuencia personalizada';
+  if (
+    frequency.value === 'CUSTOM' &&
+    (!customIntervalDays.value || customIntervalDays.value <= 0)
+  ) {
+    errorMessage.value =
+      'Ingresa los días de intervalo para la frecuencia personalizada';
     return;
   }
   if (!nextDueDate.value) {
@@ -366,7 +378,8 @@ function handleSubmit() {
                 class="w-full"
               />
               <p class="text-[11px] text-slate-400">
-                Se programará el siguiente pago cada {{ customIntervalDays || 'X' }} días tras registrar el cobro.
+                Se programará el siguiente pago cada
+                {{ customIntervalDays || 'X' }} días tras registrar el cobro.
               </p>
             </div>
           </div>
@@ -379,10 +392,20 @@ function handleSubmit() {
           <div
             class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#283a59]/60"
           >
-            <UButton color="neutral" variant="ghost" :disabled="isSubmitting" @click="isOpen = false">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="isSubmitting"
+              @click="isOpen = false"
+            >
               Cancelar
             </UButton>
-            <UButton type="submit" color="primary" icon="i-heroicons-check" :loading="isSubmitting">
+            <UButton
+              type="submit"
+              color="primary"
+              icon="i-heroicons-check"
+              :loading="isSubmitting"
+            >
               Guardar Suscripción
             </UButton>
           </div>

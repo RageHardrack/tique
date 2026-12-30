@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import type { SubscriptionReminder } from '../../../core/services/ReminderService';
 import type { SharedReminder } from '../../../core/services/SharedReminderService';
 
@@ -39,7 +40,9 @@ const dueTodayCount = computed(
           <UIcon name="i-heroicons-bell-alert" class="h-5 w-5 animate-pulse" />
         </div>
         <div>
-          <h3 class="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <h3
+            class="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2"
+          >
             Recordatorios de Pagos Próximos
             <span
               v-if="overdueCount > 0"
@@ -55,7 +58,8 @@ const dueTodayCount = computed(
             </span>
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Tienes pagos automáticos o suscripciones programadas para los próximos días.
+            Tienes pagos automáticos o suscripciones programadas para los
+            próximos días.
           </p>
         </div>
       </div>
@@ -108,10 +112,15 @@ const dueTodayCount = computed(
               class="flex h-8 w-8 items-center justify-center rounded-lg text-white font-bold"
               :style="{ backgroundColor: r.categoryColor || '#3B82F6' }"
             >
-              <UIcon :name="r.categoryIcon || 'i-heroicons-arrow-path'" class="h-4 w-4" />
+              <UIcon
+                :name="r.categoryIcon || 'i-heroicons-arrow-path'"
+                class="h-4 w-4"
+              />
             </div>
             <div>
-              <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100 leading-tight">
+              <h4
+                class="font-bold text-sm text-slate-900 dark:text-slate-100 leading-tight"
+              >
                 {{ r.subscription.name }}
               </h4>
               <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -134,9 +143,13 @@ const dueTodayCount = computed(
           </span>
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div
+          class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800"
+        >
           <div>
-            <span class="text-[10px] text-slate-400 uppercase font-semibold">Monto</span>
+            <span class="text-[10px] text-slate-400 uppercase font-semibold"
+              >Monto</span
+            >
             <div class="text-sm font-black text-slate-900 dark:text-white">
               {{ r.formattedAmount }}
             </div>

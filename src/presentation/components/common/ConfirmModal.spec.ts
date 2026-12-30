@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vitest';
+
 import ConfirmModal from './ConfirmModal.vue';
 import { useConfirm } from '../../composables/useConfirm';
 
@@ -19,7 +20,9 @@ describe('ConfirmModal.vue (Custom UI Confirmation Dialog Component)', () => {
 
     const vm = wrapper.vm as any;
     expect(vm.state.title).toBe('Eliminar movimiento');
-    expect(vm.state.message).toBe('¿Estás seguro de que deseas eliminar este movimiento?');
+    expect(vm.state.message).toBe(
+      '¿Estás seguro de que deseas eliminar este movimiento?',
+    );
     expect(vm.iconConfig.name).toBe('i-heroicons-exclamation-triangle');
     expect(vm.iconConfig.btnColor).toBe('red');
 

@@ -1,12 +1,13 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
 
-import CreateAccountModal from '../components/accounts/CreateAccountModal.vue';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+
 import CreateBudgetModal from '../components/budgets/CreateBudgetModal.vue';
+import CreateAccountModal from '../components/accounts/CreateAccountModal.vue';
 import CreateCategoryModal from '../components/categories/CreateCategoryModal.vue';
-import CreateSubscriptionModal from '../components/subscriptions/CreateSubscriptionModal.vue';
 import CreateTransactionModal from '../components/transactions/CreateTransactionModal.vue';
+import CreateSubscriptionModal from '../components/subscriptions/CreateSubscriptionModal.vue';
 
 describe('Creation Modals Logic and Emits', () => {
   beforeEach(() => {
@@ -229,8 +230,28 @@ describe('Creation Modals Logic and Emits', () => {
         props: {
           open: true,
           transaction: existingTx,
-          accounts: [{ id: 'acc-1', userId: 'u1', name: 'Main', type: 'CHECKING' as const, balance: 1000, currency: 'USD', createdAt: '', updatedAt: '' }],
-          categories: [{ id: 'cat-1', userId: 'u1', name: 'Comida', type: 'EXPENSE' as const, createdAt: '', updatedAt: '' }],
+          accounts: [
+            {
+              id: 'acc-1',
+              userId: 'u1',
+              name: 'Main',
+              type: 'CHECKING' as const,
+              balance: 1000,
+              currency: 'USD',
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
+          categories: [
+            {
+              id: 'cat-1',
+              userId: 'u1',
+              name: 'Comida',
+              type: 'EXPENSE' as const,
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
         },
       });
 
@@ -293,7 +314,18 @@ describe('Creation Modals Logic and Emits', () => {
         props: {
           open: true,
           transaction: existingTx,
-          accounts: [{ id: 'acc-1', userId: 'u1', name: 'Main', type: 'CHECKING' as const, balance: 1000, currency: 'PEN', createdAt: '', updatedAt: '' }],
+          accounts: [
+            {
+              id: 'acc-1',
+              userId: 'u1',
+              name: 'Main',
+              type: 'CHECKING' as const,
+              balance: 1000,
+              currency: 'PEN',
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
           categories: [deductibleCategory, normalCategory],
         },
       });
@@ -382,7 +414,16 @@ describe('Creation Modals Logic and Emits', () => {
         props: {
           open: true,
           budget: existingBudget,
-          categories: [{ id: 'cat-1', userId: 'u1', name: 'Supermercado', type: 'EXPENSE' as const, createdAt: '', updatedAt: '' }],
+          categories: [
+            {
+              id: 'cat-1',
+              userId: 'u1',
+              name: 'Supermercado',
+              type: 'EXPENSE' as const,
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
           baseCurrency: 'USD',
         },
       });
@@ -465,7 +506,18 @@ describe('Creation Modals Logic and Emits', () => {
         props: {
           open: true,
           subscription: existingSub,
-          accounts: [{ id: 'acc-1', userId: 'u1', name: 'Main', type: 'CHECKING' as const, balance: 1000, currency: 'USD', createdAt: '', updatedAt: '' }],
+          accounts: [
+            {
+              id: 'acc-1',
+              userId: 'u1',
+              name: 'Main',
+              type: 'CHECKING' as const,
+              balance: 1000,
+              currency: 'USD',
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
           categories: [],
           baseCurrency: 'USD',
         },
@@ -492,7 +544,18 @@ describe('Creation Modals Logic and Emits', () => {
       const wrapper = mount(CreateSubscriptionModal, {
         props: {
           open: true,
-          accounts: [{ id: 'acc-1', userId: 'u1', name: 'Main', type: 'CHECKING' as const, balance: 1000, currency: 'USD', createdAt: '', updatedAt: '' }],
+          accounts: [
+            {
+              id: 'acc-1',
+              userId: 'u1',
+              name: 'Main',
+              type: 'CHECKING' as const,
+              balance: 1000,
+              currency: 'USD',
+              createdAt: '',
+              updatedAt: '',
+            },
+          ],
           categories: [],
           baseCurrency: 'USD',
         },

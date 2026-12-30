@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { useConfirm } from './useConfirm';
 
 describe('useConfirm Composable (Promise-based UI Confirmation Dialog)', () => {

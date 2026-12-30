@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
-import SharedExpensesDialog from './SharedExpensesDialog.vue';
-import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
-import { previewSplit } from '../../../core/services/SplitCalculator';
 import SplitEditor from './SplitEditor.vue';
 import { splitStateFromTemplate } from './compute';
+import SharedExpensesDialog from './SharedExpensesDialog.vue';
+import { previewSplit } from '../../../core/services/SplitCalculator';
+import { CurrencyFormatter } from '../../../core/services/CurrencyFormatter';
 import type {
   ConfirmSharedBillPeriodInput,
   HouseholdMember,
@@ -91,9 +91,7 @@ function handleSubmit() {
       .map((participant) => ({
         userId: participant.userId,
         splitValue:
-          splitState.value.method === 'EQUAL'
-            ? null
-            : participant.splitValue,
+          splitState.value.method === 'EQUAL' ? null : participant.splitValue,
       })),
   });
 }
@@ -105,61 +103,61 @@ function handleSubmit() {
     title="Confirmar gasto del período"
     @update:open="isOpen = $event"
   >
-      <form v-if="template" class="space-y-4" @submit.prevent="handleSubmit">
-        <div class="space-y-1">
-          <p class="text-sm font-bold text-slate-900 dark:text-white">
-            {{ template.name }}
-          </p>
-          <p class="text-xs text-slate-500">
-            {{ formattedCurrency }} · {{ periodKey }}
-          </p>
-        </div>
-
-        <label class="block space-y-1.5 text-sm">
-          <span class="font-semibold text-slate-700 dark:text-slate-200">
-            Monto
-          </span>
-          <input
-            v-model.number="amount"
-            type="number"
-            inputmode="decimal"
-            step="0.01"
-            class="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#0f1523] px-3 py-2 text-sm"
-          />
-        </label>
-
-        <SplitEditor
-          v-model="splitState"
-          :members="members"
-          :total="Number(amount) || 0"
-          :currency="template.currency"
-          :current-user-id="currentUserId"
-          :error="error"
-        />
-
-        <p
-          v-if="localError"
-          role="alert"
-          class="rounded-xl bg-red-500/10 border border-red-500/30 p-2.5 text-xs font-semibold text-red-600 dark:text-red-400"
-        >
-          {{ localError }}
+    <form v-if="template" class="space-y-4" @submit.prevent="handleSubmit">
+      <div class="space-y-1">
+        <p class="text-sm font-bold text-slate-900 dark:text-white">
+          {{ template.name }}
         </p>
+        <p class="text-xs text-slate-500">
+          {{ formattedCurrency }} · {{ periodKey }}
+        </p>
+      </div>
 
-        <div class="flex justify-end gap-2">
-          <button
-            type="button"
-            class="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#283a59] text-sm font-semibold"
-            @click="isOpen = false"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            class="min-h-[44px] px-4 rounded-xl bg-[#1B3E9B] text-white text-sm font-bold"
-          >
-            Confirmar gasto del período
-          </button>
-        </div>
-      </form>
-    </SharedExpensesDialog>
+      <label class="block space-y-1.5 text-sm">
+        <span class="font-semibold text-slate-700 dark:text-slate-200">
+          Monto
+        </span>
+        <input
+          v-model.number="amount"
+          type="number"
+          inputmode="decimal"
+          step="0.01"
+          class="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#283a59] bg-white dark:bg-[#0f1523] px-3 py-2 text-sm"
+        />
+      </label>
+
+      <SplitEditor
+        v-model="splitState"
+        :members="members"
+        :total="Number(amount) || 0"
+        :currency="template.currency"
+        :current-user-id="currentUserId"
+        :error="error"
+      />
+
+      <p
+        v-if="localError"
+        role="alert"
+        class="rounded-xl bg-red-500/10 border border-red-500/30 p-2.5 text-xs font-semibold text-red-600 dark:text-red-400"
+      >
+        {{ localError }}
+      </p>
+
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#283a59] text-sm font-semibold"
+          @click="isOpen = false"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="min-h-[44px] px-4 rounded-xl bg-[#1B3E9B] text-white text-sm font-bold"
+        >
+          Confirmar gasto del período
+        </button>
+      </div>
+    </form>
+  </SharedExpensesDialog>
 </template>
